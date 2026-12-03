@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { ChevronDown, Tag, Box, Eye, Clock, Settings2, Camera } from "lucide-react";
 import { updateProduct } from "./new/actions";
 
@@ -32,6 +33,8 @@ function money(amount: string | null, currency: string | null) {
 
 export function ProductDetailPanel({ product, categories, currencies }: { product: ProductDetail; categories: CategoryOption[]; currencies: CurrencyOption[] }) {
   const [state, formAction, pending] = useActionState(updateProduct, initialState);
+  const router = useRouter();
+  const hasUnsavedChanges = useRef(false);
   const image = product.images.find((item) => item.isPrimary) ?? product.images[0];
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
@@ -39,9 +42,25 @@ export function ProductDetailPanel({ product, categories, currencies }: { produc
   const references = product.identifiers.filter((item) => item.identifierType === "reference").map((item) => item.value);
   const attributes = product.attributes.map((item) => `${item.name}: ${item.value}`);
 
+  useEffect(() => {
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key !== "Escape" || pending) return;
+      const params = new URLSearchParams(window.location.search);
+      if (!params.has("selected")) return;
+      event.preventDefault();
+      if (hasUnsavedChanges.current && !window.confirm("Hay cambios sin guardar. ¿Quieres cerrar el detalle y descartarlos?")) return;
+      params.delete("selected");
+      const query = params.toString();
+      router.replace(`/admin/products${query ? `?${query}` : ""}`, { scroll: false });
+    }
+
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [pending, router]);
+
   return (
     <aside className="product-detail-panel quick-edit-panel" aria-labelledby="product-detail-heading">
-      <form action={formAction} className="quick-edit-form">
+      <form action={formAction} className="quick-edit-form" onChange={() => { hasUnsavedChanges.current = true; }}>
         <input type="hidden" name="productId" value={product.id} />
         <div className="detail-heading"><h2 id="product-detail-heading">Detalle del producto</h2></div>
         <div className="detail-product-card">
