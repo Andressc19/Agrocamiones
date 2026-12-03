@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796297001852,
+      "tag": "0000_jazzy_hercules",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796302032346,
+      "tag": "0001_useful_thunderbolt",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796315377203,
+      "tag": "0002_watery_doctor_spectrum",
+      "breakpoints": true
+    }
+  ]
+}
