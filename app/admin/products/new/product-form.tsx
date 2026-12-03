@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { CircleHelp } from "lucide-react";
 import { useActionState, useRef, useState } from "react";
 import { createProduct } from "./actions";
 import type { CreateProductState } from "./types";
+import { FieldHelp } from "../field-help";
 
 type CategoryOption = { id: string; name: string };
 type CurrencyOption = { code: string; name: string };
@@ -68,10 +68,7 @@ export function ProductForm({ categories, currencies }: { categories: CategoryOp
           <div className="form-field">
             <div className="form-field-label-row">
               <label htmlFor="product-sku">Código interno *</label>
-              <span className="field-help">
-                <button type="button" className="field-help-trigger" aria-label="Ayuda sobre el código interno" aria-describedby="product-sku-help"><CircleHelp aria-hidden="true" /></button>
-                <span className="field-help-tooltip" id="product-sku-help" role="tooltip">Usa un código único para encontrar el repuesto fácilmente.</span>
-              </span>
+              <FieldHelp id="product-sku" label="código interno">Usa un código único para encontrar el repuesto fácilmente.</FieldHelp>
             </div>
             <input id="product-sku" name="sku" required={step === 1} maxLength={80} placeholder="Ej. FIL-2041" autoComplete="off" />
           </div>
@@ -132,22 +129,26 @@ export function ProductForm({ categories, currencies }: { categories: CategoryOp
           <div><h2>Referencias y características</h2><p>Ayudan al equipo a reconocer el repuesto correcto.</p></div>
         </div>
         <div className="form-grid">
-          <label className="form-field">
-            <span>Otras referencias o códigos</span>
-            <textarea name="references" rows={4} placeholder={"Una referencia por línea\nEj. OEM 3943374"} />
-            <small>Puedes agregar varias; escribe una por línea.</small>
-          </label>
-          <label className="form-field">
-            <span>Características</span>
-            <textarea name="attributes" rows={4} placeholder={"Una característica por línea\nMotor: Cummins ISF 3.8\nMedida: 12 pulgadas"} />
-            <small>Escribe cada dato como “Característica: valor”.</small>
-          </label>
+          <div className="form-field">
+            <div className="form-field-label-row">
+              <label htmlFor="product-references">Otras referencias o códigos</label>
+              <FieldHelp id="product-references" label="otras referencias o códigos">Puedes agregar varias; escribe una por línea.</FieldHelp>
+            </div>
+            <textarea id="product-references" name="references" rows={4} placeholder={"Una referencia por línea\nEj. OEM 3943374"} />
+          </div>
+          <div className="form-field">
+            <div className="form-field-label-row">
+              <label htmlFor="product-attributes">Características</label>
+              <FieldHelp id="product-attributes" label="características">Escribe cada dato como “Característica: valor”.</FieldHelp>
+            </div>
+            <textarea id="product-attributes" name="attributes" rows={4} placeholder={"Una característica por línea\nMotor: Cummins ISF 3.8\nMedida: 12 pulgadas"} />
+          </div>
         </div>
         <section className="publish-option">
           <label>
             <input type="checkbox" name="isPublished" />
             <span className="publish-check" aria-hidden="true" />
-            <span><strong>Mostrar a los clientes</strong><small>El producto se podrá ver en el catálogo público.</small></span>
+            <span className="publish-option-copy"><span className="publish-option-heading"><strong>Mostrar producto en el catálogo público</strong><FieldHelp id="product-publication" label="publicación del producto">Si lo activas, los clientes podrán ver la ficha del producto. El precio interno seguirá oculto.</FieldHelp></span></span>
           </label>
           <span className="internal-status">Por defecto, queda oculto</span>
         </section>

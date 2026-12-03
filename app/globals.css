@@ -761,8 +761,10 @@ html, body { background: var(--canvas); }
 .quick-edit-price-grid { grid-template-columns: 1fr 1fr; }
 .quick-edit-publish { grid-column: 1 / -1; padding-top: 2px; }
 .quick-edit-publish-copy { display: grid; gap: 3px; }
-.quick-edit-publish-copy strong { color: #526056; font-size: 10px; font-weight: 600; }
-.quick-edit-publish-copy small { color: #77837a; font-size: 9px; font-weight: 400; line-height: 1.35; }
+.quick-edit-publish-heading { display: flex; align-items: center; gap: 5px; }
+.quick-edit-publish-heading strong { color: #526056; font-size: 10px; font-weight: 600; }
+.publish-option-copy { display: grid; gap: 3px; }
+.publish-option-heading { display: flex; align-items: center; gap: 5px; }
 .quick-edit-alert { flex: none; margin: 8px 12px 2px; padding: 8px; font-size: 10px; }
 .quick-edit-footer { position: sticky; z-index: 1; bottom: 0; flex: none; border-top: 1px solid #eceeeb; background: #fff; padding: 10px 12px 12px; }
 .quick-edit-footer .primary-button { width: 100%; height: 35px; justify-content: center; border-radius: 5px; font-size: 11px; transition: background-color .16s ease, transform .16s ease, box-shadow .16s ease; }

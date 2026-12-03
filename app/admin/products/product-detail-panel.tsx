@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { ChevronDown, Tag, Box, Eye, Clock, Settings2, Camera } from "lucide-react";
 import { updateProduct } from "./new/actions";
+import { FieldHelp } from "./field-help";
 
 type ProductDetail = {
   id: string;
@@ -117,7 +118,7 @@ export function ProductDetailPanel({ product, categories, currencies }: { produc
             <div className="detail-accordion-content"><div className="quick-edit-fields quick-edit-price-grid">
               <label className="quick-edit-field"><span>Moneda</span><select name="priceCurrency" defaultValue={product.priceCurrency ?? ""}><option value="">Selecciona</option>{currencies.map((currency) => <option key={currency.code} value={currency.code}>{currency.name} ({currency.code})</option>)}</select></label>
               <label className="quick-edit-field"><span>Precio interno</span><input name="internalPrice" type="number" min="0" step="0.01" defaultValue={product.internalPrice ?? ""} /></label>
-              <label className="quick-edit-publish"><input type="checkbox" name="isPublished" defaultChecked={product.isPublished} /><span className="quick-edit-publish-copy"><strong>Mostrar producto en el catálogo público</strong><small>El precio interno seguirá oculto.</small></span></label>
+              <label className="quick-edit-publish"><input type="checkbox" name="isPublished" defaultChecked={product.isPublished} /><span className="quick-edit-publish-copy"><span className="quick-edit-publish-heading"><strong>Mostrar producto en el catálogo público</strong><FieldHelp id={`edit-product-publication-${product.id}`} label="publicación del producto">Si lo activas, los clientes podrán ver la ficha del producto. El precio interno seguirá oculto.</FieldHelp></span></span></label>
             </div></div>
           </details>
         </div>
