@@ -23,7 +23,7 @@ function Icon({ name }: { name: "box" | "search" | "eye" | "tag" | "clock" | "ar
 function formatPrice(amount: string | null, currency: string | null) {
   if (amount === null || currency === null) return "Sin precio";
   try {
-    return new Intl.NumberFormat("es-CO", { style: "currency", currency, maximumFractionDigits: 2 }).format(Number(amount));
+    return `${new Intl.NumberFormat("es-CO", { style: "currency", currency, maximumFractionDigits: 2 }).format(Number(amount))} ${currency}`;
   } catch {
     return `${currency} ${amount}`;
   }
