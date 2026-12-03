@@ -122,16 +122,16 @@ export function ProductForm({ categories, currencies }: { categories: CategoryOp
         </div>
         <div className="form-grid form-grid-price">
           <label className="form-field">
-            <span>Precio interno</span>
-            <input name="internalPrice" type="number" min="0" step="0.01" inputMode="decimal" placeholder="Ej. 125.00" />
-          </label>
-          <label className="form-field">
             <span>Moneda</span>
             <select name="priceCurrency" defaultValue="">
               <option value="">Selecciona una moneda</option>
               {currencies.map((currency) => <option key={currency.code} value={currency.code}>{currency.name} ({currency.code})</option>)}
             </select>
             {!currencies.length && <small>No hay monedas activas configuradas.</small>}
+          </label>
+          <label className="form-field">
+            <span>Precio interno</span>
+            <input name="internalPrice" type="number" min="0" step="0.01" inputMode="decimal" placeholder="Ej. 125.00" />
           </label>
           <fieldset className="category-fieldset form-field-wide">
             <legend>Categorías</legend>
