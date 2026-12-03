@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState, type FormEvent } from "react";
 import { ImagePlus } from "lucide-react";
 import { createProduct } from "./actions";
 import type { CreateProductState } from "./types";
@@ -20,15 +20,24 @@ export function ProductForm({ categories, currencies }: { categories: CategoryOp
   useEffect(() => () => { if (imagePreview) URL.revokeObjectURL(imagePreview); }, [imagePreview]);
 
   function continueToNextStep() {
-    const currentSection = formRef.current?.querySelector<HTMLElement>(`[data-step-content="${step}"]`);
-    const fields = currentSection?.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>("input, textarea, select");
-    for (const field of fields ?? []) {
-      if (!field.checkValidity()) {
-        field.reportValidity();
-        return;
-      }
-    }
     setStep((current) => Math.min(3, current + 1));
+  }
+
+  function validateBeforeSave(event: FormEvent<HTMLFormElement>) {
+    const invalidField = formRef.current?.querySelector<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>("[required]:invalid");
+    if (!invalidField) return;
+
+    event.preventDefault();
+    const invalidStep = Number(invalidField.closest<HTMLElement>("[data-step-content]")?.dataset.stepContent ?? step);
+    if (invalidStep !== step) {
+      setStep(invalidStep);
+      window.requestAnimationFrame(() => {
+        invalidField.focus();
+        invalidField.reportValidity();
+      });
+      return;
+    }
+    invalidField.reportValidity();
   }
 
   return (
@@ -41,7 +50,9 @@ export function ProductForm({ categories, currencies }: { categories: CategoryOp
         if (step < 3) {
           event.preventDefault();
           continueToNextStep();
+          return;
         }
+        validateBeforeSave(event);
       }}
     >
       {state.error && <div className="form-alert" role="alert">{state.error}</div>}
@@ -75,11 +86,11 @@ export function ProductForm({ categories, currencies }: { categories: CategoryOp
                 <label htmlFor="product-sku">Código interno *</label>
                 <FieldHelp id="product-sku" label="código interno">Usa un código único para encontrar el repuesto fácilmente.</FieldHelp>
               </div>
-              <input id="product-sku" name="sku" required={step === 1} maxLength={80} placeholder="Ej. FIL-2041" autoComplete="off" />
+              <input id="product-sku" name="sku" required maxLength={80} placeholder="Ej. FIL-2041" autoComplete="off" />
             </div>
             <label className="form-field">
               <span>Nombre del producto *</span>
-              <input name="name" required={step === 1} maxLength={200} placeholder="Ej. Filtro de aceite" />
+              <input name="name" required maxLength={200} placeholder="Ej. Filtro de aceite" />
             </label>
             <label className="form-field">
               <span>Marca</span>
