@@ -9,6 +9,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import {
   categories,
+  brands,
   currencies,
   productAttributes,
   productCategories,
@@ -37,7 +38,9 @@ export async function createProduct(
 
   const sku = textValue(formData, "sku");
   const name = textValue(formData, "name");
-  const brand = textValue(formData, "brand");
+  const brandIdInput = textValue(formData, "brandId");
+  const newBrandName = textValue(formData, "newBrandName");
+  const normalizedBrandName = newBrandName.normalize("NFKC").toLowerCase();
   const description = textValue(formData, "description");
   const priceInput = textValue(formData, "internalPrice");
   const currencyInput = textValue(formData, "priceCurrency").toUpperCase();
@@ -56,7 +59,8 @@ export async function createProduct(
 
   if (!sku || sku.length > 80) return { error: "Ingresa un código de hasta 80 caracteres." };
   if (!name || name.length > 200) return { error: "Ingresa el nombre del producto (máximo 200 caracteres)." };
-  if (brand.length > 120) return { error: "La marca debe tener 120 caracteres o menos." };
+  if ((brandIdInput && !uuidPattern.test(brandIdInput)) || (brandIdInput && newBrandName)) return { error: "Selecciona una marca válida de la lista." };
+  if (newBrandName.length > 120 || normalizedBrandName.length > 120) return { error: "La marca debe tener 120 caracteres o menos." };
   if (description.length > 4000) return { error: "La descripción debe tener 4000 caracteres o menos." };
 
   const pricePattern = /^\d{1,12}(?:\.\d{1,2})?$/;
@@ -107,6 +111,30 @@ export async function createProduct(
   let transactionCommitted = false;
   try {
     await db.transaction(async (tx) => {
+      let brandId = brandIdInput || null;
+      let brandName: string | null = null;
+      if (brandId) {
+        const [selectedBrand] = await tx.select({ id: brands.id, name: brands.name }).from(brands)
+          .where(and(eq(brands.id, brandId), eq(brands.isActive, true))).limit(1);
+        if (!selectedBrand) throw new Error("INVALID_BRAND");
+        brandName = selectedBrand.name;
+      } else if (newBrandName) {
+        const normalizedName = normalizedBrandName;
+        const [existingBrand] = await tx.select({ id: brands.id, name: brands.name }).from(brands)
+          .where(eq(brands.normalizedName, normalizedName)).limit(1);
+        if (existingBrand) {
+          brandId = existingBrand.id;
+          brandName = existingBrand.name;
+          await tx.update(brands).set({ isActive: true }).where(eq(brands.id, existingBrand.id));
+        } else {
+          await tx.insert(brands).values({ name: newBrandName, normalizedName, isActive: true }).onConflictDoNothing({ target: brands.normalizedName });
+          const [savedBrand] = await tx.select({ id: brands.id, name: brands.name }).from(brands)
+            .where(eq(brands.normalizedName, normalizedName)).limit(1);
+          if (!savedBrand) throw new Error("INVALID_BRAND");
+          brandId = savedBrand.id;
+          brandName = savedBrand.name;
+        }
+      }
       const selectedCategoryIds = [...categoryIds];
       if (categoryIds.length) {
         const validCategories = await tx
@@ -156,7 +184,7 @@ export async function createProduct(
         .values({
           sku,
           name,
-          brand: brand || null,
+          brandId,
           description: description || null,
           internalPrice: priceInput || null,
           priceCurrency: currencyInput || null,
@@ -209,7 +237,8 @@ export async function createProduct(
         changes: {
           sku,
           name,
-          brand: brand || null,
+          brandId,
+          brand: brandName,
           description: description || null,
           internalPrice: priceInput || null,
           priceCurrency: currencyInput || null,
@@ -231,6 +260,9 @@ export async function createProduct(
     if (savedImage && !transactionCommitted) await productImageStorage.remove(savedImage.storageKey).catch(() => undefined);
     if (error instanceof Error && error.message === "INVALID_CATEGORIES") {
       return { error: "Una categoría seleccionada ya no está disponible. Actualiza la página e inténtalo de nuevo." };
+    }
+    if (error instanceof Error && error.message === "INVALID_BRAND") {
+      return { error: "La marca seleccionada ya no está disponible. Actualiza la página e inténtalo de nuevo." };
     }
     if (error instanceof Error && error.message === "INVALID_CURRENCY") {
       return { error: "Selecciona una moneda activa de la lista." };
@@ -256,7 +288,9 @@ export async function updateProduct(
 
   const sku = textValue(formData, "sku");
   const name = textValue(formData, "name");
-  const brand = textValue(formData, "brand");
+  const brandIdInput = textValue(formData, "brandId");
+  const newBrandName = textValue(formData, "newBrandName");
+  const normalizedBrandName = newBrandName.normalize("NFKC").toLowerCase();
   const description = textValue(formData, "description");
   const priceInput = textValue(formData, "internalPrice");
   const currencyInput = textValue(formData, "priceCurrency").toUpperCase();
@@ -268,7 +302,8 @@ export async function updateProduct(
 
   if (!sku || sku.length > 80) return { error: "Ingresa un código de hasta 80 caracteres." };
   if (!name || name.length > 200) return { error: "Ingresa el nombre del producto (máximo 200 caracteres)." };
-  if (brand.length > 120) return { error: "La marca debe tener 120 caracteres o menos." };
+  if ((brandIdInput && !uuidPattern.test(brandIdInput)) || (brandIdInput && newBrandName)) return { error: "Selecciona una marca válida de la lista." };
+  if (newBrandName.length > 120 || normalizedBrandName.length > 120) return { error: "La marca debe tener 120 caracteres o menos." };
   if (description.length > 4000) return { error: "La descripción debe tener 4000 caracteres o menos." };
   if (priceInput && !/^\d{1,12}(?:\.\d{1,2})?$/.test(priceInput)) return { error: "El precio debe ser un importe positivo con hasta dos decimales." };
   if (Boolean(priceInput) !== Boolean(currencyInput)) return { error: "Para guardar el precio, completa también su moneda de tres letras (por ejemplo, COP)." };
@@ -301,6 +336,31 @@ export async function updateProduct(
       const [existing] = await tx.select({ id: products.id }).from(products).where(eq(products.id, productId)).limit(1);
       if (!existing) throw new Error("PRODUCT_NOT_FOUND");
 
+      let brandId = brandIdInput || null;
+      let brandName: string | null = null;
+      if (brandId) {
+        const [selectedBrand] = await tx.select({ id: brands.id, name: brands.name }).from(brands)
+          .where(and(eq(brands.id, brandId), eq(brands.isActive, true))).limit(1);
+        if (!selectedBrand) throw new Error("INVALID_BRAND");
+        brandName = selectedBrand.name;
+      } else if (newBrandName) {
+        const normalizedName = normalizedBrandName;
+        const [existingBrand] = await tx.select({ id: brands.id, name: brands.name }).from(brands)
+          .where(eq(brands.normalizedName, normalizedName)).limit(1);
+        if (existingBrand) {
+          brandId = existingBrand.id;
+          brandName = existingBrand.name;
+          await tx.update(brands).set({ isActive: true }).where(eq(brands.id, existingBrand.id));
+        } else {
+          await tx.insert(brands).values({ name: newBrandName, normalizedName, isActive: true }).onConflictDoNothing({ target: brands.normalizedName });
+          const [savedBrand] = await tx.select({ id: brands.id, name: brands.name }).from(brands)
+            .where(eq(brands.normalizedName, normalizedName)).limit(1);
+          if (!savedBrand) throw new Error("INVALID_BRAND");
+          brandId = savedBrand.id;
+          brandName = savedBrand.name;
+        }
+      }
+
       if (savedImage) {
         const [primaryImage] = await tx.select({ id: productImages.id, storageKey: productImages.storageKey })
           .from(productImages).where(and(eq(productImages.productId, productId), eq(productImages.isPrimary, true))).limit(1);
@@ -320,7 +380,7 @@ export async function updateProduct(
       }
 
       await tx.update(products).set({
-        sku, name, brand: brand || null, description: description || null,
+        sku, name, brandId, description: description || null,
         internalPrice: priceInput || null, priceCurrency: currencyInput || null, isPublished,
       }).where(eq(products.id, productId));
 
@@ -347,7 +407,7 @@ export async function updateProduct(
 
       await tx.insert(productChangeLog).values({
         productId, changedByUserId: session.user.id, changedByName: session.user.name, action: "updated",
-        changes: { sku, name, brand: brand || null, description: description || null, internalPrice: priceInput || null, priceCurrency: currencyInput || null, categoryIds, references, attributes: validAttributes, isPublished, ...(savedImage ? { imageUrl: savedImage.url } : {}) },
+        changes: { sku, name, brandId, brand: brandName, description: description || null, internalPrice: priceInput || null, priceCurrency: currencyInput || null, categoryIds, references, attributes: validAttributes, isPublished, ...(savedImage ? { imageUrl: savedImage.url } : {}) },
       });
     });
     transactionCommitted = true;
@@ -360,6 +420,7 @@ export async function updateProduct(
   } catch (error) {
     if (savedImage && !transactionCommitted) await productImageStorage.remove(savedImage.storageKey).catch(() => undefined);
     if (error instanceof Error && error.message === "INVALID_CATEGORIES") return { error: "Una categoría seleccionada ya no está disponible. Actualiza la página e inténtalo de nuevo." };
+    if (error instanceof Error && error.message === "INVALID_BRAND") return { error: "La marca seleccionada ya no está disponible. Actualiza la página e inténtalo de nuevo." };
     if (error instanceof Error && error.message === "INVALID_CURRENCY") return { error: "Selecciona una moneda activa de la lista." };
     if (error instanceof Error && error.message === "PRODUCT_NOT_FOUND") return { error: "Este producto ya no existe. Vuelve al catálogo." };
     if (typeof error === "object" && error !== null && "code" in error && error.code === "23505") return { error: "Ya existe un producto con ese código. Revisa el código e inténtalo de nuevo." };

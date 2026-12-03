@@ -1,6 +1,7 @@
 import { and, asc, count, desc, eq, exists, ilike, or, type SQL } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
+  brands,
   categories,
   currencies,
   productCategories,
@@ -51,7 +52,12 @@ export async function getProductList(filters: ProductListFilters = {}) {
       or(
         ilike(products.name, pattern),
         ilike(products.sku, pattern),
-        ilike(products.brand, pattern),
+        exists(
+          db
+            .select({ id: brands.id })
+            .from(brands)
+            .where(and(eq(brands.id, products.brandId), ilike(brands.name, pattern))),
+        ),
         exists(
           db
             .select({ id: productIdentifiers.id })
@@ -90,7 +96,7 @@ export async function getProductList(filters: ProductListFilters = {}) {
   }
 
   const where = conditions.length ? and(...conditions) : undefined;
-  const [totalRows, categoryOptions, currencyOptions, allProductsRows, publishedRows] = await Promise.all([
+  const [totalRows, categoryOptions, currencyOptions, brandOptions, allProductsRows, publishedRows] = await Promise.all([
     db.select({ value: count() }).from(products).where(where),
     db.select({ id: categories.id, name: categories.name })
       .from(categories)
@@ -100,6 +106,8 @@ export async function getProductList(filters: ProductListFilters = {}) {
       .from(currencies)
       .where(eq(currencies.isActive, true))
       .orderBy(asc(currencies.sortOrder), asc(currencies.code)),
+    db.select({ id: brands.id, name: brands.name }).from(brands)
+      .where(eq(brands.isActive, true)).orderBy(asc(brands.name)),
     db.select({ value: count() }).from(products),
     db.select({ value: count() }).from(products).where(eq(products.isPublished, true)),
   ]);
@@ -112,6 +120,7 @@ export async function getProductList(filters: ProductListFilters = {}) {
   const rows = await db.query.products.findMany({
     where,
     with: {
+      brand: true,
       categories: { with: { category: true } },
       images: true,
       identifiers: true,
@@ -126,6 +135,7 @@ export async function getProductList(filters: ProductListFilters = {}) {
     products: rows,
     categories: categoryOptions,
     currencies: currencyOptions,
+    brands: brandOptions,
     total,
     page,
     pageSize: PAGE_SIZE,

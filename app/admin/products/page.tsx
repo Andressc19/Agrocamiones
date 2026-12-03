@@ -179,7 +179,7 @@ async function ProductBrowser({ searchParams }: { searchParams: SearchParams }) 
           </footer>
         </section>
 
-        {selectedProduct && <ProductDetailPanel product={selectedProduct} categories={data.categories} currencies={data.currencies} />}
+        {selectedProduct && <ProductDetailPanel product={selectedProduct} categories={data.categories} currencies={data.currencies} brands={data.brands} />}
       </section>
     </>
   );

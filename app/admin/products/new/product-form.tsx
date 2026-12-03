@@ -8,12 +8,14 @@ import { createProduct } from "./actions";
 import type { CreateProductState } from "./types";
 import { FieldHelp } from "../field-help";
 import { CategoryPicker } from "./category-picker";
+import { BrandPicker } from "../brand-picker";
 
 type CategoryOption = { id: string; name: string };
 type CurrencyOption = { code: string; name: string };
+type BrandOption = { id: string; name: string };
 const initialState: CreateProductState = {};
 
-export function ProductForm({ categories, currencies }: { categories: CategoryOption[]; currencies: CurrencyOption[] }) {
+export function ProductForm({ categories, currencies, brands }: { categories: CategoryOption[]; currencies: CurrencyOption[]; brands: BrandOption[] }) {
   const [state, formAction, pending] = useActionState(createProduct, initialState);
   const [step, setStep] = useState(1);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
@@ -93,10 +95,7 @@ export function ProductForm({ categories, currencies }: { categories: CategoryOp
               <span>Nombre del producto *</span>
               <input name="name" required maxLength={200} placeholder="Ej. Filtro de aceite" />
             </label>
-            <label className="form-field">
-              <span>Marca</span>
-              <input name="brand" maxLength={120} placeholder="Ej. Fleetguard" />
-            </label>
+            <div className="form-field"><span>Marca</span><BrandPicker brands={brands} /></div>
             <label className="form-field form-field-wide">
               <span>Descripción</span>
               <textarea name="description" maxLength={4000} rows={4} placeholder="Describe el repuesto para que el equipo pueda identificarlo." />

@@ -6,12 +6,14 @@ import { useRouter } from "next/navigation";
 import { ChevronDown, Tag, Box, Eye, Clock, Settings2, Camera } from "lucide-react";
 import { updateProduct } from "./new/actions";
 import { FieldHelp } from "./field-help";
+import { BrandPicker } from "./brand-picker";
 
 type ProductDetail = {
   id: string;
+  brandId: string | null;
   sku: string;
   name: string;
-  brand: string | null;
+  brand: { name: string } | null;
   description: string | null;
   internalPrice: string | null;
   priceCurrency: string | null;
@@ -24,6 +26,7 @@ type ProductDetail = {
 
 type CategoryOption = { id: string; name: string };
 type CurrencyOption = { code: string; name: string };
+type BrandOption = { id: string; name: string };
 const initialState: { error?: string } = {};
 
 function money(amount: string | null, currency: string | null) {
@@ -32,7 +35,7 @@ function money(amount: string | null, currency: string | null) {
   catch { return `${currency} ${amount}`; }
 }
 
-export function ProductDetailPanel({ product, categories, currencies }: { product: ProductDetail; categories: CategoryOption[]; currencies: CurrencyOption[] }) {
+export function ProductDetailPanel({ product, categories, currencies, brands }: { product: ProductDetail; categories: CategoryOption[]; currencies: CurrencyOption[]; brands: BrandOption[] }) {
   const [state, formAction, pending] = useActionState(updateProduct, initialState);
   const router = useRouter();
   const hasUnsavedChanges = useRef(false);
@@ -83,11 +86,11 @@ export function ProductDetailPanel({ product, categories, currencies }: { produc
 
         <div className="detail-sections quick-edit-sections">
           <details className="detail-accordion">
-            <summary><span className="detail-section-icon"><Tag aria-hidden="true" /></span><span className="detail-accordion-copy"><strong>Información básica</strong><small>Código: {product.sku}{product.brand ? ` · ${product.brand}` : ""}</small></span><ChevronDown className="detail-chevron" aria-hidden="true" /></summary>
+            <summary><span className="detail-section-icon"><Tag aria-hidden="true" /></span><span className="detail-accordion-copy"><strong>Información básica</strong><small>Código: {product.sku}{product.brand ? ` · ${product.brand.name}` : ""}</small></span><ChevronDown className="detail-chevron" aria-hidden="true" /></summary>
             <div className="detail-accordion-content"><div className="quick-edit-fields">
               <label className="quick-edit-field"><span>Código interno</span><input name="sku" maxLength={80} required defaultValue={product.sku} /></label>
               <label className="quick-edit-field"><span>Nombre</span><input name="name" maxLength={200} required defaultValue={product.name} /></label>
-              <label className="quick-edit-field"><span>Marca</span><input name="brand" maxLength={120} defaultValue={product.brand ?? ""} /></label>
+              <div className="quick-edit-field"><span>Marca</span><BrandPicker brands={brands} selectedBrandId={product.brandId} selectedBrandName={product.brand?.name} compact /></div>
             </div></div>
           </details>
 

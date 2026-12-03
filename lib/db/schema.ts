@@ -101,13 +101,22 @@ export const currencies = pgTable("currencies", {
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
 
+export const brands = pgTable("brands", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  name: varchar("name", { length: 120 }).notNull(),
+  normalizedName: varchar("normalized_name", { length: 120 }).notNull(),
+  isActive: boolean("is_active").default(true).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().$onUpdate(() => new Date()).notNull(),
+}, (table) => [uniqueIndex("brands_normalized_name_unique").on(table.normalizedName)]);
+
 export const products = pgTable(
   "products",
   {
     id: uuid("id").defaultRandom().primaryKey(),
     sku: varchar("sku", { length: 80 }).notNull(),
     name: varchar("name", { length: 200 }).notNull(),
-    brand: varchar("brand", { length: 120 }),
+    brandId: uuid("brand_id").references(() => brands.id, { onDelete: "set null" }),
     description: text("description"),
     internalPrice: numeric("internal_price", { precision: 14, scale: 2 }),
     priceCurrency: varchar("price_currency", { length: 3 }).references(() => currencies.code, { onUpdate: "cascade", onDelete: "restrict" }),
@@ -123,7 +132,7 @@ export const products = pgTable(
   (table) => [
     uniqueIndex("products_sku_unique").on(table.sku),
     index("products_name_idx").on(table.name),
-    index("products_brand_idx").on(table.brand),
+    index("products_brand_id_idx").on(table.brandId),
     check(
       "products_internal_price_nonnegative",
       sql`${table.internalPrice} is null or ${table.internalPrice} >= 0`,
@@ -271,13 +280,16 @@ export const accountRelations = relations(account, ({ one }) => ({
   }),
 }));
 
-export const productRelations = relations(products, ({ many }) => ({
+export const productRelations = relations(products, ({ many, one }) => ({
+  brand: one(brands, { fields: [products.brandId], references: [brands.id] }),
   categories: many(productCategories),
   images: many(productImages),
   identifiers: many(productIdentifiers),
   attributes: many(productAttributes),
   changes: many(productChangeLog),
 }));
+
+export const brandRelations = relations(brands, ({ many }) => ({ products: many(products) }));
 
 export const categoryRelations = relations(categories, ({ many }) => ({
   products: many(productCategories),

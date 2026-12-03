@@ -3,18 +3,14 @@ import { Suspense } from "react";
 import { asc, eq } from "drizzle-orm";
 import { ProductForm } from "./product-form";
 import { db } from "@/lib/db";
-import { categories, currencies } from "@/lib/db/schema";
+import { brands, categories, currencies } from "@/lib/db/schema";
 
 export default function NewProductPage() {
   return (
     <main className="admin-page-content new-product-page">
       <Link className="back-link" href="/admin/products"><span aria-hidden="true">←</span>Volver a productos</Link>
       <section className="new-product-heading">
-        <div>
-          <span className="new-product-kicker">CATÁLOGO DE REPUESTOS</span>
-          <h1>Agregar producto</h1>
-          <p className="page-subtitle">Completa los datos por partes. Puedes volver a los pasos anteriores antes de guardar.</p>
-        </div>
+        <h1>Agregar producto</h1>
       </section>
       <Suspense fallback={<ProductFormFallback />}>
         <ProductFormContent />
@@ -28,7 +24,7 @@ function ProductFormFallback() {
 }
 
 async function ProductFormContent() {
-  const [activeCategories, activeCurrencies] = await Promise.all([
+  const [activeCategories, activeCurrencies, activeBrands] = await Promise.all([
     db.select({ id: categories.id, name: categories.name })
       .from(categories)
       .where(eq(categories.isActive, true))
@@ -37,7 +33,11 @@ async function ProductFormContent() {
       .from(currencies)
       .where(eq(currencies.isActive, true))
       .orderBy(asc(currencies.sortOrder), asc(currencies.code)),
+    db.select({ id: brands.id, name: brands.name })
+      .from(brands)
+      .where(eq(brands.isActive, true))
+      .orderBy(asc(brands.name)),
   ]);
 
-  return <ProductForm categories={activeCategories} currencies={activeCurrencies} />;
+  return <ProductForm categories={activeCategories} currencies={activeCurrencies} brands={activeBrands} />;
 }
