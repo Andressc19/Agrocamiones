@@ -358,6 +358,15 @@ html, body { background: var(--canvas); }
 .form-section-heading p { margin: 5px 0 0; color: #6d7a70; font-size: 11px; }
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 19px 20px; padding-left: 42px; }
 .form-field { display: grid; min-width: 0; align-content: start; gap: 7px; color: #35483a; font-size: 12px; font-weight: 650; }
+.form-field-label-row { display: flex; min-height: 16px; align-items: center; gap: 5px; }
+.form-field-label-row > label { cursor: pointer; }
+.field-help { position: relative; display: inline-flex; align-items: center; }
+.field-help-trigger { display: grid; width: 16px; height: 16px; place-items: center; border: 0; border-radius: 50%; color: #718176; background: transparent; padding: 0; cursor: help; }
+.field-help-trigger:hover, .field-help-trigger:focus-visible { color: #28583a; background: #eaf2e7; outline: none; }
+.field-help-trigger svg { width: 13px; height: 13px; }
+.field-help-tooltip { position: absolute; z-index: 5; bottom: calc(100% + 7px); left: 50%; width: max-content; max-width: 220px; border: 1px solid #365d41; border-radius: 4px; color: #fff; background: #294b34; padding: 7px 9px; box-shadow: 0 4px 12px #1e382426; font-size: 10px; font-weight: 450; line-height: 1.4; opacity: 0; pointer-events: none; transform: translate(-50%, 3px); transition: opacity .15s ease, transform .15s ease, visibility .15s; visibility: hidden; }
+.field-help:hover .field-help-tooltip, .field-help:focus-within .field-help-tooltip { opacity: 1; transform: translate(-50%, 0); visibility: visible; }
+.field-help-tooltip::after { position: absolute; top: 100%; left: 50%; width: 7px; height: 7px; border-right: 1px solid #365d41; border-bottom: 1px solid #365d41; background: #294b34; content: ""; transform: translate(-50%, -4px) rotate(45deg); }
 .form-field > input, .form-field > textarea, .form-field > select { width: 100%; min-width: 0; border: 1px solid #d9e3d9; border-radius: 8px; outline: none; color: #2e4033; background: #fff; padding: 10px 11px; font-size: 13px; font-weight: 450; }
 .form-field > input, .form-field > select { height: 44px; }
 .form-field > textarea { min-height: 96px; resize: vertical; line-height: 1.5; }

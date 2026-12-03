@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { CircleHelp } from "lucide-react";
 import { useActionState, useRef, useState } from "react";
 import { createProduct } from "./actions";
 import type { CreateProductState } from "./types";
@@ -64,11 +65,16 @@ export function ProductForm({ categories, currencies }: { categories: CategoryOp
           <div><h2>Información del repuesto</h2><p>Los campos con * son obligatorios.</p></div>
         </div>
         <div className="form-grid">
-          <label className="form-field">
-            <span>Código interno *</span>
-            <input name="sku" required={step === 1} maxLength={80} placeholder="Ej. FIL-2041" autoComplete="off" />
-            <small>Usa un código único para encontrar el repuesto fácilmente.</small>
-          </label>
+          <div className="form-field">
+            <div className="form-field-label-row">
+              <label htmlFor="product-sku">Código interno *</label>
+              <span className="field-help">
+                <button type="button" className="field-help-trigger" aria-label="Ayuda sobre el código interno" aria-describedby="product-sku-help"><CircleHelp aria-hidden="true" /></button>
+                <span className="field-help-tooltip" id="product-sku-help" role="tooltip">Usa un código único para encontrar el repuesto fácilmente.</span>
+              </span>
+            </div>
+            <input id="product-sku" name="sku" required={step === 1} maxLength={80} placeholder="Ej. FIL-2041" autoComplete="off" />
+          </div>
           <label className="form-field">
             <span>Nombre del producto *</span>
             <input name="name" required={step === 1} maxLength={200} placeholder="Ej. Filtro de aceite" />
