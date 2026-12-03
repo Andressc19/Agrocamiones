@@ -113,11 +113,11 @@ export function ProductDetailPanel({ product, categories, currencies }: { produc
           </details>
 
           <details className="detail-accordion">
-            <summary><span className="detail-section-icon"><Tag aria-hidden="true" /></span><span className="detail-accordion-copy"><strong>Catálogo</strong><small>{money(product.internalPrice, product.priceCurrency)} · {product.isPublished ? "Visible para clientes" : "No publicado"}</small></span><ChevronDown className="detail-chevron" aria-hidden="true" /></summary>
+            <summary><span className="detail-section-icon"><Tag aria-hidden="true" /></span><span className="detail-accordion-copy"><strong>Catálogo</strong><small>{money(product.internalPrice, product.priceCurrency)} · {product.isPublished ? "Publicado en catálogo público" : "Borrador interno"}</small></span><ChevronDown className="detail-chevron" aria-hidden="true" /></summary>
             <div className="detail-accordion-content"><div className="quick-edit-fields quick-edit-price-grid">
               <label className="quick-edit-field"><span>Moneda</span><select name="priceCurrency" defaultValue={product.priceCurrency ?? ""}><option value="">Selecciona</option>{currencies.map((currency) => <option key={currency.code} value={currency.code}>{currency.name} ({currency.code})</option>)}</select></label>
               <label className="quick-edit-field"><span>Precio interno</span><input name="internalPrice" type="number" min="0" step="0.01" defaultValue={product.internalPrice ?? ""} /></label>
-              <label className="quick-edit-publish"><input type="checkbox" name="isPublished" defaultChecked={product.isPublished} /><span>Visible para clientes</span></label>
+              <label className="quick-edit-publish"><input type="checkbox" name="isPublished" defaultChecked={product.isPublished} /><span className="quick-edit-publish-copy"><strong>Mostrar producto en el catálogo público</strong><small>El precio interno seguirá oculto.</small></span></label>
             </div></div>
           </details>
         </div>
