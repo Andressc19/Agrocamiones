@@ -7,6 +7,7 @@ import { ChevronDown, Tag, Box, Eye, Clock, Settings2, Camera } from "lucide-rea
 import { updateProduct } from "./new/actions";
 import { FieldHelp } from "./field-help";
 import { BrandPicker } from "./brand-picker";
+import { RichTextEditor } from "./rich-text-editor";
 
 type ProductDetail = {
   id: string;
@@ -33,6 +34,10 @@ function money(amount: string | null, currency: string | null) {
   if (amount === null || currency === null) return "Sin precio";
   try { return `${new Intl.NumberFormat("es-CO", { style: "currency", currency, maximumFractionDigits: 2 }).format(Number(amount))} ${currency}`; }
   catch { return `${currency} ${amount}`; }
+}
+
+function descriptionSummary(description: string | null) {
+  return description?.replace(/<br\s*\/?\s*>/gi, " ").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim() || "Sin descripción";
 }
 
 export function ProductDetailPanel({ product, categories, currencies, brands }: { product: ProductDetail; categories: CategoryOption[]; currencies: CurrencyOption[]; brands: BrandOption[] }) {
@@ -102,8 +107,8 @@ export function ProductDetailPanel({ product, categories, currencies, brands }: 
           </details>
 
           <details className="detail-accordion">
-            <summary><span className="detail-section-icon"><Eye aria-hidden="true" /></span><span className="detail-accordion-copy"><strong>Descripción</strong><small>{product.description || "Sin descripción"}</small></span><ChevronDown className="detail-chevron" aria-hidden="true" /></summary>
-            <div className="detail-accordion-content"><div className="quick-edit-fields"><label className="quick-edit-field"><span>Descripción</span><textarea name="description" rows={4} maxLength={4000} defaultValue={product.description ?? ""} /></label></div></div>
+            <summary><span className="detail-section-icon"><Eye aria-hidden="true" /></span><span className="detail-accordion-copy"><strong>Descripción</strong><small>{descriptionSummary(product.description)}</small></span><ChevronDown className="detail-chevron" aria-hidden="true" /></summary>
+            <div className="detail-accordion-content"><div className="quick-edit-fields"><div className="quick-edit-field"><span>Descripción</span><RichTextEditor key={product.id} name="description" initialValue={product.description} compact onChange={() => { hasUnsavedChanges.current = true; }} /></div></div></div>
           </details>
 
           <details className="detail-accordion">

@@ -908,6 +908,41 @@ html, body { background: var(--canvas); }
 .brand-picker-compact .brand-picker-control { min-height: 30px; padding: 0 7px; }
 .brand-picker-compact .brand-picker-control input { height: 28px; font-size: 10px; }
 .brand-picker-compact .brand-picker-search { width: 13px; height: 13px; }
+.rich-text-editor { min-width: 0; overflow: hidden; border: 1px solid #dce6d9; border-radius: 4px; background: #fff; }
+.rich-text-toolbar { display: flex; min-height: 36px; flex-wrap: wrap; align-items: center; gap: 3px; border-bottom: 1px solid #e8eee6; background: #fafbf9; padding: 5px 6px; }
+.rich-text-toolbar > button { display: grid; width: 26px; height: 26px; flex: none; place-items: center; border: 1px solid transparent; border-radius: 3px; color: #526258; background: transparent; padding: 0; cursor: pointer; transition: color .14s ease, background-color .14s ease, border-color .14s ease; }
+.rich-text-toolbar > button:hover:not(:disabled), .rich-text-toolbar > button[aria-pressed="true"] { border-color: #dbe6d8; color: #245c39; background: #edf4e9; }
+.rich-text-toolbar > button:focus-visible, .rich-text-toolbar select:focus-visible { outline: 2px solid #71946f; outline-offset: 1px; }
+.rich-text-toolbar > button:disabled { color: #aab2aa; cursor: default; }
+.rich-text-toolbar > button svg { width: 14px; height: 14px; stroke-width: 1.8; }
+.rich-text-toolbar > select, .rich-text-select-label select { height: 26px; min-width: 45px; border: 1px solid #e1e8df; border-radius: 3px; color: #536157; background: #fff; padding: 0 5px; font: inherit; font-size: 10px; }
+.rich-text-toolbar > select:first-child { width: 80px; }
+.rich-text-select-label { display: flex; height: 26px; align-items: center; gap: 3px; border: 1px solid #e1e8df; border-radius: 3px; color: #788579; background: #fff; padding: 0 3px 0 5px; }
+.rich-text-select-label svg { width: 12px; height: 12px; }
+.rich-text-select-label select { width: 67px; border: 0; }
+.rich-text-color { position: relative; display: grid; width: 27px; height: 26px; flex: none; place-items: center; overflow: hidden; border: 1px solid #e1e8df; border-radius: 3px; color: #526258; background: #fff; cursor: pointer; }
+.rich-text-color svg { width: 14px; height: 14px; }
+.rich-text-color input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.rich-text-color:focus-within { outline: 2px solid #71946f; outline-offset: 1px; }
+.rich-text-divider { width: 1px; height: 20px; flex: none; background: #e3e9e1; margin: 0 2px; }
+.rich-text-spacer { flex: 1; }
+.rich-text-heading-icon { display: none; }
+.rich-text-content { min-height: 130px; outline: none; color: #38493c; padding: 10px 12px; font-size: 12px; line-height: 1.55; }
+.rich-text-content > :first-child { margin-top: 0; }
+.rich-text-content > :last-child { margin-bottom: 0; }
+.rich-text-content p { margin: 0 0 8px; }
+.rich-text-content h2 { margin: 12px 0 7px; color: #254c32; font-size: 18px; font-weight: 650; }
+.rich-text-content h3 { margin: 10px 0 6px; color: #2e5638; font-size: 15px; font-weight: 650; }
+.rich-text-content ul, .rich-text-content ol { margin: 5px 0 9px; padding-left: 22px; }
+.rich-text-content blockquote { margin: 8px 0; border-left: 3px solid #b9cfaa; color: #68776b; padding-left: 10px; }
+.rich-text-content a { color: #28623b; text-decoration: underline; }
+.rich-text-editor:focus-within { border-color: #79a06b; box-shadow: 0 0 0 2px #4f865114; }
+.rich-text-editor-compact .rich-text-toolbar { max-height: 74px; flex-wrap: nowrap; overflow-x: auto; }
+.rich-text-editor-compact .rich-text-toolbar > select:first-child { width: 68px; }
+.rich-text-editor-compact .rich-text-select-label select { width: 58px; }
+.rich-text-editor-compact .rich-text-spacer { display: none; }
+.rich-text-editor-compact .rich-text-content { min-height: 105px; padding: 8px; font-size: 10px; }
+@media (max-width: 560px) { .rich-text-toolbar { gap: 2px; } .rich-text-toolbar > button { width: 24px; } .rich-text-divider { margin: 0 1px; } }
 @media (max-width: 760px) {
   .form-grid-product-info { grid-template-columns: minmax(0, 1fr); }
   .product-image-field { grid-row: 1; }

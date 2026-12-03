@@ -1,6 +1,7 @@
 "use server";
 
 import { and, eq, inArray } from "drizzle-orm";
+import sanitizeHtml from "sanitize-html";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -27,6 +28,24 @@ function textValue(formData: FormData, name: string) {
   return typeof value === "string" ? value.trim() : "";
 }
 
+function sanitizeProductDescription(value: string) {
+  return sanitizeHtml(value, {
+    allowedTags: ["p", "br", "strong", "b", "em", "i", "u", "s", "ul", "ol", "li", "blockquote", "h2", "h3", "span", "a"],
+    allowedAttributes: { a: ["href", "target", "rel"], p: ["style"], h2: ["style"], h3: ["style"], span: ["style"] },
+    allowedStyles: {
+      p: { "text-align": [/^(left|center|right)$/] },
+      h2: { "text-align": [/^(left|center|right)$/] },
+      h3: { "text-align": [/^(left|center|right)$/] },
+      span: {
+        color: [/^#[\da-f]{3,8}$/i],
+        "font-family": [/^(Arial|Georgia|Verdana|Tahoma|Courier New), (sans-serif|serif|monospace)$/i],
+        "font-size": [/^(12|14|16|18|24|32)px$/],
+      },
+    },
+    allowedSchemes: ["http", "https", "mailto"],
+  });
+}
+
 export async function createProduct(
   _previousState: CreateProductState,
   formData: FormData,
@@ -41,7 +60,8 @@ export async function createProduct(
   const brandIdInput = textValue(formData, "brandId");
   const newBrandName = textValue(formData, "newBrandName");
   const normalizedBrandName = newBrandName.normalize("NFKC").toLowerCase();
-  const description = textValue(formData, "description");
+  const description = sanitizeProductDescription(textValue(formData, "description"));
+  const descriptionPlainText = sanitizeHtml(description, { allowedTags: [], allowedAttributes: {} }).trim();
   const priceInput = textValue(formData, "internalPrice");
   const currencyInput = textValue(formData, "priceCurrency").toUpperCase();
   const categoryIds = [...new Set(formData.getAll("categoryIds").filter((value): value is string => typeof value === "string"))];
@@ -61,7 +81,7 @@ export async function createProduct(
   if (!name || name.length > 200) return { error: "Ingresa el nombre del producto (máximo 200 caracteres)." };
   if ((brandIdInput && !uuidPattern.test(brandIdInput)) || (brandIdInput && newBrandName)) return { error: "Selecciona una marca válida de la lista." };
   if (newBrandName.length > 120 || normalizedBrandName.length > 120) return { error: "La marca debe tener 120 caracteres o menos." };
-  if (description.length > 4000) return { error: "La descripción debe tener 4000 caracteres o menos." };
+  if (descriptionPlainText.length > 4000) return { error: "La descripción debe tener 4000 caracteres o menos." };
 
   const pricePattern = /^\d{1,12}(?:\.\d{1,2})?$/;
   if (priceInput && !pricePattern.test(priceInput)) {
@@ -291,7 +311,8 @@ export async function updateProduct(
   const brandIdInput = textValue(formData, "brandId");
   const newBrandName = textValue(formData, "newBrandName");
   const normalizedBrandName = newBrandName.normalize("NFKC").toLowerCase();
-  const description = textValue(formData, "description");
+  const description = sanitizeProductDescription(textValue(formData, "description"));
+  const descriptionPlainText = sanitizeHtml(description, { allowedTags: [], allowedAttributes: {} }).trim();
   const priceInput = textValue(formData, "internalPrice");
   const currencyInput = textValue(formData, "priceCurrency").toUpperCase();
   const categoryIds = [...new Set(formData.getAll("categoryIds").filter((value): value is string => typeof value === "string"))];
@@ -304,7 +325,7 @@ export async function updateProduct(
   if (!name || name.length > 200) return { error: "Ingresa el nombre del producto (máximo 200 caracteres)." };
   if ((brandIdInput && !uuidPattern.test(brandIdInput)) || (brandIdInput && newBrandName)) return { error: "Selecciona una marca válida de la lista." };
   if (newBrandName.length > 120 || normalizedBrandName.length > 120) return { error: "La marca debe tener 120 caracteres o menos." };
-  if (description.length > 4000) return { error: "La descripción debe tener 4000 caracteres o menos." };
+  if (descriptionPlainText.length > 4000) return { error: "La descripción debe tener 4000 caracteres o menos." };
   if (priceInput && !/^\d{1,12}(?:\.\d{1,2})?$/.test(priceInput)) return { error: "El precio debe ser un importe positivo con hasta dos decimales." };
   if (Boolean(priceInput) !== Boolean(currencyInput)) return { error: "Para guardar el precio, completa también su moneda de tres letras (por ejemplo, COP)." };
   if (currencyInput && !/^[A-Z]{3}$/.test(currencyInput)) return { error: "La moneda debe tener un código de tres letras, por ejemplo COP." };

@@ -9,6 +9,7 @@ import type { CreateProductState } from "./types";
 import { FieldHelp } from "../field-help";
 import { CategoryPicker } from "./category-picker";
 import { BrandPicker } from "../brand-picker";
+import { RichTextEditor } from "../rich-text-editor";
 
 type CategoryOption = { id: string; name: string };
 type CurrencyOption = { code: string; name: string };
@@ -96,10 +97,10 @@ export function ProductForm({ categories, currencies, brands }: { categories: Ca
               <input name="name" required maxLength={200} placeholder="Ej. Filtro de aceite" />
             </label>
             <div className="form-field"><span>Marca</span><BrandPicker brands={brands} /></div>
-            <label className="form-field form-field-wide">
+            <div className="form-field form-field-wide">
               <span>Descripción</span>
-              <textarea name="description" maxLength={4000} rows={4} placeholder="Describe el repuesto para que el equipo pueda identificarlo." />
-            </label>
+              <RichTextEditor name="description" placeholder="Describe el repuesto para que el equipo pueda identificarlo." />
+            </div>
           </div>
           <section className="product-image-field" aria-labelledby="product-image-heading">
             <div className="product-image-field-heading"><h3 id="product-image-heading">Imagen del producto</h3><FieldHelp id="new-product-image" label="imagen del producto">Formatos JPG, PNG o WebP. Tamaño máximo: 4 MB.</FieldHelp></div>
