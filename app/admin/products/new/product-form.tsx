@@ -1,0 +1,161 @@
+"use client";
+
+import Link from "next/link";
+import { useActionState, useRef, useState } from "react";
+import { createProduct } from "./actions";
+import type { CreateProductState } from "./types";
+
+type CategoryOption = { id: string; name: string };
+type CurrencyOption = { code: string; name: string };
+const initialState: CreateProductState = {};
+
+export function ProductForm({ categories, currencies }: { categories: CategoryOption[]; currencies: CurrencyOption[] }) {
+  const [state, formAction, pending] = useActionState(createProduct, initialState);
+  const [step, setStep] = useState(1);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  function continueToNextStep() {
+    const currentSection = formRef.current?.querySelector<HTMLElement>(`[data-step-content="${step}"]`);
+    const fields = currentSection?.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>("input, textarea, select");
+    for (const field of fields ?? []) {
+      if (!field.checkValidity()) {
+        field.reportValidity();
+        return;
+      }
+    }
+    setStep((current) => Math.min(3, current + 1));
+  }
+
+  return (
+    <form
+      ref={formRef}
+      action={formAction}
+      className="product-form"
+      noValidate
+      onSubmit={(event) => {
+        if (step < 3) {
+          event.preventDefault();
+          continueToNextStep();
+        }
+      }}
+    >
+      {state.error && <div className="form-alert" role="alert">{state.error}</div>}
+
+      <nav className="wizard-progress" aria-label="Pasos para registrar el producto">
+        {[
+          "Información",
+          "Precio y categorías",
+          "Referencias y publicación",
+        ].map((label, index) => {
+          const number = index + 1;
+          return (
+            <div className={`wizard-step ${step === number ? "wizard-step-current" : ""} ${step > number ? "wizard-step-complete" : ""}`} aria-current={step === number ? "step" : undefined} key={label}>
+              <span className="wizard-step-number">{step > number ? "✓" : number}</span>
+              <span className="wizard-step-label">{label}</span>
+            </div>
+          );
+        })}
+      </nav>
+      <p className="wizard-step-caption" aria-live="polite">Paso {step} de 3</p>
+
+      <section className="form-section" data-step-content="1" hidden={step !== 1}>
+        <div className="form-section-heading">
+          <span className="form-step">1</span>
+          <div><h2>Información del repuesto</h2><p>Los campos con * son obligatorios.</p></div>
+        </div>
+        <div className="form-grid">
+          <label className="form-field">
+            <span>Código interno *</span>
+            <input name="sku" required={step === 1} maxLength={80} placeholder="Ej. FIL-2041" autoComplete="off" />
+            <small>Usa un código único para encontrar el repuesto fácilmente.</small>
+          </label>
+          <label className="form-field">
+            <span>Nombre del producto *</span>
+            <input name="name" required={step === 1} maxLength={200} placeholder="Ej. Filtro de aceite" />
+          </label>
+          <label className="form-field">
+            <span>Marca</span>
+            <input name="brand" maxLength={120} placeholder="Ej. Fleetguard" />
+          </label>
+          <label className="form-field form-field-wide">
+            <span>Descripción</span>
+            <textarea name="description" maxLength={4000} rows={3} placeholder="Describe el repuesto para que el equipo pueda identificarlo." />
+          </label>
+        </div>
+      </section>
+
+      <section className="form-section" data-step-content="2" hidden={step !== 2}>
+        <div className="form-section-heading">
+          <span className="form-step">2</span>
+          <div><h2>Precio y categorías</h2><p>El precio es interno. Puedes completarlo ahora o más adelante.</p></div>
+        </div>
+        <div className="form-grid form-grid-price">
+          <label className="form-field">
+            <span>Precio interno</span>
+            <input name="internalPrice" type="number" min="0" step="0.01" inputMode="decimal" placeholder="Ej. 125.00" />
+          </label>
+          <label className="form-field">
+            <span>Moneda</span>
+            <select name="priceCurrency" defaultValue="">
+              <option value="">Selecciona una moneda</option>
+              {currencies.map((currency) => <option key={currency.code} value={currency.code}>{currency.name} ({currency.code})</option>)}
+            </select>
+            {!currencies.length && <small>No hay monedas activas configuradas.</small>}
+          </label>
+          <fieldset className="category-fieldset form-field-wide">
+            <legend>Categorías</legend>
+            {categories.length ? (
+              <div className="category-options">
+                {categories.map((category) => (
+                  <label className="category-option" key={category.id}>
+                    <input type="checkbox" name="categoryIds" value={category.id} />
+                    <span>{category.name}</span>
+                  </label>
+                ))}
+              </div>
+            ) : (
+              <p className="form-hint">Todavía no hay categorías. Puedes guardar el repuesto y organizarlo después.</p>
+            )}
+          </fieldset>
+        </div>
+      </section>
+
+      <section className="form-section" data-step-content="3" hidden={step !== 3}>
+        <div className="form-section-heading">
+          <span className="form-step">3</span>
+          <div><h2>Referencias y características</h2><p>Ayudan al equipo a reconocer el repuesto correcto.</p></div>
+        </div>
+        <div className="form-grid">
+          <label className="form-field">
+            <span>Otras referencias o códigos</span>
+            <textarea name="references" rows={4} placeholder={"Una referencia por línea\nEj. OEM 3943374"} />
+            <small>Puedes agregar varias; escribe una por línea.</small>
+          </label>
+          <label className="form-field">
+            <span>Características</span>
+            <textarea name="attributes" rows={4} placeholder={"Una característica por línea\nMotor: Cummins ISF 3.8\nMedida: 12 pulgadas"} />
+            <small>Escribe cada dato como “Característica: valor”.</small>
+          </label>
+        </div>
+        <section className="publish-option">
+          <label>
+            <input type="checkbox" name="isPublished" />
+            <span className="publish-check" aria-hidden="true" />
+            <span><strong>Mostrar a los clientes</strong><small>El producto se podrá ver en el catálogo público.</small></span>
+          </label>
+          <span className="internal-status">Por defecto, queda oculto</span>
+        </section>
+      </section>
+
+      <div className="form-actions">
+        <Link className="secondary-button" href="/admin/products">Cancelar</Link>
+        <div className="wizard-actions">
+          {step > 1 && <button className="secondary-button" type="button" onClick={() => setStep((current) => Math.max(1, current - 1))}>Volver</button>}
+          {step < 3
+            ? <button className="primary-button" type="button" onClick={continueToNextStep}>Continuar</button>
+            : <button className="primary-button" type="submit" disabled={pending}>{pending ? "Guardando…" : "Guardar producto"}</button>}
+        </div>
+      </div>
+    </form>
+  );
+}

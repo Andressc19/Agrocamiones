@@ -701,11 +701,13 @@ html, body { background: var(--canvas); }
 .detail-product-visual { position: relative; display: grid; height: 170px; place-items: center; overflow: hidden; background: #f2f4f0; }
 .detail-product-visual > img { width: 100%; height: 100%; object-fit: contain; }
 .detail-product-visual .product-placeholder svg { width: 43px; height: 43px; }
-.detail-image-picker { position: absolute; right: 8px; bottom: 8px; left: 8px; display: grid; min-height: 32px; place-items: center; border: 1px solid #ffffffb8; border-radius: 4px; color: #fff; background: #183f2edb; font-size: 10px; font-weight: 600; cursor: pointer; opacity: 0; transform: translateY(4px); transition: opacity .16s ease, transform .16s ease, background-color .16s ease; }
-.detail-product-visual:hover .detail-image-picker, .detail-image-picker:focus-within, .detail-image-picker-empty { opacity: 1; transform: translateY(0); }
-.detail-image-picker:hover { background: #153b2bea; }
+.detail-image-picker { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; background: #183f2e00; cursor: pointer; opacity: 0; transition: opacity .18s ease, background-color .18s ease; }
+.detail-product-visual:hover .detail-image-picker, .detail-image-picker:focus-within { opacity: 1; background: #183f2e38; }
+.detail-image-camera { display: grid; width: 40px; height: 40px; place-items: center; border: 1px solid #ffffffb8; border-radius: 50%; background: #183f2edb; box-shadow: 0 2px 8px #102c1a30; transform: scale(.9); transition: transform .18s ease; }
+.detail-product-visual:hover .detail-image-camera, .detail-image-picker:focus-within .detail-image-camera { transform: scale(1); }
+.detail-image-camera svg { width: 19px; height: 19px; }
 .detail-image-picker input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.detail-image-picker:focus-within { outline: 2px solid #8eb63d; outline-offset: 2px; }
+.detail-image-picker:focus-within { outline: 2px solid #8eb63d; outline-offset: -2px; }
 .detail-product-price { border-top: 1px solid #e8ebe6; color: #364c39; padding: 9px 10px; font-size: 11px; font-weight: 700; }
 .detail-sections { display: grid; }
 .detail-section { display: flex; min-width: 0; align-items: flex-start; gap: 9px; border-bottom: 1px solid #eceeeb; padding: 11px 0; }
