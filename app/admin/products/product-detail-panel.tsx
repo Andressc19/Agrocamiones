@@ -86,9 +86,9 @@ export function ProductDetailPanel({ product, categories, currencies, brands }: 
 
         <div className="detail-sections quick-edit-sections">
           <details className="detail-accordion">
-            <summary><span className="detail-section-icon"><Tag aria-hidden="true" /></span><span className="detail-accordion-copy"><strong>Información básica</strong><small>Código: {product.sku}{product.brand ? ` · ${product.brand.name}` : ""}</small></span><ChevronDown className="detail-chevron" aria-hidden="true" /></summary>
+            <summary><span className="detail-section-icon"><Tag aria-hidden="true" /></span><span className="detail-accordion-copy"><strong>Información básica</strong><small>SKU: {product.sku}{product.brand ? ` · ${product.brand.name}` : ""}</small></span><ChevronDown className="detail-chevron" aria-hidden="true" /></summary>
             <div className="detail-accordion-content"><div className="quick-edit-fields">
-              <label className="quick-edit-field"><span>Código interno</span><input name="sku" maxLength={80} required defaultValue={product.sku} /></label>
+              <label className="quick-edit-field"><span>SKU</span><input name="sku" maxLength={80} required defaultValue={product.sku} /></label>
               <label className="quick-edit-field"><span>Nombre</span><input name="name" maxLength={200} required defaultValue={product.name} /></label>
               <div className="quick-edit-field"><span>Marca</span><BrandPicker brands={brands} selectedBrandId={product.brandId} selectedBrandName={product.brand?.name} compact /></div>
             </div></div>
