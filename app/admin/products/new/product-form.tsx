@@ -65,10 +65,10 @@ export function ProductForm({ categories, currencies }: { categories: CategoryOp
         ].map((label, index) => {
           const number = index + 1;
           return (
-            <div className={`wizard-step ${step === number ? "wizard-step-current" : ""} ${step > number ? "wizard-step-complete" : ""}`} aria-current={step === number ? "step" : undefined} key={label}>
+            <button type="button" className={`wizard-step ${step === number ? "wizard-step-current" : ""} ${step > number ? "wizard-step-complete" : ""}`} aria-current={step === number ? "step" : undefined} onClick={() => setStep(number)} key={label}>
               <span className="wizard-step-number">{step > number ? "✓" : number}</span>
               <span className="wizard-step-label">{label}</span>
-            </div>
+            </button>
           );
         })}
       </nav>

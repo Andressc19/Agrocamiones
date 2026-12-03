@@ -455,7 +455,6 @@ html, body { background: var(--canvas); }
   .form-actions .primary-button, .form-actions .secondary-button { width: 100%; }
   .wizard-progress { grid-template-columns: 1fr; gap: 8px; padding-bottom: 2px; }
   .wizard-step { border-bottom-width: 0; padding-bottom: 0; }
-  .wizard-step:not(.wizard-step-current):not(.wizard-step-complete) { display: none; }
   .wizard-step-label { white-space: normal; }
   .wizard-step-caption { margin: 9px 18px 0; }
   .wizard-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
@@ -832,6 +831,9 @@ html, body { background: var(--canvas); }
 .product-form { border: 1px solid #e0e7df; border-radius: 8px; box-shadow: 0 8px 26px #1e392508; }
 .wizard-progress { gap: 0; border-bottom: 1px solid #e9eee8; background: #fff; padding: 15px 25px 0; }
 .wizard-step { min-height: 43px; gap: 8px; border-bottom: 2px solid #edf0ec; padding: 0 12px 12px 0; color: #78847a; font-size: 10px; }
+.wizard-step { width: 100%; border-top: 0; border-right: 0; border-left: 0; background: transparent; font-family: inherit; text-align: left; cursor: pointer; transition: background-color .15s ease, color .15s ease, border-color .15s ease; }
+.wizard-step:hover { color: #28583a; background: #f7f9f5; }
+.wizard-step:focus-visible { position: relative; z-index: 1; outline: 2px solid #71946f; outline-offset: -2px; border-radius: 4px; }
 .wizard-step-current { border-bottom-color: #34734a; color: #214b32; }
 .wizard-step-complete { border-bottom-color: #9dbb88; color: #45694b; }
 .wizard-step-number { width: 23px; height: 23px; border-radius: 6px; }
