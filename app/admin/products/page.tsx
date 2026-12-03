@@ -154,7 +154,7 @@ async function ProductBrowser({ searchParams }: { searchParams: SearchParams }) 
                   <Link className={`inventory-product-card${selected ? " inventory-product-card-selected" : ""}`} href={productHref(product.id, filters, data.page)} key={product.id} aria-current={selected ? "true" : undefined}>
                     <div className="product-card-visual">
                       {image ? <Image src={image.url} alt={image.altText ?? product.name} fill sizes="(max-width: 620px) 100vw, 280px" unoptimized /> : <div className="product-placeholder"><Icon name="box" /><span>AGROCAMIONES</span></div>}
-                      <span className={`product-card-badge${product.isPublished ? " product-card-badge-published" : ""}`}>{product.isPublished ? "Publicado" : "Interno"}</span>
+                      <span className={`product-card-badge${product.isPublished ? " product-card-badge-published" : ""}`}>{product.isPublished ? "Publicado" : "No publicado"}</span>
                     </div>
                     <div className="product-card-content">
                       <div className="product-card-title"><strong>{product.name}</strong><span>{product.sku}</span></div>

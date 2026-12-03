@@ -65,7 +65,7 @@ export function ProductDetailPanel({ product, categories, currencies }: { produc
         <input type="hidden" name="productId" value={product.id} />
         <div className="detail-heading"><h2 id="product-detail-heading">Detalle del producto</h2></div>
         <div className="detail-product-card">
-          <div className="detail-product-top"><strong>{product.name}</strong><span className={product.isPublished ? "detail-status-published" : "detail-status-draft"}>{product.isPublished ? "Publicado" : "Interno"}</span></div>
+          <div className="detail-product-top"><strong>{product.name}</strong><span className={product.isPublished ? "detail-status-published" : "detail-status-draft"}>{product.isPublished ? "Publicado" : "No publicado"}</span></div>
           <div className="detail-product-visual">{previewUrl || image ? <Image src={previewUrl ?? image!.url} alt={image?.altText ?? product.name} fill sizes="260px" unoptimized /> : <div className="product-placeholder"><Box aria-hidden="true" /></div>}
             <label className="detail-image-picker" aria-label={previewUrl || image ? "Cambiar imagen del producto" : "Agregar imagen del producto"}>
               <input name="productImage" type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => {
