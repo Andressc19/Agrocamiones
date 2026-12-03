@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useRef, useState } from "react";
+import Image from "next/image";
+import { useActionState, useEffect, useRef, useState } from "react";
+import { ImagePlus } from "lucide-react";
 import { createProduct } from "./actions";
 import type { CreateProductState } from "./types";
 import { FieldHelp } from "../field-help";
@@ -13,7 +15,9 @@ const initialState: CreateProductState = {};
 export function ProductForm({ categories, currencies }: { categories: CategoryOption[]; currencies: CurrencyOption[] }) {
   const [state, formAction, pending] = useActionState(createProduct, initialState);
   const [step, setStep] = useState(1);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => () => { if (imagePreview) URL.revokeObjectURL(imagePreview); }, [imagePreview]);
 
   function continueToNextStep() {
     const currentSection = formRef.current?.querySelector<HTMLElement>(`[data-step-content="${step}"]`);
@@ -64,26 +68,39 @@ export function ProductForm({ categories, currencies }: { categories: CategoryOp
           <span className="form-step">1</span>
           <div><h2>Información del repuesto</h2><p>Los campos con * son obligatorios.</p></div>
         </div>
-        <div className="form-grid">
-          <div className="form-field">
-            <div className="form-field-label-row">
-              <label htmlFor="product-sku">Código interno *</label>
-              <FieldHelp id="product-sku" label="código interno">Usa un código único para encontrar el repuesto fácilmente.</FieldHelp>
+        <div className="form-grid form-grid-product-info">
+          <div className="form-basic-fields">
+            <div className="form-field">
+              <div className="form-field-label-row">
+                <label htmlFor="product-sku">Código interno *</label>
+                <FieldHelp id="product-sku" label="código interno">Usa un código único para encontrar el repuesto fácilmente.</FieldHelp>
+              </div>
+              <input id="product-sku" name="sku" required={step === 1} maxLength={80} placeholder="Ej. FIL-2041" autoComplete="off" />
             </div>
-            <input id="product-sku" name="sku" required={step === 1} maxLength={80} placeholder="Ej. FIL-2041" autoComplete="off" />
+            <label className="form-field">
+              <span>Nombre del producto *</span>
+              <input name="name" required={step === 1} maxLength={200} placeholder="Ej. Filtro de aceite" />
+            </label>
+            <label className="form-field">
+              <span>Marca</span>
+              <input name="brand" maxLength={120} placeholder="Ej. Fleetguard" />
+            </label>
+            <label className="form-field form-field-wide">
+              <span>Descripción</span>
+              <textarea name="description" maxLength={4000} rows={4} placeholder="Describe el repuesto para que el equipo pueda identificarlo." />
+            </label>
           </div>
-          <label className="form-field">
-            <span>Nombre del producto *</span>
-            <input name="name" required={step === 1} maxLength={200} placeholder="Ej. Filtro de aceite" />
-          </label>
-          <label className="form-field">
-            <span>Marca</span>
-            <input name="brand" maxLength={120} placeholder="Ej. Fleetguard" />
-          </label>
-          <label className="form-field form-field-wide">
-            <span>Descripción</span>
-            <textarea name="description" maxLength={4000} rows={3} placeholder="Describe el repuesto para que el equipo pueda identificarlo." />
-          </label>
+          <section className="product-image-field" aria-labelledby="product-image-heading">
+            <div className="product-image-field-heading"><h3 id="product-image-heading">Imagen del producto</h3><FieldHelp id="new-product-image" label="imagen del producto">Formatos JPG, PNG o WebP. Tamaño máximo: 4 MB.</FieldHelp></div>
+            <label className={`product-image-dropzone${imagePreview ? " product-image-dropzone-preview" : ""}`}>
+              <input className="product-image-input" type="file" name="productImage" accept="image/jpeg,image/png,image/webp" aria-label="Seleccionar imagen del producto" onChange={(event) => {
+                const file = event.currentTarget.files?.[0];
+                setImagePreview(file ? URL.createObjectURL(file) : null);
+              }} />
+              {imagePreview ? <Image src={imagePreview} alt="Vista previa de la imagen del producto" fill sizes="300px" unoptimized /> : <span className="product-image-empty"><ImagePlus aria-hidden="true" /><strong>Selecciona una imagen</strong><small>JPG, PNG o WebP · Hasta 4 MB</small></span>}
+              {imagePreview && <span className="product-image-change">Cambiar imagen</span>}
+            </label>
+          </section>
         </div>
       </section>
 

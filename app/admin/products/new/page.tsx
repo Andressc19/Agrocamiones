@@ -11,6 +11,7 @@ export default function NewProductPage() {
       <Link className="back-link" href="/admin/products"><span aria-hidden="true">←</span>Volver a productos</Link>
       <section className="new-product-heading">
         <div>
+          <span className="new-product-kicker">CATÁLOGO DE REPUESTOS</span>
           <h1>Agregar producto</h1>
           <p className="page-subtitle">Completa los datos por partes. Puedes volver a los pasos anteriores antes de guardar.</p>
         </div>

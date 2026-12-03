@@ -48,6 +48,7 @@ export async function createProduct(
     .filter(Boolean);
   const attributesInput = textValue(formData, "attributes");
   const isPublished = formData.get("isPublished") === "on";
+  const imageFile = formData.get("productImage");
 
   if (!sku || sku.length > 80) return { error: "Ingresa un código de hasta 80 caracteres." };
   if (!name || name.length > 200) return { error: "Ingresa el nombre del producto (máximo 200 caracteres)." };
@@ -86,6 +87,17 @@ export async function createProduct(
   }
   if (attributes.length > 20) return { error: "Puedes agregar hasta 20 características por producto." };
 
+  let savedImage: { url: string; storageKey: string } | null = null;
+  if (imageFile instanceof File && imageFile.size > 0) {
+    try {
+      savedImage = await productImageStorage.save(imageFile);
+    } catch (error) {
+      return { error: error instanceof Error ? error.message : "No se pudo guardar la imagen." };
+    }
+  }
+
+  let newProductId = "";
+  let transactionCommitted = false;
   try {
     await db.transaction(async (tx) => {
       if (categoryIds.length) {
@@ -116,6 +128,18 @@ export async function createProduct(
           isPublished,
         })
         .returning({ id: products.id });
+      newProductId = product.id;
+
+      if (savedImage) {
+        await tx.insert(productImages).values({
+          productId: product.id,
+          url: savedImage.url,
+          storageKey: savedImage.storageKey,
+          altText: name,
+          isPrimary: true,
+          sortOrder: 0,
+        });
+      }
 
       if (categoryIds.length) {
         await tx.insert(productCategories).values(categoryIds.map((categoryId) => ({
@@ -158,15 +182,18 @@ export async function createProduct(
           references,
           attributes: validAttributes,
           isPublished,
+          ...(savedImage ? { imageUrl: savedImage.url } : {}),
         },
       });
     });
+    transactionCommitted = true;
 
     revalidatePath("/admin");
     revalidatePath("/admin/products/new");
     revalidatePath("/admin/products");
-    redirect("/admin/products?created=1");
+    redirect(`/admin/products?created=1&selected=${newProductId}`);
   } catch (error) {
+    if (savedImage && !transactionCommitted) await productImageStorage.remove(savedImage.storageKey).catch(() => undefined);
     if (error instanceof Error && error.message === "INVALID_CATEGORIES") {
       return { error: "Una categoría seleccionada ya no está disponible. Actualiza la página e inténtalo de nuevo." };
     }
