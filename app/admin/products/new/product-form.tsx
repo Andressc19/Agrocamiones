@@ -7,6 +7,7 @@ import { ImagePlus } from "lucide-react";
 import { createProduct } from "./actions";
 import type { CreateProductState } from "./types";
 import { FieldHelp } from "../field-help";
+import { CategoryPicker } from "./category-picker";
 
 type CategoryOption = { id: string; name: string };
 type CurrencyOption = { code: string; name: string };
@@ -135,18 +136,7 @@ export function ProductForm({ categories, currencies }: { categories: CategoryOp
           </label>
           <fieldset className="category-fieldset form-field-wide">
             <legend>Categorías</legend>
-            {categories.length ? (
-              <div className="category-options">
-                {categories.map((category) => (
-                  <label className="category-option" key={category.id}>
-                    <input type="checkbox" name="categoryIds" value={category.id} />
-                    <span>{category.name}</span>
-                  </label>
-                ))}
-              </div>
-            ) : (
-              <p className="form-hint">Todavía no hay categorías. Puedes guardar el repuesto y organizarlo después.</p>
-            )}
+            <CategoryPicker categories={categories} />
           </fieldset>
         </div>
       </section>

@@ -42,6 +42,10 @@ export async function createProduct(
   const priceInput = textValue(formData, "internalPrice");
   const currencyInput = textValue(formData, "priceCurrency").toUpperCase();
   const categoryIds = [...new Set(formData.getAll("categoryIds").filter((value): value is string => typeof value === "string"))];
+  const newCategoryNames = [...new Set(formData.getAll("newCategoryNames")
+    .filter((value): value is string => typeof value === "string")
+    .map((value) => value.trim())
+    .filter(Boolean))];
   const references = textValue(formData, "references")
     .split(/\r?\n/)
     .map((value) => value.trim())
@@ -67,6 +71,9 @@ export async function createProduct(
   }
   if (categoryIds.some((id) => !uuidPattern.test(id))) {
     return { error: "Actualiza la página y vuelve a seleccionar las categorías." };
+  }
+  if (newCategoryNames.length > 20 || newCategoryNames.some((categoryName) => categoryName.length > 120)) {
+    return { error: "Puedes agregar hasta 20 categorías, de máximo 120 caracteres cada una." };
   }
   if (references.length > 20 || references.some((value) => value.length > 160)) {
     return { error: "Puedes agregar hasta 20 referencias, de máximo 160 caracteres cada una." };
@@ -100,6 +107,7 @@ export async function createProduct(
   let transactionCommitted = false;
   try {
     await db.transaction(async (tx) => {
+      const selectedCategoryIds = [...categoryIds];
       if (categoryIds.length) {
         const validCategories = await tx
           .select({ id: categories.id })
@@ -109,6 +117,33 @@ export async function createProduct(
           throw new Error("INVALID_CATEGORIES");
         }
       }
+
+      if (newCategoryNames.length) {
+        const activeCategories = await tx
+          .select({ id: categories.id, name: categories.name })
+          .from(categories)
+          .where(eq(categories.isActive, true));
+        const activeByName = new Map(activeCategories.map((category) => [category.name.toLocaleLowerCase(), category.id]));
+        const categoriesToCreate = newCategoryNames.filter((categoryName) => !activeByName.has(categoryName.toLocaleLowerCase()));
+
+        if (categoriesToCreate.length) {
+          await tx.insert(categories)
+            .values(categoriesToCreate.map((categoryName) => ({ name: categoryName, isActive: true })))
+            .onConflictDoNothing({ target: categories.name });
+        }
+
+        const savedCategories = await tx
+          .select({ id: categories.id, name: categories.name })
+          .from(categories)
+          .where(eq(categories.isActive, true));
+        const savedByName = new Map(savedCategories.map((category) => [category.name.toLocaleLowerCase(), category.id]));
+        for (const categoryName of newCategoryNames) {
+          const id = savedByName.get(categoryName.toLocaleLowerCase());
+          if (!id) throw new Error("INVALID_CATEGORIES");
+          selectedCategoryIds.push(id);
+        }
+      }
+      const productCategoryIds = [...new Set(selectedCategoryIds)];
 
       if (currencyInput) {
         const [validCurrency] = await tx.select({ code: currencies.code }).from(currencies)
@@ -141,8 +176,8 @@ export async function createProduct(
         });
       }
 
-      if (categoryIds.length) {
-        await tx.insert(productCategories).values(categoryIds.map((categoryId) => ({
+      if (productCategoryIds.length) {
+        await tx.insert(productCategories).values(productCategoryIds.map((categoryId) => ({
           productId: product.id,
           categoryId,
         })));
@@ -178,7 +213,7 @@ export async function createProduct(
           description: description || null,
           internalPrice: priceInput || null,
           priceCurrency: currencyInput || null,
-          categoryIds,
+          categoryIds: productCategoryIds,
           references,
           attributes: validAttributes,
           isPublished,
