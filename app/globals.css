@@ -928,6 +928,7 @@ html, body { background: var(--canvas); }
 .rich-text-spacer { flex: 1; }
 .rich-text-heading-icon { display: none; }
 .rich-text-content { min-height: 130px; outline: none; color: #38493c; padding: 10px 12px; font-size: 12px; line-height: 1.55; }
+.rich-text-content:has(> p:only-child > br.ProseMirror-trailingBreak)::before { float: left; height: 0; color: #98a399; content: attr(data-placeholder); pointer-events: none; }
 .rich-text-content > :first-child { margin-top: 0; }
 .rich-text-content > :last-child { margin-bottom: 0; }
 .rich-text-content p { margin: 0 0 8px; }
