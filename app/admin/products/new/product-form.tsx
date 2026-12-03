@@ -88,7 +88,7 @@ export function ProductForm({ categories, currencies, brands }: { categories: Ca
             <div className="form-field">
               <div className="form-field-label-row">
                 <label htmlFor="product-sku">SKU *</label>
-                <FieldHelp id="product-sku" label="SKU">Es el código único que Agrocamiones usa para identificar y buscar este repuesto.</FieldHelp>
+                <FieldHelp id="product-sku" label="SKU" placement="start">Es el código único que Agrocamiones usa para identificar y buscar este repuesto.</FieldHelp>
               </div>
               <input id="product-sku" name="sku" required maxLength={80} placeholder="Ej. FIL-2041" autoComplete="off" />
             </div>
