@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { productImageStorage } from "@/lib/storage/product-images";
+import { PRODUCT_IMAGE_MAX_COUNT, PRODUCT_IMAGE_MAX_TOTAL_BYTES } from "@/lib/storage/product-image-limits";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import {
@@ -75,7 +76,9 @@ export async function createProduct(
     .filter(Boolean);
   const attributesInput = textValue(formData, "attributes");
   const isPublished = formData.get("isPublished") === "on";
-  const imageFile = formData.get("productImage");
+  const imageFiles = formData.getAll("productImages").filter((value): value is File => value instanceof File && value.size > 0);
+  const primaryImageIndexText = textValue(formData, "primaryImageIndex");
+  const primaryImageIndex = primaryImageIndexText ? Number.parseInt(primaryImageIndexText, 10) : 0;
 
   if (!sku || sku.length > 80) return { error: "Ingresa un código de hasta 80 caracteres." };
   if (!name || name.length > 200) return { error: "Ingresa el nombre del producto (máximo 200 caracteres)." };
@@ -117,14 +120,20 @@ export async function createProduct(
     return { error: "Escribe cada característica como “Dato: valor”, por ejemplo “Motor: Cummins ISF 3.8”." };
   }
   if (attributes.length > 20) return { error: "Puedes agregar hasta 20 características por producto." };
+  if (imageFiles.length > PRODUCT_IMAGE_MAX_COUNT) return { error: `Puedes agregar hasta ${PRODUCT_IMAGE_MAX_COUNT} imágenes por producto.` };
+  if (imageFiles.reduce((total, file) => total + file.size, 0) > PRODUCT_IMAGE_MAX_TOTAL_BYTES) {
+    return { error: "El tamaño total de las imágenes no puede superar 4 MB." };
+  }
+  if (imageFiles.length && (!Number.isInteger(primaryImageIndex) || primaryImageIndex < 0 || primaryImageIndex >= imageFiles.length)) {
+    return { error: "Selecciona cuál imagen será la principal." };
+  }
 
-  let savedImage: { url: string; storageKey: string } | null = null;
-  if (imageFile instanceof File && imageFile.size > 0) {
-    try {
-      savedImage = await productImageStorage.save(imageFile);
-    } catch (error) {
-      return { error: error instanceof Error ? error.message : "No se pudo guardar la imagen." };
-    }
+  const savedImages: Array<{ url: string; storageKey: string }> = [];
+  try {
+    for (const file of imageFiles) savedImages.push(await productImageStorage.save(file));
+  } catch (error) {
+    await Promise.all(savedImages.map((image) => productImageStorage.remove(image.storageKey).catch(() => undefined)));
+    return { error: error instanceof Error ? error.message : "No se pudieron guardar las imágenes." };
   }
 
   let newProductId = "";
@@ -155,6 +164,7 @@ export async function createProduct(
           brandName = savedBrand.name;
         }
       }
+
       const selectedCategoryIds = [...categoryIds];
       if (categoryIds.length) {
         const validCategories = await tx
@@ -213,15 +223,15 @@ export async function createProduct(
         .returning({ id: products.id });
       newProductId = product.id;
 
-      if (savedImage) {
-        await tx.insert(productImages).values({
+      if (savedImages.length) {
+        await tx.insert(productImages).values(savedImages.map((image, sortOrder) => ({
           productId: product.id,
-          url: savedImage.url,
-          storageKey: savedImage.storageKey,
+          url: image.url,
+          storageKey: image.storageKey,
           altText: name,
-          isPrimary: true,
-          sortOrder: 0,
-        });
+          isPrimary: sortOrder === primaryImageIndex,
+          sortOrder,
+        })));
       }
 
       if (productCategoryIds.length) {
@@ -266,7 +276,10 @@ export async function createProduct(
           references,
           attributes: validAttributes,
           isPublished,
-          ...(savedImage ? { imageUrl: savedImage.url } : {}),
+          ...(savedImages.length ? {
+            imageUrl: savedImages[primaryImageIndex].url,
+            images: savedImages.map((image, sortOrder) => ({ url: image.url, isPrimary: sortOrder === primaryImageIndex, sortOrder })),
+          } : {}),
         },
       });
     });
@@ -277,7 +290,7 @@ export async function createProduct(
     revalidatePath("/admin/products");
     redirect(`/admin/products?created=1&selected=${newProductId}`);
   } catch (error) {
-    if (savedImage && !transactionCommitted) await productImageStorage.remove(savedImage.storageKey).catch(() => undefined);
+    if (!transactionCommitted) await Promise.all(savedImages.map((image) => productImageStorage.remove(image.storageKey).catch(() => undefined)));
     if (error instanceof Error && error.message === "INVALID_CATEGORIES") {
       return { error: "Una categoría seleccionada ya no está disponible. Actualiza la página e inténtalo de nuevo." };
     }
