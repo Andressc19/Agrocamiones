@@ -832,8 +832,8 @@ html, body { background: var(--canvas); }
 .new-product-heading h1 { color: #203b2a; font-size: 25px; letter-spacing: -.6px; }
 .new-product-heading .page-subtitle { margin-top: 6px; color: #758178; font-size: 11px; }
 .product-form { border: 1px solid #e0e7df; border-radius: 8px; box-shadow: 0 8px 26px #1e392508; }
-.wizard-progress { gap: 0; border-bottom: 1px solid #e9eee8; background: #fff; padding: 15px 25px 0; }
-.wizard-step { min-height: 43px; gap: 8px; border-bottom: 2px solid #edf0ec; padding: 0 12px 12px 0; color: #78847a; font-size: 10px; }
+.wizard-progress { gap: 0; border-bottom: 1px solid #e9eee8; background: #fff; padding: 0 25px; }
+.wizard-step { min-height: 58px; gap: 8px; border-bottom: 2px solid #edf0ec; padding: 15px 12px 12px 0; color: #78847a; font-size: 10px; }
 .wizard-progress { align-items: stretch; }
 .wizard-step { box-sizing: border-box; width: 100%; min-height: 43px; margin: 0; justify-content: flex-start; border-top: 0; border-right: 0; border-left: 0; border-radius: 4px 4px 0 0; background: transparent; background-clip: padding-box; font-family: inherit; text-align: left; cursor: pointer; transition: background-color .15s ease, color .15s ease, border-color .15s ease; }
 .wizard-step:hover { color: #28583a; background-color: #f3f6f0; }
