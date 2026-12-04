@@ -8,7 +8,7 @@ Funcionan el acceso de administrador, el inicio del panel y el catálogo: listar
 
 ## Inicio rápido (Windows)
 
-Requisitos: Node.js 22 LTS, npm y Docker Desktop.
+Requisitos: Node.js 22.12 o superior, npm y Docker Desktop.
 
 Desde PowerShell, en esta carpeta:
 
@@ -39,21 +39,28 @@ npm run dev
 ## Comandos útiles
 
 - `npm run lint` y `npx tsc --noEmit`: revisar lint y tipos.
+- `npm run audit`: revisar código muerto, duplicados, tipos, lint y migraciones Drizzle.
+- `audit:database` comprueba la consistencia de las migraciones con Drizzle; no requiere una conexión activa. El proyecto no usa Supabase.
 - `npm run db:down`: detener PostgreSQL sin borrar los datos.
 - `npm run db:studio`: abrir Drizzle Studio.
 - `npm run db:generate`: generar una migración después de cambiar `lib/db/schema.ts`.
 - `npm run db:migrate`: aplicar migraciones.
 
-Para explorar la base visualmente, conecta DBeaver a `localhost:5432`; los datos de conexión están en `.env.example`. No cambies el esquema manualmente desde DBeaver.
+## Base de datos
+
+En desarrollo usamos PostgreSQL local con Docker y Drizzle. El esquema está en `lib/db/schema.ts`; los cambios se guardan en migraciones versionadas. No modifiques el esquema manualmente desde DBeaver.
+
+Para explorar las tablas, conecta DBeaver a `localhost:5432` con los valores de `.env.example`. `npm run db:down` detiene el contenedor y conserva los datos; no uses `docker compose down -v` salvo que quieras borrar la base local completa.
+
+En un despliegue futuro se podrá usar cualquier PostgreSQL administrado configurando `DATABASE_URL` por entorno. No copies la URL de producción al `.env` local. El archivo `.env` está excluido de Git y `.env.example` usa credenciales solo para desarrollo.
 
 ## Para continuar el desarrollo
 
 - [`../documentacion/ESTADO-PROYECTO.md`](../documentacion/ESTADO-PROYECTO.md): estado y próximos pasos.
 - [`../documentacion/hu_source/sections/decisions.md`](../documentacion/hu_source/sections/decisions.md): decisiones funcionales.
 - [`../documentacion/hu_source/hus/`](../documentacion/hu_source/hus/): historias de usuario editables.
-- [`DATABASE.md`](DATABASE.md): configuración y modelo de la base de datos.
 - [`AGENTS.md`](AGENTS.md): instrucciones del proyecto para desarrollo con IA.
 
 Antes de cambiar una regla del negocio, revisa las historias y decisiones. Protege cada operación del servidor según el rol y no expongas precios internos al cliente. Usa commits pequeños con Conventional Commits, por ejemplo `feat(catalog): manage categories`.
 
-La base local usa Docker Compose. `.env` y las imágenes locales están excluidos de Git; cada desarrollador configura su propio `.env`. Vercel todavía no está conectado.
+Las imágenes se guardan localmente durante el desarrollo; antes del despliegue habrá que conectarlas a Vercel Blob. Vercel todavía no está conectado.

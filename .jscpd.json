@@ -1,0 +1,8 @@
+{
+  "minTokens": 50,
+  "minLines": 5,
+  "format": ["typescript", "tsx", "css"],
+  "ignore": ["**/node_modules/**", "**/.next/**", "**/migrations/**", "**/*.sql"],
+  "reporters": ["console"],
+  "threshold": 3
+}

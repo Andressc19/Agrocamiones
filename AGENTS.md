@@ -18,15 +18,60 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## Agrocamiones: contexto de desarrollo
 
-- Antes de iniciar una tarea, lee `../documentacion/ESTADO-PROYECTO.md` y las historias/decisiones relacionadas.
-- Sigue `../documentacion/METODOLOGIA-ITERATIVA-IA.md`: hay un solo desarrollador (el usuario) y una tarea activa a la vez; no agregues ceremonias de equipo ni abras preguntas que no bloqueen la tarea actual.
-- La fuente funcional autorizada es `../documentacion/hu_source/`; `../documentacion/out/` se genera con los scripts y no se edita manualmente.
-- El catálogo público nunca debe revelar precios internos. Los permisos y precios por cotización aprobados están resumidos en el estado y en las decisiones D1-D16.
-- El acceso `/login` y la protección de `/admin` usan Better Auth. El listado, alta y edición rápida de productos consultan y guardan en PostgreSQL; cada Server Action debe verificar su propia sesión y rol `admin`. El alta y el panel lateral permiten cargar o reemplazar la imagen principal. En desarrollo, las imágenes se guardan en `.local-storage/product-images` mediante `lib/storage/product-images.ts` y se sirven por una ruta autenticada. Mantén esta interfaz de almacenamiento para sustituir el adaptador local por Vercel Blob antes del despliegue. No inventes existencias: el módulo de inventario se implementará aparte.
-- La base local será PostgreSQL, con Drizzle para esquema y migraciones para conservar compatibilidad con PostgreSQL administrado en Vercel. No introduzcas secretos reales ni supongas que hay una conexión en la nube.
-- El código usa Next.js App Router, TypeScript y Tailwind CSS. Consulta primero la documentación instalada en `node_modules/next/dist/docs/` cuando modifiques convenciones de Next.js.
-- En formularios, presenta la ayuda contextual de un campo con un icono `?` y tooltip al pasar el cursor o enfocar el icono; evita dejar instrucciones auxiliares fijas debajo del campo. Mantén visibles errores, validaciones y avisos operativos que el usuario necesita atender.
-- Dirección visual del panel: estilo de dashboard limpio inspirado en las referencias aportadas; verde bosque en la navegación, acentos verde hoja/oliva, fondo crema y tarjetas blancas. Prioriza tipografía legible, controles grandes, etiquetas visibles y español cotidiano. Los indicadores deben salir de datos reales; no inventes métricas de ventas o inventario.
-- En el alta de productos, el selector de categorías permite buscar varias categorías y proponer una nueva. Las categorías nuevas se guardan al mismo tiempo que el producto, dentro de la transacción, para evitar categorías huérfanas si se cancela el formulario.
-- Las marcas están normalizadas en `brands`; los productos guardan `brand_id`. Usa el selector de marcas en alta y edición; al crear una marca, normaliza espacios, Unicode y mayúsculas para reutilizar el registro existente. No vuelvas a guardar una marca como texto libre en `products`.
-- La descripción del producto se edita con Tiptap y se guarda como HTML dentro de la columna `description` existente. El servidor debe sanearla con la lista de etiquetas y estilos permitidos antes de persistirla; admite texto plano legado.
+### Consejos del entorno de desarrollo
+
+- Es una aplicación de un solo paquete con Next.js App Router, TypeScript y Tailwind CSS. Usa `npm`; no hay workspace de pnpm, Turbo ni Vite.
+- Next.js está fijado en `16.5.0` en `package.json` y bloqueado en `package-lock.json`. Usa `npm ci` para instalar las dependencias exactas.
+- Ejecuta `npm run dev` para iniciar la aplicación.
+- PostgreSQL 17 corre localmente en Docker: `npm run db:up` lo inicia y `npm run db:down` lo detiene. Usa `npm run db:migrate` para aplicar migraciones y `npm run db:studio` para inspeccionar el esquema.
+- Las variables locales van en `.env`; no publiques secretos. `.env.example` contiene valores de ejemplo.
+- El usuario desarrolla solo: trabaja de forma iterativa, una tarea activa a la vez. Evita ceremonias de equipo y preguntas que no bloqueen el trabajo.
+
+### Instrucciones de verificación
+
+- Ejecuta `npm run lint` y `npx tsc --noEmit` después de cambios de código.
+- Ejecuta `npm run audit` para revisar código muerto, duplicación, tipos, ESLint y consistencia de las migraciones Drizzle. También puedes ejecutar cada paso con `npm run audit:dead`, `npm run audit:duplicates`, `npm run audit:types`, `npm run audit:lint` y `npm run audit:database`.
+- Trata los resultados de Knip y jscpd como candidatos para revisar, no como autorización para borrar. Antes de retirar archivos, exports o dependencias, busca referencias estáticas y dinámicas, puntos de entrada de Next.js, imports dinámicos, configuración y usos externos. No elimines código solo porque una herramienta lo reporte.
+- Al reemplazar o consolidar código, verifica que el comportamiento existente siga cubierto y no dejes implementaciones antiguas, imports sin uso ni archivos temporales.
+- PostgreSQL usa Drizzle y Docker; `audit:database` comprueba la consistencia de las migraciones con Drizzle. No ejecutes comandos de Supabase ni agregues herramientas de Supabase: este proyecto no usa Supabase.
+- No hay CI configurada actualmente. Si se incorpora una pipeline, agrega allí las auditorías y distingue hallazgos preexistentes de los introducidos por el cambio.
+- `npm run build` está disponible para verificar una compilación de producción cuando el cambio afecte rutas, configuración o build.
+- El repositorio no tiene actualmente un script de pruebas automatizadas ni una configuración de CI. No inventes comandos de pruebas.
+- Si una verificación falla, corrige el problema antes de presentar el cambio para revisión.
+
+### Reglas funcionales y técnicas
+
+- Las funciones exportadas de servicios, consultas o integraciones deben llevar un docstring JSDoc breve en español. Explica su propósito y cualquier comportamiento, límite o efecto secundario relevante; no repitas información que ya expresan los tipos ni documentes helpers privados obvios. Mantén el docstring actualizado junto con la función.
+- El catálogo público nunca revela precios internos. No inventes existencias ni métricas de ventas; el módulo de inventario se implementará aparte.
+- Better Auth protege `/admin`. Cada Server Action verifica su propia sesión y el rol `admin`.
+- PostgreSQL y Drizzle gestionan los datos y migraciones. No supongas que existe una conexión a una base de datos en la nube.
+- Genera las migraciones nuevas con `npm run db:generate -- --name=<nombre_descriptivo>` y usa `snake_case` para indicar el cambio, por ejemplo `add_product_brands`. No renombres migraciones ya aplicadas ni edites manualmente el journal de Drizzle.
+- Las imágenes se guardan localmente durante el desarrollo en `.local-storage/product-images` mediante `lib/storage/product-images.ts` y se sirven por una ruta autenticada. Conserva esta interfaz para cambiar a Vercel Blob antes del despliegue.
+- El selector de categorías permite buscar varias y proponer una nueva. Guarda las nuevas categorías junto con el producto dentro de una transacción.
+- Las marcas se normalizan en `brands` y los productos guardan `brand_id`. Usa el selector de marcas; al crear una, normaliza espacios, Unicode y mayúsculas para reutilizar registros existentes.
+- La descripción usa Tiptap y se guarda como HTML en `products.description`. El servidor debe sanear etiquetas y estilos permitidos antes de guardar, y admitir texto plano legado.
+
+### Organización del código
+
+- Mantén los componentes de una funcionalidad junto a su módulo, por ejemplo, en `app/admin/products`.
+- Coloca en `components/ui` los componentes de interfaz que no dependan de entidades, acciones, consultas ni nombres de campos de un módulo específico. Usa `components/layout` para estructuras reutilizables de navegación y distribución.
+- Extrae una abstracción compartida cuando exista comportamiento duplicado o un caso de reutilización claro. Evita generalizar componentes antes de que sus comportamientos estén definidos.
+- Cuando dos componentes de dominio compartan una interacción, comparte esa interacción y conserva adaptadores específicos para sus reglas y campos del formulario.
+- Los componentes compartidos reciben sus datos y acciones mediante props; no importan consultas, Server Actions ni lógica de autorización de un módulo.
+- Mantén las páginas enfocadas en componer la interfaz. Ubica las lecturas de datos en `lib/<dominio>/queries.ts`, las mutaciones de Next.js en `actions.ts`, el parseo y construcción de URL en módulos del dominio y las funciones puras reutilizables en `lib/utils`.
+- Usa nombres de archivo que describan la responsabilidad: `queries.ts` para lecturas, `actions.ts` para Server Actions, `urls.ts` para funciones de URL y `utils` para utilidades puras. Evita nombres genéricos como `service.ts` cuando un nombre más preciso aclare qué hace el módulo.
+- Define los valores finitos compartidos en una constante con un tipo derivado; evita repetir cadenas de estado. Para banderas en URL, comprueba la presencia del parámetro en vez de comparar con `"1"`.
+- Usa `lucide-react` para iconos. Evita crear mapas locales de SVG si el icono existe en la librería.
+- Las reglas propias del proyecto en `AGENTS.md` se escriben en español y no deben enlazar archivos ubicados fuera del repositorio.
+
+### Interfaz
+
+- En formularios, muestra ayuda contextual mediante un icono `?` con tooltip al pasar el cursor o enfocar; evita instrucciones auxiliares fijas. Mantén visibles errores y avisos que la persona necesita atender.
+- Mantén la dirección visual acordada: interfaz sobria, tonos verdes, fondo crema y tarjetas blancas; tipografía legible, controles compactos y español cotidiano.
+
+### Revisión y commits
+
+- Usa Conventional Commits, por ejemplo `feat(catalog): add product image gallery`.
+- No hagas commits automáticamente. Completa el cambio, verifica el código y presenta un resumen para que el usuario lo revise.
+- Antes de `git commit`, pregunta explícitamente si el cambio está bien o si desea ajustes. Espera su aprobación clara; si solicita cambios, aplícalos y vuelve a pedir aprobación antes del commit.
+- Los comentarios sobre la interfaz no cuentan como aprobación de commit salvo que el usuario confirme que autoriza registrar el cambio en Git.
