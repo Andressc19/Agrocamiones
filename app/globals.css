@@ -872,6 +872,20 @@ html, body { background: var(--canvas); }
 .form-actions .secondary-button:hover { background: #f4f7f2; }
 .form-section .publish-option { margin: 19px 0 0; border-radius: 5px; background: #f8faf6; padding: 13px 14px; }
 .form-grid-price .category-fieldset { align-self: start; }
+.form-step-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(260px, .85fr); align-items: start; gap: 15px; }
+.form-subcard { min-width: 0; border: 1px solid #e0e7df; border-radius: 6px; background: #fff; padding: 17px; }
+.form-subcard .form-section-heading { margin: 0 0 18px; }
+.form-subcard .form-section-heading h2 { font-size: 15px; }
+.form-subcard .form-section-heading p { max-width: 420px; }
+.form-subcard-heading { margin-bottom: 16px; }
+.form-subcard-heading h2 { margin: 1px 0 0; color: #20382a; font-size: 15px; font-weight: 650; }
+.form-subcard-heading p { margin: 5px 0 0; color: #758178; font-size: 10px; line-height: 1.5; }
+.form-step-layout .product-image-dropzone { min-height: 270px; }
+.form-step-layout-price .form-grid-price { gap: 12px; }
+.form-step-layout-details .form-grid { gap: 14px; }
+.form-publication-card .publish-option { display: grid; align-items: start; gap: 13px; margin: 0; background: #f8faf6; }
+.form-publication-card .publish-option > label { align-items: flex-start; }
+.form-publication-card .publish-option-copy { min-width: 0; }
 .category-option { border-radius: 4px; }
 .category-picker { display: grid; gap: 8px; }
 .category-picker-selected { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -948,6 +962,7 @@ html, body { background: var(--canvas); }
 .rich-text-editor-compact .rich-text-content { min-height: 105px; padding: 8px; font-size: 10px; }
 @media (max-width: 560px) { .rich-text-toolbar { gap: 2px; } .rich-text-toolbar > button { width: 24px; } .rich-text-divider { margin: 0 1px; } }
 @media (max-width: 760px) {
+  .form-step-layout { grid-template-columns: minmax(0, 1fr); }
   .form-grid-product-info { grid-template-columns: minmax(0, 1fr); }
   .product-image-field { grid-row: 1; }
   .product-image-dropzone { min-height: 190px; }
