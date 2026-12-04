@@ -3,13 +3,14 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { LockKeyhole, Mail } from "lucide-react";
+import { Eye, EyeOff, LockKeyhole } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 
 export function LoginForm() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -49,45 +50,43 @@ export function LoginForm() {
           </Link>
 
           <div className="login-heading">
-            <p className="login-eyebrow">ACCESO ADMINISTRATIVO</p>
-            <h1 id="login-heading">Iniciar sesión</h1>
-            <p>Ingresa con la cuenta autorizada de Agrocamiones.</p>
+            <h1 id="login-heading">Bienvenido</h1>
+            <p>Inicia sesión en tu cuenta de Agrocamiones</p>
           </div>
 
           <form className="login-form" onSubmit={handleSubmit}>
             <div className="login-field">
-              <label htmlFor="email">Correo electrónico</label>
-              <div className="login-input-wrap">
-                <Mail aria-hidden="true" />
-                <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  autoComplete="username"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  required
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  placeholder="nombre@empresa.com"
-                />
-              </div>
+              <label htmlFor="email">Correo electrónico <span aria-hidden="true">*</span></label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                autoComplete="username"
+                autoCapitalize="none"
+                spellCheck={false}
+                required
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="nombre@empresa.com"
+              />
             </div>
 
             <div className="login-field">
-              <label htmlFor="password">Contraseña</label>
+              <label htmlFor="password">Contraseña <span aria-hidden="true">*</span></label>
               <div className="login-input-wrap">
-                <LockKeyhole aria-hidden="true" />
                 <input
                   id="password"
                   name="password"
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   autoComplete="current-password"
                   required
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
                   placeholder="Tu contraseña"
                 />
+                <button className="login-password-toggle" type="button" aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"} aria-pressed={showPassword} onClick={() => setShowPassword((visible) => !visible)}>
+                  {showPassword ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+                </button>
               </div>
             </div>
 
