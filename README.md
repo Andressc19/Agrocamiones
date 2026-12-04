@@ -54,6 +54,28 @@ Para explorar las tablas, conecta DBeaver a `localhost:5432` con los valores de 
 
 En un despliegue futuro se podrá usar cualquier PostgreSQL administrado configurando `DATABASE_URL` por entorno. No copies la URL de producción al `.env` local. El archivo `.env` está excluido de Git y `.env.example` usa credenciales solo para desarrollo.
 
+## Trabajo entre desarrolladores
+
+No hace falta convertir todas las historias de usuario en tareas por adelantado. Cuando alguien vaya a tomar una, pídele a la IA que la resuma como un cambio pequeño: resultado esperado, alcance, archivos probables y cómo verificarlo. Comparte ese resumen con el otro desarrollador y acuerden en un mensaje quién se encarga y qué archivos tocará. Para el desarrollador junior, mantén los pasos pequeños y explícitos; coordina con alguien con más experiencia los cambios de esquema, migraciones o autenticación.
+
+Cada desarrollador trabaja en su propio clon o worktree; no compartan un mismo directorio. Coordinen especialmente cambios en dependencias, estilos globales, esquema y migraciones.
+
+En PowerShell, parte de `master` actualizado y crea una rama por tarea:
+
+```powershell
+git switch master
+git pull --ff-only origin master
+git switch -c feat/catalogo/busqueda-marcas
+```
+
+Haz commits pequeños con Conventional Commits y sube la rama para abrir un Pull Request:
+
+```powershell
+git push -u origin feat/catalogo/busqueda-marcas
+```
+
+Antes de integrar, actualiza tu rama desde `origin/master`, resuelve los conflictos allí y ejecuta `npm run audit` más las verificaciones relevantes. No hagas commits directamente en `master`, no fuerces el push de ramas compartidas ni uses `git reset --hard` para resolver conflictos. Si ambas tareas requieren cambios en la base de datos o dependencias, coordinen el orden antes de generarlos.
+
 ## Para continuar el desarrollo
 
 - [`../documentacion/ESTADO-PROYECTO.md`](../documentacion/ESTADO-PROYECTO.md): estado y próximos pasos.

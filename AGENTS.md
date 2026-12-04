@@ -25,7 +25,10 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Ejecuta `npm run dev` para iniciar la aplicación.
 - PostgreSQL 17 corre localmente en Docker: `npm run db:up` lo inicia y `npm run db:down` lo detiene. Usa `npm run db:migrate` para aplicar migraciones y `npm run db:studio` para inspeccionar el esquema.
 - Las variables locales van en `.env`; no publiques secretos. `.env.example` contiene valores de ejemplo.
-- El usuario desarrolla solo: trabaja de forma iterativa, una tarea activa a la vez. Evita ceremonias de equipo y preguntas que no bloqueen el trabajo.
+- El usuario trabaja con otro desarrollador y dispone de poco tiempo para planificar tareas. No conviertas todas las historias de usuario en un backlog técnico por adelantado; desglosa solo la historia que se vaya a trabajar ahora.
+- Para iniciar una tarea, resume el resultado esperado, el alcance, los archivos probables y cómo verificarlo. Comparte ese resumen con el otro desarrollador para evitar que ambos trabajen en los mismos archivos.
+- Al guiar al desarrollador junior, divide el trabajo en pasos pequeños, da los comandos concretos y explica qué resultado esperar. No le asignes cambios de esquema, migraciones, autenticación o resolución de conflictos riesgosos sin coordinar una revisión.
+- Cada persona o agente usa su propio clon o worktree y una rama por tarea; no editen el mismo directorio de trabajo en paralelo. Coordinen especialmente cambios en `package.json`/`package-lock.json`, `app/globals.css`, `lib/db/schema.ts`, `lib/db/migrations` y `AGENTS.md`.
 
 ### Instrucciones de verificación
 
@@ -51,6 +54,18 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Las marcas se normalizan en `brands` y los productos guardan `brand_id`. Usa el selector de marcas; al crear una, normaliza espacios, Unicode y mayúsculas para reutilizar registros existentes.
 - La descripción usa Tiptap y se guarda como HTML en `products.description`. El servidor debe sanear etiquetas y estilos permitidos antes de guardar, y admitir texto plano legado.
 
+### Uso de IA por desarrolladores en formación
+
+- Antes de editar, lee estas reglas y revisa el código existente relacionado. No generes una implementación nueva sin comprobar primero cómo resuelve el proyecto ese mismo problema.
+- Trabaja solo en la tarea acordada. Antes de tocar archivos, explica en español sencillo qué vas a cambiar, qué archivos esperas modificar y cómo comprobarás el resultado. Si la tarea es grande, divídela en pasos pequeños y termina uno antes de ampliar el alcance.
+- No entregues código que la persona no pueda entender. Explica brevemente las decisiones nuevas y los conceptos necesarios; si falta información sobre el comportamiento esperado, dilo en lugar de inventarlo.
+- No aceptes código generado a ciegas: revisa el diff completo, comprueba que cada cambio corresponde a la tarea y elimina cambios accidentales. No hagas refactorizaciones, mejoras visuales ni limpiezas que no se hayan pedido.
+- No silencies errores con `any`, aserciones de tipo, `@ts-ignore`, desactivaciones de ESLint o cambios de configuración sin justificar primero la causa y una alternativa segura.
+- Antes de cambiar autenticación, permisos, esquema, migraciones, dependencias o almacenamiento, explica el impacto y coordina la revisión con el responsable. Nunca inventes datos, secretos o requisitos.
+- Si se propone borrar datos o archivos, usar `git reset --hard`, `git clean`, `push --force`, editar una migración ya aplicada o modificar producción, detente: explica el riesgo y propone un procedimiento seguro. No ejecutes esas acciones por iniciativa propia.
+- Si un comando falla, no ocultes el error ni declares que pasó. Explica qué verificaba, qué falló y cuál es el siguiente paso seguro.
+- Al terminar, resume en español sencillo qué cambió, por qué, qué comandos ejecutaste y sus resultados. Señala cualquier parte que necesite revisión de una persona con más experiencia.
+
 ### Organización del código
 
 - Mantén los componentes de una funcionalidad junto a su módulo, por ejemplo, en `app/admin/products`.
@@ -72,6 +87,10 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 ### Revisión y commits
 
 - Usa Conventional Commits, por ejemplo `feat(catalog): add product image gallery`.
+- No trabajes directamente sobre `master`. Parte de `origin/master` actualizado y crea una rama propia por cambio; integra el trabajo mediante Pull Request revisado.
+- Antes de integrar, actualiza tu rama con `origin/master`, resuelve conflictos en tu rama y ejecuta `npm run audit` y las verificaciones pertinentes. No reescribas ni fuerces el historial de ramas compartidas; nunca uses `push --force` sobre `master`.
+- Coordina antes de cambiar dependencias o esquema. No generes migraciones en paralelo ni edites migraciones que ya se aplicaron; primero integra la rama base y luego genera la migración necesaria.
+- Si hay un conflicto que no puedas resolver con certeza, conserva ambas versiones y pide coordinación; no uses `git reset --hard`, no descartes cambios ajenos y no elimines archivos para resolverlo rápido.
 - No hagas commits automáticamente. Completa el cambio, verifica el código y presenta un resumen para que el usuario lo revise.
 - Antes de `git commit`, pregunta explícitamente si el cambio está bien o si desea ajustes. Espera su aprobación clara; si solicita cambios, aplícalos y vuelve a pedir aprobación antes del commit.
 - Los comentarios sobre la interfaz no cuentan como aprobación de commit salvo que el usuario confirme que autoriza registrar el cambio en Git.
