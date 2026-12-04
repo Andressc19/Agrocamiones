@@ -14,10 +14,11 @@ function toEditorHtml(value: string) {
   return `<p>${trimmed.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replace(/\r?\n/g, "<br>")}</p>`;
 }
 
-export function RichTextEditor({ name, initialValue = "", placeholder = "Escribe una descripción del repuesto…", compact = false, onChange }: {
+export function RichTextEditor({ name, initialValue = "", placeholder = "Escribe aquí…", ariaLabel = "Editor de texto", compact = false, onChange }: {
   name: string;
   initialValue?: string | null;
   placeholder?: string;
+  ariaLabel?: string;
   compact?: boolean;
   onChange?: () => void;
 }) {
@@ -30,7 +31,7 @@ export function RichTextEditor({ name, initialValue = "", placeholder = "Escribe
     editorProps: {
       attributes: {
         class: "rich-text-content",
-        "aria-label": "Descripción del producto",
+        "aria-label": ariaLabel,
         "data-placeholder": placeholder,
       },
     },
@@ -42,7 +43,7 @@ export function RichTextEditor({ name, initialValue = "", placeholder = "Escribe
 
   return (
     <div className={`rich-text-editor${compact ? " rich-text-editor-compact" : ""}`}>
-      <div className="rich-text-toolbar" role="toolbar" aria-label="Formato de la descripción">
+      <div className="rich-text-toolbar" role="toolbar" aria-label="Formato del texto">
         <select aria-label="Estilo de párrafo" title="Estilo de párrafo" defaultValue="paragraph" disabled={!editor} onChange={(event) => {
           if (event.currentTarget.value === "h2") editor?.chain().focus().toggleHeading({ level: 2 }).run();
           else if (event.currentTarget.value === "h3") editor?.chain().focus().toggleHeading({ level: 3 }).run();

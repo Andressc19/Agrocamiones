@@ -1,7 +1,6 @@
 "use server";
 
 import { and, eq, inArray } from "drizzle-orm";
-import sanitizeHtml from "sanitize-html";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -9,6 +8,7 @@ import { productImageStorage } from "@/lib/storage/product-images";
 import { PRODUCT_IMAGE_MAX_COUNT, PRODUCT_IMAGE_MAX_TOTAL_BYTES } from "@/lib/storage/product-image-limits";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { richTextToPlainText, sanitizeRichTextHtml } from "@/lib/utils/rich-text";
 import {
   categories,
   brands,
@@ -29,24 +29,6 @@ function textValue(formData: FormData, name: string) {
   return typeof value === "string" ? value.trim() : "";
 }
 
-function sanitizeProductDescription(value: string) {
-  return sanitizeHtml(value, {
-    allowedTags: ["p", "br", "strong", "b", "em", "i", "u", "s", "ul", "ol", "li", "blockquote", "h2", "h3", "span", "a"],
-    allowedAttributes: { a: ["href", "target", "rel"], p: ["style"], h2: ["style"], h3: ["style"], span: ["style"] },
-    allowedStyles: {
-      p: { "text-align": [/^(left|center|right)$/] },
-      h2: { "text-align": [/^(left|center|right)$/] },
-      h3: { "text-align": [/^(left|center|right)$/] },
-      span: {
-        color: [/^#[\da-f]{3,8}$/i],
-        "font-family": [/^(Arial|Georgia|Verdana|Tahoma|Courier New), (sans-serif|serif|monospace)$/i],
-        "font-size": [/^(12|14|16|18|24|32)px$/],
-      },
-    },
-    allowedSchemes: ["http", "https", "mailto"],
-  });
-}
-
 export async function createProduct(
   _previousState: CreateProductState,
   formData: FormData,
@@ -61,8 +43,8 @@ export async function createProduct(
   const brandIdInput = textValue(formData, "brandId");
   const newBrandName = textValue(formData, "newBrandName");
   const normalizedBrandName = newBrandName.normalize("NFKC").toLowerCase();
-  const description = sanitizeProductDescription(textValue(formData, "description"));
-  const descriptionPlainText = sanitizeHtml(description, { allowedTags: [], allowedAttributes: {} }).trim();
+  const description = sanitizeRichTextHtml(textValue(formData, "description"));
+  const descriptionPlainText = richTextToPlainText(description);
   const priceInput = textValue(formData, "internalPrice");
   const currencyInput = textValue(formData, "priceCurrency").toUpperCase();
   const categoryIds = [...new Set(formData.getAll("categoryIds").filter((value): value is string => typeof value === "string"))];
@@ -288,7 +270,7 @@ export async function createProduct(
     revalidatePath("/admin");
     revalidatePath("/admin/products/new");
     revalidatePath("/admin/products");
-    redirect(`/admin/products?created=1&selected=${newProductId}`);
+    redirect(`/admin/products?created&selected=${newProductId}`);
   } catch (error) {
     if (!transactionCommitted) await Promise.all(savedImages.map((image) => productImageStorage.remove(image.storageKey).catch(() => undefined)));
     if (error instanceof Error && error.message === "INVALID_CATEGORIES") {
@@ -324,8 +306,8 @@ export async function updateProduct(
   const brandIdInput = textValue(formData, "brandId");
   const newBrandName = textValue(formData, "newBrandName");
   const normalizedBrandName = newBrandName.normalize("NFKC").toLowerCase();
-  const description = sanitizeProductDescription(textValue(formData, "description"));
-  const descriptionPlainText = sanitizeHtml(description, { allowedTags: [], allowedAttributes: {} }).trim();
+  const description = sanitizeRichTextHtml(textValue(formData, "description"));
+  const descriptionPlainText = richTextToPlainText(description);
   const priceInput = textValue(formData, "internalPrice");
   const currencyInput = textValue(formData, "priceCurrency").toUpperCase();
   const categoryIds = [...new Set(formData.getAll("categoryIds").filter((value): value is string => typeof value === "string"))];
@@ -450,7 +432,7 @@ export async function updateProduct(
 
     revalidatePath("/admin");
     revalidatePath("/admin/products");
-    redirect(`/admin/products?selected=${productId}&updated=1`);
+    redirect(`/admin/products?selected=${productId}&updated`);
   } catch (error) {
     if (savedImage && !transactionCommitted) await productImageStorage.remove(savedImage.storageKey).catch(() => undefined);
     if (error instanceof Error && error.message === "INVALID_CATEGORIES") return { error: "Una categoría seleccionada ya no está disponible. Actualiza la página e inténtalo de nuevo." };

@@ -7,7 +7,8 @@ import { ChevronDown, Tag, Box, Eye, Clock, Settings2, Camera } from "lucide-rea
 import { updateProduct } from "./new/actions";
 import { FieldHelp } from "./field-help";
 import { BrandPicker } from "./brand-picker";
-import { RichTextEditor } from "./rich-text-editor";
+import { RichTextEditor } from "@/components/ui/rich-text-editor";
+import { formatPrice } from "@/lib/utils/format-price";
 
 type ProductDetail = {
   id: string;
@@ -29,12 +30,6 @@ type CategoryOption = { id: string; name: string };
 type CurrencyOption = { code: string; name: string };
 type BrandOption = { id: string; name: string };
 const initialState: { error?: string } = {};
-
-function money(amount: string | null, currency: string | null) {
-  if (amount === null || currency === null) return "Sin precio";
-  try { return `${new Intl.NumberFormat("es-CO", { style: "currency", currency, maximumFractionDigits: 2 }).format(Number(amount))} ${currency}`; }
-  catch { return `${currency} ${amount}`; }
-}
 
 function descriptionSummary(description: string | null) {
   return description?.replace(/<br\s*\/?\s*>/gi, " ").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim() || "Sin descripción";
@@ -84,7 +79,7 @@ export function ProductDetailPanel({ product, categories, currencies, brands }: 
               <span className="sr-only">{previewUrl || image ? "Cambiar imagen del producto" : "Agregar imagen del producto"}</span>
             </label>
           </div>
-          <div className="detail-product-price">{money(product.internalPrice, product.priceCurrency)}</div>
+          <div className="detail-product-price">{formatPrice(product.internalPrice, product.priceCurrency)}</div>
         </div>
 
         {state.error && <div className="form-alert quick-edit-alert" role="alert">{state.error}</div>}
@@ -108,7 +103,7 @@ export function ProductDetailPanel({ product, categories, currencies, brands }: 
 
           <details className="detail-accordion">
             <summary><span className="detail-section-icon"><Eye aria-hidden="true" /></span><span className="detail-accordion-copy"><strong>Descripción</strong><small>{descriptionSummary(product.description)}</small></span><ChevronDown className="detail-chevron" aria-hidden="true" /></summary>
-            <div className="detail-accordion-content"><div className="quick-edit-fields"><div className="quick-edit-field"><span>Descripción</span><RichTextEditor key={product.id} name="description" initialValue={product.description} compact onChange={() => { hasUnsavedChanges.current = true; }} /></div></div></div>
+            <div className="detail-accordion-content"><div className="quick-edit-fields"><div className="quick-edit-field"><span>Descripción</span><RichTextEditor key={product.id} name="description" initialValue={product.description} ariaLabel="Descripción del repuesto" compact onChange={() => { hasUnsavedChanges.current = true; }} /></div></div></div>
           </details>
 
           <details className="detail-accordion">
@@ -122,7 +117,7 @@ export function ProductDetailPanel({ product, categories, currencies, brands }: 
           </details>
 
           <details className="detail-accordion">
-            <summary><span className="detail-section-icon"><Tag aria-hidden="true" /></span><span className="detail-accordion-copy"><strong>Catálogo</strong><small>{money(product.internalPrice, product.priceCurrency)} · {product.isPublished ? "Publicado en catálogo público" : "Borrador interno"}</small></span><ChevronDown className="detail-chevron" aria-hidden="true" /></summary>
+            <summary><span className="detail-section-icon"><Tag aria-hidden="true" /></span><span className="detail-accordion-copy"><strong>Catálogo</strong><small>{formatPrice(product.internalPrice, product.priceCurrency)} · {product.isPublished ? "Publicado en catálogo público" : "Borrador interno"}</small></span><ChevronDown className="detail-chevron" aria-hidden="true" /></summary>
             <div className="detail-accordion-content"><div className="quick-edit-fields quick-edit-price-grid">
               <label className="quick-edit-field"><span>Moneda</span><select name="priceCurrency" defaultValue={product.priceCurrency ?? ""}><option value="">Selecciona</option>{currencies.map((currency) => <option key={currency.code} value={currency.code}>{currency.name} ({currency.code})</option>)}</select></label>
               <label className="quick-edit-field"><span>Precio interno</span><input name="internalPrice" type="number" min="0" step="0.01" defaultValue={product.internalPrice ?? ""} /></label>

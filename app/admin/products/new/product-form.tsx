@@ -7,7 +7,7 @@ import type { CreateProductState } from "./types";
 import { FieldHelp } from "../field-help";
 import { CategoryPicker } from "./category-picker";
 import { BrandPicker } from "../brand-picker";
-import { RichTextEditor } from "../rich-text-editor";
+import { RichTextEditor } from "@/components/ui/rich-text-editor";
 import { ProductImageGallery } from "./product-image-gallery";
 
 type CategoryOption = { id: string; name: string };
@@ -97,7 +97,7 @@ export function ProductForm({ categories, currencies, brands }: { categories: Ca
               <div className="form-field"><span>Marca</span><BrandPicker brands={brands} /></div>
               <div className="form-field form-field-wide">
                 <span>Descripción</span>
-                <RichTextEditor name="description" placeholder="Describe el repuesto para que el equipo pueda identificarlo." />
+                <RichTextEditor name="description" ariaLabel="Descripción del repuesto" placeholder="Describe el repuesto para que el equipo pueda identificarlo." />
               </div>
             </div>
           </section>

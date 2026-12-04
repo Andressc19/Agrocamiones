@@ -1,9 +1,10 @@
 import { and, asc, count, desc, eq, exists, ilike, or, type SQL } from "drizzle-orm";
 import { db } from "@/lib/db";
+import { PRODUCT_VISIBILITY_FILTER, type ProductVisibilityFilter } from "@/lib/catalog/filters";
 import {
-  brands,
-  categories,
-  currencies,
+  brands as brandsTable,
+  categories as categoriesTable,
+  currencies as currenciesTable,
   productCategories,
   productIdentifiers,
   products,
@@ -11,6 +12,27 @@ import {
 
 const PAGE_SIZE = 10;
 
+/** Obtiene categorías, monedas y marcas activas ordenadas para el catálogo de productos. */
+export async function getProductCatalogOptions() {
+  const [categories, currencies, brands] = await Promise.all([
+    db.select({ id: categoriesTable.id, name: categoriesTable.name })
+      .from(categoriesTable)
+      .where(eq(categoriesTable.isActive, true))
+      .orderBy(asc(categoriesTable.sortOrder), asc(categoriesTable.name)),
+    db.select({ code: currenciesTable.code, name: currenciesTable.name, symbol: currenciesTable.symbol })
+      .from(currenciesTable)
+      .where(eq(currenciesTable.isActive, true))
+      .orderBy(asc(currenciesTable.sortOrder), asc(currenciesTable.code)),
+    db.select({ id: brandsTable.id, name: brandsTable.name })
+      .from(brandsTable)
+      .where(eq(brandsTable.isActive, true))
+      .orderBy(asc(brandsTable.name)),
+  ]);
+
+  return { categories, currencies, brands };
+}
+
+/** Obtiene los totales y los cuatro productos más recientes para el widget de inicio. */
 export async function getProductWidgetData() {
   const [productCountRows, publishedCountRows, recentProducts] = await Promise.all([
     db.select({ value: count() }).from(products),
@@ -32,17 +54,18 @@ export async function getProductWidgetData() {
 export type ProductListFilters = {
   query?: string;
   categoryId?: string;
-  publication?: "published" | "draft" | "all";
+  publication?: ProductVisibilityFilter;
   page?: number;
 };
 
+/** Busca y pagina productos; recorta la búsqueda y descarta identificadores de categoría inválidos. */
 export async function getProductList(filters: ProductListFilters = {}) {
   const query = filters.query?.trim().slice(0, 100) ?? "";
   const rawCategoryId = filters.categoryId ?? "";
   const categoryId = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(rawCategoryId)
     ? rawCategoryId
     : "";
-  const publication = filters.publication ?? "all";
+  const publication = filters.publication ?? PRODUCT_VISIBILITY_FILTER.all;
   const requestedPage = Math.max(1, filters.page ?? 1);
   const pattern = `%${query}%`;
   const conditions: SQL[] = [];
@@ -54,9 +77,9 @@ export async function getProductList(filters: ProductListFilters = {}) {
         ilike(products.sku, pattern),
         exists(
           db
-            .select({ id: brands.id })
-            .from(brands)
-            .where(and(eq(brands.id, products.brandId), ilike(brands.name, pattern))),
+            .select({ id: brandsTable.id })
+            .from(brandsTable)
+            .where(and(eq(brandsTable.id, products.brandId), ilike(brandsTable.name, pattern))),
         ),
         exists(
           db
@@ -89,30 +112,22 @@ export async function getProductList(filters: ProductListFilters = {}) {
     );
   }
 
-  if (publication === "published") {
+  if (publication === PRODUCT_VISIBILITY_FILTER.published) {
     conditions.push(eq(products.isPublished, true));
-  } else if (publication === "draft") {
+  } else if (publication === PRODUCT_VISIBILITY_FILTER.draft) {
     conditions.push(eq(products.isPublished, false));
   }
 
   const where = conditions.length ? and(...conditions) : undefined;
-  const [totalRows, categoryOptions, currencyOptions, brandOptions, allProductsRows, publishedRows] = await Promise.all([
+  const [totalRows, catalogOptions, allProductsRows, publishedRows] = await Promise.all([
     db.select({ value: count() }).from(products).where(where),
-    db.select({ id: categories.id, name: categories.name })
-      .from(categories)
-      .where(eq(categories.isActive, true))
-      .orderBy(asc(categories.sortOrder), asc(categories.name)),
-    db.select({ code: currencies.code, name: currencies.name, symbol: currencies.symbol })
-      .from(currencies)
-      .where(eq(currencies.isActive, true))
-      .orderBy(asc(currencies.sortOrder), asc(currencies.code)),
-    db.select({ id: brands.id, name: brands.name }).from(brands)
-      .where(eq(brands.isActive, true)).orderBy(asc(brands.name)),
+    getProductCatalogOptions(),
     db.select({ value: count() }).from(products),
     db.select({ value: count() }).from(products).where(eq(products.isPublished, true)),
   ]);
 
   const total = totalRows[0]?.value ?? 0;
+  const { categories: categoryOptions, currencies: currencyOptions, brands: brandOptions } = catalogOptions;
   const allProducts = allProductsRows[0]?.value ?? 0;
   const published = publishedRows[0]?.value ?? 0;
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));

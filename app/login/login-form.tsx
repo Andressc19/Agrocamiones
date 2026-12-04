@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent, type MouseEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, LockKeyhole } from "lucide-react";
+import { Eye, EyeOff, LockKeyhole, Moon, Sun } from "lucide-react";
+import { flushSync } from "react-dom";
 import { authClient } from "@/lib/auth-client";
 
 export function LoginForm() {
@@ -11,8 +12,42 @@ export function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [isLight, setIsLight] = useState(false);
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (window.localStorage.getItem("agrocamiones-login-theme") !== "light") return;
+    const frame = window.requestAnimationFrame(() => setIsLight(true));
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
+
+  function toggleTheme(event: MouseEvent<HTMLButtonElement>) {
+    const nextTheme = isLight ? "dark" : "light";
+    window.localStorage.setItem("agrocamiones-login-theme", nextTheme);
+    const buttonBounds = event.currentTarget.getBoundingClientRect();
+    document.documentElement.style.setProperty(
+      "--login-theme-origin",
+      `${buttonBounds.left + buttonBounds.width / 2}px ${buttonBounds.top + buttonBounds.height / 2}px`,
+    );
+
+    const updateTheme = () => flushSync(() => setIsLight(nextTheme === "light"));
+    const transitionDocument = document as Document & {
+      startViewTransition?: (callback: () => void) => { finished?: Promise<void> };
+    };
+
+    if (transitionDocument.startViewTransition && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.documentElement.dataset.loginTransition = nextTheme === "light" ? "expand" : "contract";
+      const transition = transitionDocument.startViewTransition(updateTheme);
+      transition.finished?.then(
+        () => delete document.documentElement.dataset.loginTransition,
+        () => delete document.documentElement.dataset.loginTransition,
+      );
+    } else {
+      delete document.documentElement.dataset.loginTransition;
+      updateTheme();
+    }
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -41,17 +76,29 @@ export function LoginForm() {
   }
 
   return (
-    <main className="login-page">
-      <div className="login-shell">
-        <section className="login-card" aria-labelledby="login-heading">
-          <Link className="login-brand" href="/" aria-label="Agrocamiones">
-            <span className="brand-mark">A</span>
-            <span className="brand-name">agro<span>camiones</span></span>
-          </Link>
+    <main className="login-page" data-theme={isLight ? "light" : "dark"}>
+      <aside className="login-visual" aria-label="Agrocamiones">
+        <Link className="login-brand" href="/" aria-label="Agrocamiones, ir al inicio">
+          <span className="brand-mark">A</span>
+          <span className="brand-name">agro<span>camiones</span></span>
+        </Link>
+        <div className="login-visual-copy">
+          <p className="login-visual-eyebrow">AGROCAMIONES</p>
+          <h1>Todo en su lugar.<br />Listo para avanzar.</h1>
+          <p>Gestiona el catálogo y las operaciones de tu negocio desde un solo espacio.</p>
+        </div>
+      </aside>
 
+      <section className="login-main" aria-labelledby="login-heading">
+        <button className="login-theme-toggle" type="button" onClick={toggleTheme} aria-label={isLight ? "Cambiar a modo oscuro" : "Cambiar a modo claro"} title={isLight ? "Cambiar a modo oscuro" : "Cambiar a modo claro"}>
+          {isLight ? <Moon aria-hidden="true" /> : <Sun aria-hidden="true" />}
+        </button>
+        <div className="login-shell">
+          <section className="login-card">
+            <div className="login-emblem" aria-hidden="true"><span className="brand-mark">A</span></div>
           <div className="login-heading">
-            <h1 id="login-heading">Bienvenido</h1>
-            <p>Inicia sesión en tu cuenta de Agrocamiones</p>
+            <h2 id="login-heading">Bienvenido</h2>
+            <p>Inicia sesión en tu cuenta</p>
           </div>
 
           <form className="login-form" onSubmit={handleSubmit}>
@@ -102,8 +149,8 @@ export function LoginForm() {
             <p>El acceso es solo para usuarios creados por el administrador.</p>
           </div>
         </section>
-        <p className="login-copyright">Agrocamiones <span aria-hidden="true">·</span> Gestión comercial</p>
       </div>
+      </section>
     </main>
   );
 }

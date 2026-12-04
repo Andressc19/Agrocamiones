@@ -3,9 +3,9 @@ import { Suspense } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
-import { AdminShell } from "./admin-shell";
+import { AdminLayout } from "./admin-layout";
 
-export default function AdminLayout({
+export default function AdminRouteLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
   return (
@@ -32,5 +32,5 @@ async function AdminGuard({ children }: Readonly<{ children: ReactNode }>) {
     .map((part) => part[0]?.toUpperCase() ?? "")
     .join("");
 
-  return <AdminShell initials={initials} userEmail={session.user.email}>{children}</AdminShell>;
+  return <AdminLayout initials={initials} userEmail={session.user.email}>{children}</AdminLayout>;
 }
