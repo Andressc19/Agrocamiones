@@ -835,8 +835,8 @@ html, body { background: var(--canvas); }
 .wizard-progress { gap: 0; border-bottom: 1px solid #e9eee8; background: #fff; padding: 0 25px; }
 .wizard-step { min-height: 58px; gap: 8px; border-bottom: 2px solid #edf0ec; padding: 15px 12px 12px 0; color: #78847a; font-size: 10px; }
 .wizard-progress { align-items: stretch; }
-.wizard-step { box-sizing: border-box; width: 100%; min-height: 43px; margin: 0; justify-content: flex-start; border-top: 0; border-right: 0; border-left: 0; border-radius: 4px 4px 0 0; background: transparent; background-clip: padding-box; font-family: inherit; text-align: left; cursor: pointer; transition: background-color .15s ease, color .15s ease, border-color .15s ease; }
-.wizard-step:hover { color: #28583a; background-color: #f3f6f0; }
+.wizard-step { box-sizing: border-box; width: 100%; min-height: 43px; margin: 0; justify-content: flex-start; border-top: 0; border-right: 0; border-left: 0; border-radius: 4px 4px 0 0; background: transparent; background-clip: padding-box; font-family: inherit; text-align: left; cursor: pointer; transition: background-color .15s ease, color .15s ease, border-color .15s ease, box-shadow .15s ease; }
+.wizard-step:hover { color: #28583a; background-color: #f3f6f0; box-shadow: inset 0 0 0 1px #86a27f; }
 .wizard-step:focus-visible { position: relative; z-index: 1; outline: 2px solid #71946f; outline-offset: -2px; border-radius: 4px; }
 .wizard-step-current { border-bottom-color: #34734a; color: #214b32; }
 .wizard-step-complete { border-bottom-color: #9dbb88; color: #45694b; }
