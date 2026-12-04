@@ -9,9 +9,6 @@ export default function NewProductPage() {
   return (
     <main className="admin-page-content new-product-page">
       <Link className="back-link" href="/admin/products"><span aria-hidden="true">←</span>Volver a productos</Link>
-      <section className="new-product-heading">
-        <h1>Agregar producto</h1>
-      </section>
       <Suspense fallback={<ProductFormFallback />}>
         <ProductFormContent />
       </Suspense>
