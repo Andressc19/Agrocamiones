@@ -108,6 +108,7 @@ export async function createProduct(
     return { error: "Escribe cada característica como “Dato: valor”, por ejemplo “Motor: Cummins ISF 3.8”.", field: "attributes" };
   }
   if (attributes.length > 20) return { error: "Puedes agregar hasta 20 características por producto.", field: "attributes" };
+  if (!imageFiles.length) return { error: "Agrega al menos una imagen del producto.", field: "images" };
   if (imageFiles.length > PRODUCT_IMAGE_MAX_COUNT) return { error: `Puedes agregar hasta ${PRODUCT_IMAGE_MAX_COUNT} imágenes por producto.`, field: "images" };
   if (imageFiles.reduce((total, file) => total + file.size, 0) > PRODUCT_IMAGE_MAX_TOTAL_BYTES) {
     return { error: "El tamaño total de las imágenes no puede superar 4 MB.", field: "images" };

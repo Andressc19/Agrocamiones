@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { ProductForm } from "./product-form";
 import { getProductCatalogOptions } from "@/lib/catalog/queries";
@@ -6,7 +5,6 @@ import { getProductCatalogOptions } from "@/lib/catalog/queries";
 export default function NewProductPage() {
   return (
     <main className="admin-page-content new-product-page">
-      <Link className="back-link" href="/admin/products"><span aria-hidden="true">←</span>Volver a productos</Link>
       <Suspense fallback={<ProductFormFallback />}>
         <ProductFormContent />
       </Suspense>
