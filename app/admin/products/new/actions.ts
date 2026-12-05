@@ -41,11 +41,9 @@ type ProductAttributeInput = { name: string; value: string };
 type ProductInput = {
   sku: string;
   name: string;
-  brandIdInput: string;
-  newBrandName: string;
+  brandId: string | null;
   description: string;
   categoryIds: string[];
-  newCategoryNames: string[];
   references: string[];
   attributes: ProductAttributeInput[];
   isPublished: boolean;
@@ -63,25 +61,23 @@ function parseProductInput(formData: FormData): ProductInput | ValidationError {
   const sku = textValue(formData, "sku");
   const name = textValue(formData, "name");
   const brandIdInput = textValue(formData, "brandId");
-  const newBrandName = textValue(formData, "newBrandName");
   const description = sanitizeRichTextHtml(textValue(formData, "description"));
   const categoryIds = [...new Set(formData.getAll("categoryIds").filter((value): value is string => typeof value === "string"))];
-  const newCategoryNames = [...new Set(formData.getAll("newCategoryNames")
-    .filter((value): value is string => typeof value === "string")
-    .map((value) => value.trim())
-    .filter(Boolean))];
   const references = textValue(formData, "references").split(/\r?\n/).map((value) => value.trim()).filter(Boolean);
   const imageFiles = formData.getAll("productImages").filter((value): value is File => value instanceof File && value.size > 0);
 
   if (!sku || sku.length > 80) return validationError("Ingresa un código de hasta 80 caracteres.", "sku");
   if (!name || name.length > 200) return validationError("Ingresa el nombre del producto (máximo 200 caracteres).", "name");
-  if ((brandIdInput && !uuidPattern.test(brandIdInput)) || (brandIdInput && newBrandName)) return validationError("Selecciona una marca válida de la lista.", "brand");
-  if (newBrandName.normalize("NFKC").length > 120) return validationError("La marca debe tener 120 caracteres o menos.", "brand");
+  // Las marcas y categorías nuevas solo se crean en Configuración. Si llega un nombre nuevo
+  // (formulario viejo en caché o petición manipulada), se rechaza en vez de ignorarlo en silencio.
+  if (textValue(formData, "newBrandName")) return validationError("Elige una marca de la lista. Las marcas nuevas se agregan en Configuración.", "brand");
+  if (formData.getAll("newCategoryNames").some((value) => typeof value === "string" && value.trim())) {
+    return validationError("Elige categorías de la lista. Las categorías nuevas se agregan en Configuración.", "categories");
+  }
+  if (brandIdInput && !uuidPattern.test(brandIdInput)) return validationError("Selecciona una marca válida de la lista.", "brand");
   if (richTextToPlainText(description).length > 4000) return validationError("La descripción debe tener 4000 caracteres o menos.", "description");
   if (categoryIds.some((id) => !uuidPattern.test(id))) return validationError("Actualiza la página y vuelve a seleccionar las categorías.", "categories");
-  if (newCategoryNames.length > 20 || newCategoryNames.some((categoryName) => categoryName.length > 120)) {
-    return validationError("Puedes agregar hasta 20 categorías, de máximo 120 caracteres cada una.", "categories");
-  }
+  if (categoryIds.length > 20) return validationError("Puedes elegir hasta 20 categorías.", "categories");
   if (references.length > 20 || references.some((value) => value.length > 160)) {
     return validationError("Puedes agregar hasta 20 referencias, de máximo 160 caracteres cada una.", "references");
   }
@@ -103,11 +99,9 @@ function parseProductInput(formData: FormData): ProductInput | ValidationError {
   return {
     sku,
     name,
-    brandIdInput,
-    newBrandName,
+    brandId: brandIdInput || null,
     description,
     categoryIds,
-    newCategoryNames,
     references,
     attributes: validAttributes,
     isPublished: formData.get("isPublished") === "on",
@@ -115,61 +109,31 @@ function parseProductInput(formData: FormData): ProductInput | ValidationError {
   };
 }
 
-/** Devuelve la marca elegida o crea la nueva marca escrita; lanza INVALID_BRAND si no es válida. */
-async function resolveBrand(tx: Transaction, input: Pick<ProductInput, "brandIdInput" | "newBrandName">) {
-  if (input.brandIdInput) {
-    const [selectedBrand] = await tx.select({ id: brands.id, name: brands.name }).from(brands)
-      .where(and(eq(brands.id, input.brandIdInput), eq(brands.isActive, true))).limit(1);
-    if (!selectedBrand) throw new Error("INVALID_BRAND");
-    return selectedBrand;
-  }
-  if (!input.newBrandName) return { id: null, name: null };
-
-  const normalizedName = input.newBrandName.normalize("NFKC").toLowerCase();
-  const [existingBrand] = await tx.select({ id: brands.id, name: brands.name }).from(brands)
-    .where(eq(brands.normalizedName, normalizedName)).limit(1);
-  if (existingBrand) {
-    await tx.update(brands).set({ isActive: true }).where(eq(brands.id, existingBrand.id));
-    return existingBrand;
-  }
-  await tx.insert(brands).values({ name: input.newBrandName, normalizedName, isActive: true }).onConflictDoNothing({ target: brands.normalizedName });
-  const [savedBrand] = await tx.select({ id: brands.id, name: brands.name }).from(brands)
-    .where(eq(brands.normalizedName, normalizedName)).limit(1);
-  if (!savedBrand) throw new Error("INVALID_BRAND");
-  return savedBrand;
+/**
+ * Comprueba que la marca elegida exista y esté activa; lanza INVALID_BRAND si no.
+ * `currentBrandId` es la marca que el producto ya tenía: se puede conservar aunque se haya
+ * desactivado después, para que editar otro campo no obligue a cambiar la marca.
+ */
+async function resolveBrand(tx: Transaction, brandId: string | null, currentBrandId: string | null = null) {
+  if (!brandId) return { id: null, name: null };
+  const [selectedBrand] = await tx.select({ id: brands.id, name: brands.name, isActive: brands.isActive }).from(brands)
+    .where(eq(brands.id, brandId)).limit(1);
+  if (!selectedBrand || (!selectedBrand.isActive && selectedBrand.id !== currentBrandId)) throw new Error("INVALID_BRAND");
+  return { id: selectedBrand.id, name: selectedBrand.name };
 }
 
-/** Valida las categorías elegidas, crea las nuevas y devuelve todos los ids sin repetir; lanza INVALID_CATEGORIES si alguna no es válida. */
-async function resolveCategoryIds(tx: Transaction, input: Pick<ProductInput, "categoryIds" | "newCategoryNames">) {
-  const { categoryIds, newCategoryNames } = input;
-  const selectedCategoryIds = [...categoryIds];
-  if (categoryIds.length) {
-    const validCategories = await tx.select({ id: categories.id }).from(categories)
-      .where(and(inArray(categories.id, categoryIds), eq(categories.isActive, true)));
-    if (validCategories.length !== categoryIds.length) throw new Error("INVALID_CATEGORIES");
-  }
-
-  if (newCategoryNames.length) {
-    const activeCategories = await tx.select({ id: categories.id, name: categories.name }).from(categories)
-      .where(eq(categories.isActive, true));
-    const activeNames = new Set(activeCategories.map((category) => category.name.toLocaleLowerCase()));
-    const categoriesToCreate = newCategoryNames.filter((categoryName) => !activeNames.has(categoryName.toLocaleLowerCase()));
-    if (categoriesToCreate.length) {
-      await tx.insert(categories)
-        .values(categoriesToCreate.map((categoryName) => ({ name: categoryName, isActive: true })))
-        .onConflictDoNothing({ target: categories.name });
-    }
-
-    const savedCategories = await tx.select({ id: categories.id, name: categories.name }).from(categories)
-      .where(eq(categories.isActive, true));
-    const savedByName = new Map(savedCategories.map((category) => [category.name.toLocaleLowerCase(), category.id]));
-    for (const categoryName of newCategoryNames) {
-      const id = savedByName.get(categoryName.toLocaleLowerCase());
-      if (!id) throw new Error("INVALID_CATEGORIES");
-      selectedCategoryIds.push(id);
-    }
-  }
-  return [...new Set(selectedCategoryIds)];
+/**
+ * Comprueba que todas las categorías elegidas existan y estén activas; lanza INVALID_CATEGORIES si no.
+ * Las que el producto ya tenía (`currentCategoryIds`) se aceptan aunque se hayan desactivado después.
+ * Ya no crea categorías: eso solo se hace en Configuración.
+ */
+async function resolveCategoryIds(tx: Transaction, categoryIds: string[], currentCategoryIds: string[] = []) {
+  if (!categoryIds.length) return [];
+  const found = await tx.select({ id: categories.id, isActive: categories.isActive }).from(categories)
+    .where(inArray(categories.id, categoryIds));
+  const allowed = found.filter((category) => category.isActive || currentCategoryIds.includes(category.id));
+  if (allowed.length !== categoryIds.length) throw new Error("INVALID_CATEGORIES");
+  return categoryIds;
 }
 
 /** Sube las imágenes nuevas; si una falla, borra las que ya se habían subido. */
@@ -257,8 +221,8 @@ export async function createProduct(
   let transactionCommitted = false;
   try {
     await db.transaction(async (tx) => {
-      const brand = await resolveBrand(tx, input);
-      const productCategoryIds = await resolveCategoryIds(tx, input);
+      const brand = await resolveBrand(tx, input.brandId);
+      const productCategoryIds = await resolveCategoryIds(tx, input.categoryIds);
 
       const [product] = await tx
         .insert(products)
@@ -359,7 +323,7 @@ export async function updateProduct(
   let transactionCommitted = false;
   try {
     await db.transaction(async (tx) => {
-      const [existing] = await tx.select({ id: products.id }).from(products).where(eq(products.id, productId)).limit(1);
+      const [existing] = await tx.select({ id: products.id, brandId: products.brandId }).from(products).where(eq(products.id, productId)).limit(1);
       if (!existing) throw new Error("PRODUCT_NOT_FOUND");
 
       const currentImages = await tx.select({ id: productImages.id, url: productImages.url, storageKey: productImages.storageKey })
@@ -368,8 +332,10 @@ export async function updateProduct(
       if (keptImageIds.some((id) => !currentById.has(id))) throw new Error("INVALID_IMAGES");
       removedImages = currentImages.filter((image) => !keptImageIds.includes(image.id));
 
-      const brand = await resolveBrand(tx, input);
-      const productCategoryIds = await resolveCategoryIds(tx, input);
+      const currentCategoryIds = (await tx.select({ categoryId: productCategories.categoryId }).from(productCategories)
+        .where(eq(productCategories.productId, productId))).map((row) => row.categoryId);
+      const brand = await resolveBrand(tx, input.brandId, existing.brandId);
+      const productCategoryIds = await resolveCategoryIds(tx, input.categoryIds, currentCategoryIds);
 
       // El precio interno no está en el formulario: se conserva el que ya tenía el producto.
       await tx.update(products).set({

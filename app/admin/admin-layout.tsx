@@ -25,7 +25,7 @@ const adminNavigation: SidebarItem[] = [
   { label: "Inventario", icon: Warehouse, disabled: true },
   { label: "Ventas", icon: ShoppingCart, disabled: true },
   { label: "Reportes", icon: ChartNoAxesColumnIncreasing, disabled: true },
-  { label: "Configuración", icon: Settings, disabled: true },
+  { label: "Configuración", href: "/admin/settings", icon: Settings },
 ];
 
 export function AdminLayout({ children, initials, userEmail }: AdminLayoutProps) {
@@ -61,7 +61,7 @@ export function AdminLayout({ children, initials, userEmail }: AdminLayoutProps)
       />
       <section className="main-area">
         <header className="topbar">
-          <div className="breadcrumb"><span>Administración</span><span className="crumb-separator">/</span><strong>{pathname === "/admin" ? "Inicio" : pathname.endsWith("/new") ? "Agregar producto" : pathname.endsWith("/edit") ? "Editar producto" : "Productos"}</strong></div>
+          <div className="breadcrumb"><span>Administración</span><span className="crumb-separator">/</span><strong>{pathname === "/admin" ? "Inicio" : pathname.startsWith("/admin/settings") ? "Configuración" : pathname.endsWith("/new") ? "Agregar producto" : pathname.endsWith("/edit") ? "Editar producto" : "Productos"}</strong></div>
           <div className="topbar-actions"><span className="admin-role-label">Administrador</span><div className="avatar avatar-admin top-avatar" aria-hidden="true">{initials || "AD"}</div></div>
         </header>
         {children}

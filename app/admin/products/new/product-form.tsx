@@ -354,7 +354,7 @@ export function ProductForm({ categories, brands, product }: { categories: Categ
                 <div className="form-field" data-field="brand">
                   <div className="form-field-label-row">
                     <span>Marca</span>
-                    <FieldHelp id="product-brand" label="marca">Busca la marca del fabricante. Si no existe, escríbela y elige “Agregar marca”.</FieldHelp>
+                    <FieldHelp id="product-brand" label="marca">Busca la marca del fabricante. Si no aparece, un administrador puede agregarla en Configuración.</FieldHelp>
                   </div>
                   <BrandPicker brands={brands} selectedBrandId={product?.brandId} selectedBrandName={product?.brandName} />
                   <FieldError field="brand" message={fieldErrors.brand} />
@@ -418,7 +418,7 @@ export function ProductForm({ categories, brands, product }: { categories: Categ
             <div className="form-field">
               <div className="form-field-label-row">
                 <span>Categorías</span>
-                <FieldHelp id="product-categories" label="categorías" placement="start">Agrupan el producto en el catálogo. Puedes elegir varias; si una no existe, escríbela y elige “Agregar categoría”.</FieldHelp>
+                <FieldHelp id="product-categories" label="categorías" placement="start">Agrupan el producto en el catálogo. Puedes elegir varias. Si una no aparece, un administrador puede agregarla en Configuración.</FieldHelp>
               </div>
               <CategoryPicker categories={categories} initialSelected={product?.categories} />
               <FieldError field="categories" message={fieldErrors.categories} />

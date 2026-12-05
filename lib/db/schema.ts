@@ -105,6 +105,9 @@ export const brands = pgTable("brands", {
   id: uuid("id").defaultRandom().primaryKey(),
   name: varchar("name", { length: 120 }).notNull(),
   normalizedName: varchar("normalized_name", { length: 120 }).notNull(),
+  // Imagen o logo de la marca (opcional). Se guarda igual que las imágenes de productos.
+  logoUrl: text("logo_url"),
+  logoStorageKey: text("logo_storage_key"),
   isActive: boolean("is_active").default(true).notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().$onUpdate(() => new Date()).notNull(),
@@ -149,6 +152,9 @@ export const categories = pgTable(
   {
     id: uuid("id").defaultRandom().primaryKey(),
     name: varchar("name", { length: 120 }).notNull(),
+    normalizedName: varchar("normalized_name", { length: 120 }).notNull(),
+    // Clave de un ícono de lucide de lib/catalog/category-icons.ts (por ejemplo "truck"). Opcional.
+    icon: varchar("icon", { length: 40 }),
     description: text("description"),
     isActive: boolean("is_active").default(true).notNull(),
     sortOrder: integer("sort_order").default(0).notNull(),
@@ -160,7 +166,10 @@ export const categories = pgTable(
       .$onUpdate(() => new Date())
       .notNull(),
   },
-  (table) => [uniqueIndex("categories_name_unique").on(table.name)],
+  (table) => [
+    uniqueIndex("categories_name_unique").on(table.name),
+    uniqueIndex("categories_normalized_name_unique").on(table.normalizedName),
+  ],
 );
 
 export const productCategories = pgTable(
