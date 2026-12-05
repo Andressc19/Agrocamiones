@@ -6,10 +6,10 @@ import { Check, Plus, Search, X } from "lucide-react";
 type CategoryOption = { id: string; name: string };
 type SelectedCategory = { id?: string; name: string };
 
-export function CategoryPicker({ categories }: { categories: CategoryOption[] }) {
+export function CategoryPicker({ categories, initialSelected = [] }: { categories: CategoryOption[]; initialSelected?: CategoryOption[] }) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
-  const [selected, setSelected] = useState<SelectedCategory[]>([]);
+  const [selected, setSelected] = useState<SelectedCategory[]>(initialSelected);
   const normalizedQuery = query.trim().toLocaleLowerCase();
   const matches = useMemo(() => categories.filter((category) =>
     category.name.toLocaleLowerCase().includes(normalizedQuery)

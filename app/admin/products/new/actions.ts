@@ -12,7 +12,6 @@ import { richTextToPlainText, sanitizeRichTextHtml } from "@/lib/utils/rich-text
 import {
   categories,
   brands,
-  currencies,
   productAttributes,
   productCategories,
   productChangeLog,
@@ -20,7 +19,7 @@ import {
   productImages,
   products,
 } from "@/lib/db/schema";
-import type { CreateProductState } from "./types";
+import type { CreateProductState, ProductFormField } from "./types";
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -35,6 +34,197 @@ function textValue(formData: FormData, name: string) {
   return typeof value === "string" ? value.trim() : "";
 }
 
+type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+type ProductAttributeInput = { name: string; value: string };
+
+/** Datos del formulario de producto ya limpios y validados (comunes a crear y editar). */
+type ProductInput = {
+  sku: string;
+  name: string;
+  brandIdInput: string;
+  newBrandName: string;
+  description: string;
+  categoryIds: string[];
+  newCategoryNames: string[];
+  references: string[];
+  attributes: ProductAttributeInput[];
+  isPublished: boolean;
+  imageFiles: File[];
+};
+
+type ValidationError = { error: string; field: ProductFormField };
+
+function validationError(error: string, field: ProductFormField): ValidationError {
+  return { error, field };
+}
+
+/** Lee y valida los campos que comparten los formularios de crear y editar producto. */
+function parseProductInput(formData: FormData): ProductInput | ValidationError {
+  const sku = textValue(formData, "sku");
+  const name = textValue(formData, "name");
+  const brandIdInput = textValue(formData, "brandId");
+  const newBrandName = textValue(formData, "newBrandName");
+  const description = sanitizeRichTextHtml(textValue(formData, "description"));
+  const categoryIds = [...new Set(formData.getAll("categoryIds").filter((value): value is string => typeof value === "string"))];
+  const newCategoryNames = [...new Set(formData.getAll("newCategoryNames")
+    .filter((value): value is string => typeof value === "string")
+    .map((value) => value.trim())
+    .filter(Boolean))];
+  const references = textValue(formData, "references").split(/\r?\n/).map((value) => value.trim()).filter(Boolean);
+  const imageFiles = formData.getAll("productImages").filter((value): value is File => value instanceof File && value.size > 0);
+
+  if (!sku || sku.length > 80) return validationError("Ingresa un código de hasta 80 caracteres.", "sku");
+  if (!name || name.length > 200) return validationError("Ingresa el nombre del producto (máximo 200 caracteres).", "name");
+  if ((brandIdInput && !uuidPattern.test(brandIdInput)) || (brandIdInput && newBrandName)) return validationError("Selecciona una marca válida de la lista.", "brand");
+  if (newBrandName.normalize("NFKC").length > 120) return validationError("La marca debe tener 120 caracteres o menos.", "brand");
+  if (richTextToPlainText(description).length > 4000) return validationError("La descripción debe tener 4000 caracteres o menos.", "description");
+  if (categoryIds.some((id) => !uuidPattern.test(id))) return validationError("Actualiza la página y vuelve a seleccionar las categorías.", "categories");
+  if (newCategoryNames.length > 20 || newCategoryNames.some((categoryName) => categoryName.length > 120)) {
+    return validationError("Puedes agregar hasta 20 categorías, de máximo 120 caracteres cada una.", "categories");
+  }
+  if (references.length > 20 || references.some((value) => value.length > 160)) {
+    return validationError("Puedes agregar hasta 20 referencias, de máximo 160 caracteres cada una.", "references");
+  }
+
+  const attributes = textValue(formData, "attributes").split(/\r?\n/).map((line) => line.trim()).filter(Boolean).map((line) => {
+    const separator = line.indexOf(":");
+    return separator > 0 ? { name: line.slice(0, separator).trim(), value: line.slice(separator + 1).trim() } : null;
+  });
+  const validAttributes = attributes.filter((attribute): attribute is ProductAttributeInput =>
+    attribute !== null && Boolean(attribute.name) && Boolean(attribute.value) && attribute.name.length <= 100 && attribute.value.length <= 1000);
+  if (validAttributes.length !== attributes.length) {
+    return validationError("Escribe cada característica como “Dato: valor”, por ejemplo “Motor: Cummins ISF 3.8”.", "attributes");
+  }
+  if (validAttributes.length > 20) return validationError("Puedes agregar hasta 20 características por producto.", "attributes");
+  if (imageFiles.reduce((total, file) => total + file.size, 0) > PRODUCT_IMAGE_MAX_TOTAL_BYTES) {
+    return validationError("El tamaño total de las imágenes no puede superar 4 MB.", "images");
+  }
+
+  return {
+    sku,
+    name,
+    brandIdInput,
+    newBrandName,
+    description,
+    categoryIds,
+    newCategoryNames,
+    references,
+    attributes: validAttributes,
+    isPublished: formData.get("isPublished") === "on",
+    imageFiles,
+  };
+}
+
+/** Devuelve la marca elegida o crea la nueva marca escrita; lanza INVALID_BRAND si no es válida. */
+async function resolveBrand(tx: Transaction, input: Pick<ProductInput, "brandIdInput" | "newBrandName">) {
+  if (input.brandIdInput) {
+    const [selectedBrand] = await tx.select({ id: brands.id, name: brands.name }).from(brands)
+      .where(and(eq(brands.id, input.brandIdInput), eq(brands.isActive, true))).limit(1);
+    if (!selectedBrand) throw new Error("INVALID_BRAND");
+    return selectedBrand;
+  }
+  if (!input.newBrandName) return { id: null, name: null };
+
+  const normalizedName = input.newBrandName.normalize("NFKC").toLowerCase();
+  const [existingBrand] = await tx.select({ id: brands.id, name: brands.name }).from(brands)
+    .where(eq(brands.normalizedName, normalizedName)).limit(1);
+  if (existingBrand) {
+    await tx.update(brands).set({ isActive: true }).where(eq(brands.id, existingBrand.id));
+    return existingBrand;
+  }
+  await tx.insert(brands).values({ name: input.newBrandName, normalizedName, isActive: true }).onConflictDoNothing({ target: brands.normalizedName });
+  const [savedBrand] = await tx.select({ id: brands.id, name: brands.name }).from(brands)
+    .where(eq(brands.normalizedName, normalizedName)).limit(1);
+  if (!savedBrand) throw new Error("INVALID_BRAND");
+  return savedBrand;
+}
+
+/** Valida las categorías elegidas, crea las nuevas y devuelve todos los ids sin repetir; lanza INVALID_CATEGORIES si alguna no es válida. */
+async function resolveCategoryIds(tx: Transaction, input: Pick<ProductInput, "categoryIds" | "newCategoryNames">) {
+  const { categoryIds, newCategoryNames } = input;
+  const selectedCategoryIds = [...categoryIds];
+  if (categoryIds.length) {
+    const validCategories = await tx.select({ id: categories.id }).from(categories)
+      .where(and(inArray(categories.id, categoryIds), eq(categories.isActive, true)));
+    if (validCategories.length !== categoryIds.length) throw new Error("INVALID_CATEGORIES");
+  }
+
+  if (newCategoryNames.length) {
+    const activeCategories = await tx.select({ id: categories.id, name: categories.name }).from(categories)
+      .where(eq(categories.isActive, true));
+    const activeNames = new Set(activeCategories.map((category) => category.name.toLocaleLowerCase()));
+    const categoriesToCreate = newCategoryNames.filter((categoryName) => !activeNames.has(categoryName.toLocaleLowerCase()));
+    if (categoriesToCreate.length) {
+      await tx.insert(categories)
+        .values(categoriesToCreate.map((categoryName) => ({ name: categoryName, isActive: true })))
+        .onConflictDoNothing({ target: categories.name });
+    }
+
+    const savedCategories = await tx.select({ id: categories.id, name: categories.name }).from(categories)
+      .where(eq(categories.isActive, true));
+    const savedByName = new Map(savedCategories.map((category) => [category.name.toLocaleLowerCase(), category.id]));
+    for (const categoryName of newCategoryNames) {
+      const id = savedByName.get(categoryName.toLocaleLowerCase());
+      if (!id) throw new Error("INVALID_CATEGORIES");
+      selectedCategoryIds.push(id);
+    }
+  }
+  return [...new Set(selectedCategoryIds)];
+}
+
+/** Sube las imágenes nuevas; si una falla, borra las que ya se habían subido. */
+async function saveImageFiles(imageFiles: File[]) {
+  const savedImages: Array<{ url: string; storageKey: string }> = [];
+  try {
+    for (const file of imageFiles) savedImages.push(await productImageStorage.save(file));
+    return savedImages;
+  } catch (error) {
+    await removeStoredImages(savedImages);
+    throw error;
+  }
+}
+
+async function removeStoredImages(images: Array<{ storageKey: string | null }>) {
+  const storageKeys = images.map((image) => image.storageKey).filter((key): key is string => Boolean(key));
+  await Promise.all(storageKeys.map((key) => productImageStorage.remove(key).catch(() => undefined)));
+}
+
+/** Convierte los errores conocidos de la transacción en un mensaje para el formulario. */
+function knownSaveError(error: unknown): CreateProductState | null {
+  if (error instanceof Error && error.message === "INVALID_CATEGORIES") {
+    return { error: "Una categoría seleccionada ya no está disponible. Actualiza la página e inténtalo de nuevo.", field: "categories" };
+  }
+  if (error instanceof Error && error.message === "INVALID_BRAND") {
+    return { error: "La marca seleccionada ya no está disponible. Actualiza la página e inténtalo de nuevo.", field: "brand" };
+  }
+  if (error instanceof Error && error.message === "INVALID_IMAGES") {
+    return { error: "Una imagen del producto ya no está disponible. Actualiza la página e inténtalo de nuevo.", field: "images" };
+  }
+  if (error instanceof Error && error.message === "PRODUCT_NOT_FOUND") {
+    return { error: "Este producto ya no existe. Vuelve al catálogo." };
+  }
+  if (isUniqueViolation(error)) {
+    return { error: "Ya existe un producto con ese SKU. Cambia el código e inténtalo de nuevo.", field: "sku" };
+  }
+  return null;
+}
+
+/** Reemplaza referencias y características del producto por las del formulario. */
+async function saveProductDetails(tx: Transaction, productId: string, input: ProductInput, categoryIds: string[]) {
+  await tx.delete(productCategories).where(eq(productCategories.productId, productId));
+  if (categoryIds.length) await tx.insert(productCategories).values(categoryIds.map((categoryId) => ({ productId, categoryId })));
+
+  await tx.delete(productIdentifiers).where(and(eq(productIdentifiers.productId, productId), eq(productIdentifiers.identifierType, "reference")));
+  if (input.references.length) {
+    await tx.insert(productIdentifiers).values(input.references.map((value) => ({ productId, identifierType: "reference", value })));
+  }
+
+  await tx.delete(productAttributes).where(eq(productAttributes.productId, productId));
+  if (input.attributes.length) {
+    await tx.insert(productAttributes).values(input.attributes.map((attribute, sortOrder) => ({ productId, ...attribute, sortOrder })));
+  }
+}
+
 export async function createProduct(
   _previousState: CreateProductState,
   formData: FormData,
@@ -44,84 +234,22 @@ export async function createProduct(
     return { error: "Tu sesión no tiene permiso para registrar productos." };
   }
 
-  const sku = textValue(formData, "sku");
-  const name = textValue(formData, "name");
-  const brandIdInput = textValue(formData, "brandId");
-  const newBrandName = textValue(formData, "newBrandName");
-  const normalizedBrandName = newBrandName.normalize("NFKC").toLowerCase();
-  const description = sanitizeRichTextHtml(textValue(formData, "description"));
-  const descriptionPlainText = richTextToPlainText(description);
-  const priceInput = textValue(formData, "internalPrice");
-  const currencyInput = textValue(formData, "priceCurrency").toUpperCase();
-  const categoryIds = [...new Set(formData.getAll("categoryIds").filter((value): value is string => typeof value === "string"))];
-  const newCategoryNames = [...new Set(formData.getAll("newCategoryNames")
-    .filter((value): value is string => typeof value === "string")
-    .map((value) => value.trim())
-    .filter(Boolean))];
-  const references = textValue(formData, "references")
-    .split(/\r?\n/)
-    .map((value) => value.trim())
-    .filter(Boolean);
-  const attributesInput = textValue(formData, "attributes");
-  const isPublished = formData.get("isPublished") === "on";
-  const imageFiles = formData.getAll("productImages").filter((value): value is File => value instanceof File && value.size > 0);
+  const input = parseProductInput(formData);
+  if ("error" in input) return input;
+  const { imageFiles } = input;
   const primaryImageIndexText = textValue(formData, "primaryImageIndex");
   const primaryImageIndex = primaryImageIndexText ? Number.parseInt(primaryImageIndexText, 10) : 0;
 
-  if (!sku || sku.length > 80) return { error: "Ingresa un código de hasta 80 caracteres.", field: "sku" };
-  if (!name || name.length > 200) return { error: "Ingresa el nombre del producto (máximo 200 caracteres).", field: "name" };
-  if ((brandIdInput && !uuidPattern.test(brandIdInput)) || (brandIdInput && newBrandName)) return { error: "Selecciona una marca válida de la lista.", field: "brand" };
-  if (newBrandName.length > 120 || normalizedBrandName.length > 120) return { error: "La marca debe tener 120 caracteres o menos.", field: "brand" };
-  if (descriptionPlainText.length > 4000) return { error: "La descripción debe tener 4000 caracteres o menos.", field: "description" };
-
-  const pricePattern = /^\d{1,12}(?:\.\d{1,2})?$/;
-  if (priceInput && !pricePattern.test(priceInput)) {
-    return { error: "El precio debe ser un importe positivo con hasta dos decimales.", field: "price" };
-  }
-  if (Boolean(priceInput) !== Boolean(currencyInput)) {
-    return { error: "Para guardar el precio, completa también su moneda de tres letras (por ejemplo, COP).", field: priceInput ? "currency" : "price" };
-  }
-  if (currencyInput && !/^[A-Z]{3}$/.test(currencyInput)) {
-    return { error: "La moneda debe tener un código de tres letras, por ejemplo COP.", field: "currency" };
-  }
-  if (categoryIds.some((id) => !uuidPattern.test(id))) {
-    return { error: "Actualiza la página y vuelve a seleccionar las categorías.", field: "categories" };
-  }
-  if (newCategoryNames.length > 20 || newCategoryNames.some((categoryName) => categoryName.length > 120)) {
-    return { error: "Puedes agregar hasta 20 categorías, de máximo 120 caracteres cada una.", field: "categories" };
-  }
-  if (references.length > 20 || references.some((value) => value.length > 160)) {
-    return { error: "Puedes agregar hasta 20 referencias, de máximo 160 caracteres cada una.", field: "references" };
-  }
-
-  const attributes = attributesInput
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .map((line) => {
-      const separator = line.indexOf(":");
-      return separator > 0
-        ? { name: line.slice(0, separator).trim(), value: line.slice(separator + 1).trim() }
-        : null;
-    });
-  if (attributes.some((attribute) => !attribute || !attribute.name || !attribute.value || attribute.name.length > 100 || attribute.value.length > 1000)) {
-    return { error: "Escribe cada característica como “Dato: valor”, por ejemplo “Motor: Cummins ISF 3.8”.", field: "attributes" };
-  }
-  if (attributes.length > 20) return { error: "Puedes agregar hasta 20 características por producto.", field: "attributes" };
   if (!imageFiles.length) return { error: "Agrega al menos una imagen del producto.", field: "images" };
   if (imageFiles.length > PRODUCT_IMAGE_MAX_COUNT) return { error: `Puedes agregar hasta ${PRODUCT_IMAGE_MAX_COUNT} imágenes por producto.`, field: "images" };
-  if (imageFiles.reduce((total, file) => total + file.size, 0) > PRODUCT_IMAGE_MAX_TOTAL_BYTES) {
-    return { error: "El tamaño total de las imágenes no puede superar 4 MB.", field: "images" };
-  }
-  if (imageFiles.length && (!Number.isInteger(primaryImageIndex) || primaryImageIndex < 0 || primaryImageIndex >= imageFiles.length)) {
+  if (!Number.isInteger(primaryImageIndex) || primaryImageIndex < 0 || primaryImageIndex >= imageFiles.length) {
     return { error: "Selecciona cuál imagen será la principal.", field: "images" };
   }
 
-  const savedImages: Array<{ url: string; storageKey: string }> = [];
+  let savedImages: Array<{ url: string; storageKey: string }>;
   try {
-    for (const file of imageFiles) savedImages.push(await productImageStorage.save(file));
+    savedImages = await saveImageFiles(imageFiles);
   } catch (error) {
-    await Promise.all(savedImages.map((image) => productImageStorage.remove(image.storageKey).catch(() => undefined)));
     return { error: error instanceof Error ? error.message : "No se pudieron guardar las imágenes.", field: "images" };
   }
 
@@ -129,124 +257,31 @@ export async function createProduct(
   let transactionCommitted = false;
   try {
     await db.transaction(async (tx) => {
-      let brandId = brandIdInput || null;
-      let brandName: string | null = null;
-      if (brandId) {
-        const [selectedBrand] = await tx.select({ id: brands.id, name: brands.name }).from(brands)
-          .where(and(eq(brands.id, brandId), eq(brands.isActive, true))).limit(1);
-        if (!selectedBrand) throw new Error("INVALID_BRAND");
-        brandName = selectedBrand.name;
-      } else if (newBrandName) {
-        const normalizedName = normalizedBrandName;
-        const [existingBrand] = await tx.select({ id: brands.id, name: brands.name }).from(brands)
-          .where(eq(brands.normalizedName, normalizedName)).limit(1);
-        if (existingBrand) {
-          brandId = existingBrand.id;
-          brandName = existingBrand.name;
-          await tx.update(brands).set({ isActive: true }).where(eq(brands.id, existingBrand.id));
-        } else {
-          await tx.insert(brands).values({ name: newBrandName, normalizedName, isActive: true }).onConflictDoNothing({ target: brands.normalizedName });
-          const [savedBrand] = await tx.select({ id: brands.id, name: brands.name }).from(brands)
-            .where(eq(brands.normalizedName, normalizedName)).limit(1);
-          if (!savedBrand) throw new Error("INVALID_BRAND");
-          brandId = savedBrand.id;
-          brandName = savedBrand.name;
-        }
-      }
-
-      const selectedCategoryIds = [...categoryIds];
-      if (categoryIds.length) {
-        const validCategories = await tx
-          .select({ id: categories.id })
-          .from(categories)
-          .where(and(inArray(categories.id, categoryIds), eq(categories.isActive, true)));
-        if (validCategories.length !== categoryIds.length) {
-          throw new Error("INVALID_CATEGORIES");
-        }
-      }
-
-      if (newCategoryNames.length) {
-        const activeCategories = await tx
-          .select({ id: categories.id, name: categories.name })
-          .from(categories)
-          .where(eq(categories.isActive, true));
-        const activeByName = new Map(activeCategories.map((category) => [category.name.toLocaleLowerCase(), category.id]));
-        const categoriesToCreate = newCategoryNames.filter((categoryName) => !activeByName.has(categoryName.toLocaleLowerCase()));
-
-        if (categoriesToCreate.length) {
-          await tx.insert(categories)
-            .values(categoriesToCreate.map((categoryName) => ({ name: categoryName, isActive: true })))
-            .onConflictDoNothing({ target: categories.name });
-        }
-
-        const savedCategories = await tx
-          .select({ id: categories.id, name: categories.name })
-          .from(categories)
-          .where(eq(categories.isActive, true));
-        const savedByName = new Map(savedCategories.map((category) => [category.name.toLocaleLowerCase(), category.id]));
-        for (const categoryName of newCategoryNames) {
-          const id = savedByName.get(categoryName.toLocaleLowerCase());
-          if (!id) throw new Error("INVALID_CATEGORIES");
-          selectedCategoryIds.push(id);
-        }
-      }
-      const productCategoryIds = [...new Set(selectedCategoryIds)];
-
-      if (currencyInput) {
-        const [validCurrency] = await tx.select({ code: currencies.code }).from(currencies)
-          .where(and(eq(currencies.code, currencyInput), eq(currencies.isActive, true))).limit(1);
-        if (!validCurrency) throw new Error("INVALID_CURRENCY");
-      }
+      const brand = await resolveBrand(tx, input);
+      const productCategoryIds = await resolveCategoryIds(tx, input);
 
       const [product] = await tx
         .insert(products)
         .values({
-          sku,
-          name,
-          brandId,
-          description: description || null,
-          internalPrice: priceInput || null,
-          priceCurrency: currencyInput || null,
-          isPublished,
+          sku: input.sku,
+          name: input.name,
+          brandId: brand.id,
+          description: input.description || null,
+          isPublished: input.isPublished,
         })
         .returning({ id: products.id });
       newProductId = product.id;
 
-      if (savedImages.length) {
-        await tx.insert(productImages).values(savedImages.map((image, sortOrder) => ({
-          productId: product.id,
-          url: image.url,
-          storageKey: image.storageKey,
-          altText: name,
-          isPrimary: sortOrder === primaryImageIndex,
-          sortOrder,
-        })));
-      }
+      await tx.insert(productImages).values(savedImages.map((image, sortOrder) => ({
+        productId: product.id,
+        url: image.url,
+        storageKey: image.storageKey,
+        altText: input.name,
+        isPrimary: sortOrder === primaryImageIndex,
+        sortOrder,
+      })));
 
-      if (productCategoryIds.length) {
-        await tx.insert(productCategories).values(productCategoryIds.map((categoryId) => ({
-          productId: product.id,
-          categoryId,
-        })));
-      }
-
-      if (references.length) {
-        await tx.insert(productIdentifiers).values(references.map((value) => ({
-          productId: product.id,
-          identifierType: "reference",
-          value,
-        })));
-      }
-
-      const validAttributes = attributes.filter((attribute): attribute is { name: string; value: string } => attribute !== null);
-      if (validAttributes.length) {
-        await tx.insert(productAttributes).values(validAttributes.map((attribute, sortOrder) => ({
-          productId: product.id,
-          name: attribute.name,
-          value: attribute.value,
-          sortOrder,
-        })));
-      }
+      await saveProductDetails(tx, product.id, input, productCategoryIds);
 
       await tx.insert(productChangeLog).values({
         productId: product.id,
@@ -254,21 +289,17 @@ export async function createProduct(
         changedByName: session.user.name,
         action: "created",
         changes: {
-          sku,
-          name,
-          brandId,
-          brand: brandName,
-          description: description || null,
-          internalPrice: priceInput || null,
-          priceCurrency: currencyInput || null,
+          sku: input.sku,
+          name: input.name,
+          brandId: brand.id,
+          brand: brand.name,
+          description: input.description || null,
           categoryIds: productCategoryIds,
-          references,
-          attributes: validAttributes,
-          isPublished,
-          ...(savedImages.length ? {
-            imageUrl: savedImages[primaryImageIndex].url,
-            images: savedImages.map((image, sortOrder) => ({ url: image.url, isPrimary: sortOrder === primaryImageIndex, sortOrder })),
-          } : {}),
+          references: input.references,
+          attributes: input.attributes,
+          isPublished: input.isPublished,
+          imageUrl: savedImages[primaryImageIndex].url,
+          images: savedImages.map((image, sortOrder) => ({ url: image.url, isPrimary: sortOrder === primaryImageIndex, sortOrder })),
         },
       });
     });
@@ -279,19 +310,9 @@ export async function createProduct(
     revalidatePath("/admin/products");
     redirect(`/admin/products?created&selected=${newProductId}`);
   } catch (error) {
-    if (!transactionCommitted) await Promise.all(savedImages.map((image) => productImageStorage.remove(image.storageKey).catch(() => undefined)));
-    if (error instanceof Error && error.message === "INVALID_CATEGORIES") {
-      return { error: "Una categoría seleccionada ya no está disponible. Actualiza la página e inténtalo de nuevo.", field: "categories" };
-    }
-    if (error instanceof Error && error.message === "INVALID_BRAND") {
-      return { error: "La marca seleccionada ya no está disponible. Actualiza la página e inténtalo de nuevo.", field: "brand" };
-    }
-    if (error instanceof Error && error.message === "INVALID_CURRENCY") {
-      return { error: "Selecciona una moneda activa de la lista.", field: "currency" };
-    }
-    if (isUniqueViolation(error)) {
-      return { error: "Ya existe un producto con ese SKU. Cambia el código e inténtalo de nuevo.", field: "sku" };
-    }
+    if (!transactionCommitted) await removeStoredImages(savedImages);
+    const knownError = knownSaveError(error);
+    if (knownError) return knownError;
     throw error;
   }
 }
@@ -308,145 +329,110 @@ export async function updateProduct(
   const productId = textValue(formData, "productId");
   if (!uuidPattern.test(productId)) return { error: "No se pudo identificar el producto. Vuelve al catálogo e inténtalo de nuevo." };
 
-  const sku = textValue(formData, "sku");
-  const name = textValue(formData, "name");
-  const brandIdInput = textValue(formData, "brandId");
-  const newBrandName = textValue(formData, "newBrandName");
-  const normalizedBrandName = newBrandName.normalize("NFKC").toLowerCase();
-  const description = sanitizeRichTextHtml(textValue(formData, "description"));
-  const descriptionPlainText = richTextToPlainText(description);
-  const priceInput = textValue(formData, "internalPrice");
-  const currencyInput = textValue(formData, "priceCurrency").toUpperCase();
-  const categoryIds = [...new Set(formData.getAll("categoryIds").filter((value): value is string => typeof value === "string"))];
-  const references = textValue(formData, "references").split(/\r?\n/).map((value) => value.trim()).filter(Boolean);
-  const attributesInput = textValue(formData, "attributes");
-  const isPublished = formData.get("isPublished") === "on";
-  const imageFile = formData.get("productImage");
+  const input = parseProductInput(formData);
+  if ("error" in input) return input;
+  const { imageFiles } = input;
+  // Imágenes ya guardadas que el usuario dejó en la galería, en el orden en que se ven.
+  const keptImageIds = [...new Set(formData.getAll("keptImageIds").filter((value): value is string => typeof value === "string"))];
+  const primaryImageId = textValue(formData, "primaryImageId");
+  const primaryImageIndexText = textValue(formData, "primaryImageIndex");
+  const primaryImageIndex = primaryImageIndexText ? Number.parseInt(primaryImageIndexText, 10) : -1;
+  const totalImages = keptImageIds.length + imageFiles.length;
 
-  if (!sku || sku.length > 80) return { error: "Ingresa un código de hasta 80 caracteres." };
-  if (!name || name.length > 200) return { error: "Ingresa el nombre del producto (máximo 200 caracteres)." };
-  if ((brandIdInput && !uuidPattern.test(brandIdInput)) || (brandIdInput && newBrandName)) return { error: "Selecciona una marca válida de la lista." };
-  if (newBrandName.length > 120 || normalizedBrandName.length > 120) return { error: "La marca debe tener 120 caracteres o menos." };
-  if (descriptionPlainText.length > 4000) return { error: "La descripción debe tener 4000 caracteres o menos." };
-  if (priceInput && !/^\d{1,12}(?:\.\d{1,2})?$/.test(priceInput)) return { error: "El precio debe ser un importe positivo con hasta dos decimales." };
-  if (Boolean(priceInput) !== Boolean(currencyInput)) return { error: "Para guardar el precio, completa también su moneda de tres letras (por ejemplo, COP)." };
-  if (currencyInput && !/^[A-Z]{3}$/.test(currencyInput)) return { error: "La moneda debe tener un código de tres letras, por ejemplo COP." };
-  if (categoryIds.some((id) => !uuidPattern.test(id))) return { error: "Actualiza la página y vuelve a seleccionar las categorías." };
-  if (references.length > 20 || references.some((value) => value.length > 160)) return { error: "Puedes agregar hasta 20 referencias, de máximo 160 caracteres cada una." };
-
-  const attributes = attributesInput.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).map((line) => {
-    const separator = line.indexOf(":");
-    return separator > 0 ? { name: line.slice(0, separator).trim(), value: line.slice(separator + 1).trim() } : null;
-  });
-  if (attributes.some((attribute) => !attribute || !attribute.name || !attribute.value || attribute.name.length > 100 || attribute.value.length > 1000)) {
-    return { error: "Escribe cada característica como “Dato: valor”, por ejemplo “Motor: Cummins ISF 3.8”." };
+  if (keptImageIds.some((id) => !uuidPattern.test(id)) || (primaryImageId && !keptImageIds.includes(primaryImageId))) {
+    return { error: "Actualiza la página y vuelve a revisar las imágenes.", field: "images" };
   }
-  if (attributes.length > 20) return { error: "Puedes agregar hasta 20 características por producto." };
-
-  const validAttributes = attributes.filter((attribute): attribute is { name: string; value: string } => attribute !== null);
-  let savedImage: { url: string; storageKey: string } | null = null;
-  if (imageFile instanceof File && imageFile.size > 0) {
-    try {
-      savedImage = await productImageStorage.save(imageFile);
-    } catch (error) {
-      return { error: error instanceof Error ? error.message : "No se pudo guardar la imagen." };
-    }
+  if (!totalImages) return { error: "Agrega al menos una imagen del producto.", field: "images" };
+  if (totalImages > PRODUCT_IMAGE_MAX_COUNT) return { error: `Puedes tener hasta ${PRODUCT_IMAGE_MAX_COUNT} imágenes por producto.`, field: "images" };
+  if (!primaryImageId && (!Number.isInteger(primaryImageIndex) || primaryImageIndex < 0 || primaryImageIndex >= imageFiles.length)) {
+    return { error: "Selecciona cuál imagen será la principal.", field: "images" };
   }
-  let previousImageKey: string | null = null;
+
+  let savedImages: Array<{ url: string; storageKey: string }>;
+  try {
+    savedImages = await saveImageFiles(imageFiles);
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "No se pudieron guardar las imágenes.", field: "images" };
+  }
+
+  let removedImages: Array<{ id: string; storageKey: string | null }> = [];
   let transactionCommitted = false;
   try {
     await db.transaction(async (tx) => {
       const [existing] = await tx.select({ id: products.id }).from(products).where(eq(products.id, productId)).limit(1);
       if (!existing) throw new Error("PRODUCT_NOT_FOUND");
 
-      let brandId = brandIdInput || null;
-      let brandName: string | null = null;
-      if (brandId) {
-        const [selectedBrand] = await tx.select({ id: brands.id, name: brands.name }).from(brands)
-          .where(and(eq(brands.id, brandId), eq(brands.isActive, true))).limit(1);
-        if (!selectedBrand) throw new Error("INVALID_BRAND");
-        brandName = selectedBrand.name;
-      } else if (newBrandName) {
-        const normalizedName = normalizedBrandName;
-        const [existingBrand] = await tx.select({ id: brands.id, name: brands.name }).from(brands)
-          .where(eq(brands.normalizedName, normalizedName)).limit(1);
-        if (existingBrand) {
-          brandId = existingBrand.id;
-          brandName = existingBrand.name;
-          await tx.update(brands).set({ isActive: true }).where(eq(brands.id, existingBrand.id));
-        } else {
-          await tx.insert(brands).values({ name: newBrandName, normalizedName, isActive: true }).onConflictDoNothing({ target: brands.normalizedName });
-          const [savedBrand] = await tx.select({ id: brands.id, name: brands.name }).from(brands)
-            .where(eq(brands.normalizedName, normalizedName)).limit(1);
-          if (!savedBrand) throw new Error("INVALID_BRAND");
-          brandId = savedBrand.id;
-          brandName = savedBrand.name;
-        }
-      }
+      const currentImages = await tx.select({ id: productImages.id, url: productImages.url, storageKey: productImages.storageKey })
+        .from(productImages).where(eq(productImages.productId, productId));
+      const currentById = new Map(currentImages.map((image) => [image.id, image]));
+      if (keptImageIds.some((id) => !currentById.has(id))) throw new Error("INVALID_IMAGES");
+      removedImages = currentImages.filter((image) => !keptImageIds.includes(image.id));
 
-      if (savedImage) {
-        const [primaryImage] = await tx.select({ id: productImages.id, storageKey: productImages.storageKey })
-          .from(productImages).where(and(eq(productImages.productId, productId), eq(productImages.isPrimary, true))).limit(1);
-        previousImageKey = primaryImage?.storageKey ?? null;
-      }
+      const brand = await resolveBrand(tx, input);
+      const productCategoryIds = await resolveCategoryIds(tx, input);
 
-      if (categoryIds.length) {
-        const validCategories = await tx.select({ id: categories.id }).from(categories)
-          .where(and(inArray(categories.id, categoryIds), eq(categories.isActive, true)));
-        if (validCategories.length !== categoryIds.length) throw new Error("INVALID_CATEGORIES");
-      }
-
-      if (currencyInput) {
-        const [validCurrency] = await tx.select({ code: currencies.code }).from(currencies)
-          .where(and(eq(currencies.code, currencyInput), eq(currencies.isActive, true))).limit(1);
-        if (!validCurrency) throw new Error("INVALID_CURRENCY");
-      }
-
+      // El precio interno no está en el formulario: se conserva el que ya tenía el producto.
       await tx.update(products).set({
-        sku, name, brandId, description: description || null,
-        internalPrice: priceInput || null, priceCurrency: currencyInput || null, isPublished,
+        sku: input.sku,
+        name: input.name,
+        brandId: brand.id,
+        description: input.description || null,
+        isPublished: input.isPublished,
       }).where(eq(products.id, productId));
 
-      if (savedImage) {
-        await tx.delete(productImages).where(and(eq(productImages.productId, productId), eq(productImages.isPrimary, true)));
-        await tx.insert(productImages).values({
+      if (removedImages.length) {
+        await tx.delete(productImages).where(and(eq(productImages.productId, productId), inArray(productImages.id, removedImages.map((image) => image.id))));
+      }
+      for (const [sortOrder, id] of keptImageIds.entries()) {
+        await tx.update(productImages).set({ sortOrder, isPrimary: id === primaryImageId, altText: input.name }).where(eq(productImages.id, id));
+      }
+      if (savedImages.length) {
+        await tx.insert(productImages).values(savedImages.map((image, index) => ({
           productId,
-          url: savedImage.url,
-          storageKey: savedImage.storageKey,
-          altText: name,
-          isPrimary: true,
-          sortOrder: 0,
-        });
+          url: image.url,
+          storageKey: image.storageKey,
+          altText: input.name,
+          isPrimary: !primaryImageId && index === primaryImageIndex,
+          sortOrder: keptImageIds.length + index,
+        })));
       }
 
-      await tx.delete(productCategories).where(eq(productCategories.productId, productId));
-      if (categoryIds.length) await tx.insert(productCategories).values(categoryIds.map((categoryId) => ({ productId, categoryId })));
+      await saveProductDetails(tx, productId, input, productCategoryIds);
 
-      await tx.delete(productIdentifiers).where(and(eq(productIdentifiers.productId, productId), eq(productIdentifiers.identifierType, "reference")));
-      if (references.length) await tx.insert(productIdentifiers).values(references.map((value) => ({ productId, identifierType: "reference", value })));
-
-      await tx.delete(productAttributes).where(eq(productAttributes.productId, productId));
-      if (validAttributes.length) await tx.insert(productAttributes).values(validAttributes.map((attribute, sortOrder) => ({ productId, ...attribute, sortOrder })));
-
+      const imageUrls = [...keptImageIds.map((id) => currentById.get(id)?.url ?? ""), ...savedImages.map((image) => image.url)];
+      const primaryPosition = primaryImageId ? keptImageIds.indexOf(primaryImageId) : keptImageIds.length + primaryImageIndex;
       await tx.insert(productChangeLog).values({
-        productId, changedByUserId: session.user.id, changedByName: session.user.name, action: "updated",
-        changes: { sku, name, brandId, brand: brandName, description: description || null, internalPrice: priceInput || null, priceCurrency: currencyInput || null, categoryIds, references, attributes: validAttributes, isPublished, ...(savedImage ? { imageUrl: savedImage.url } : {}) },
+        productId,
+        changedByUserId: session.user.id,
+        changedByName: session.user.name,
+        action: "updated",
+        changes: {
+          sku: input.sku,
+          name: input.name,
+          brandId: brand.id,
+          brand: brand.name,
+          description: input.description || null,
+          categoryIds: productCategoryIds,
+          references: input.references,
+          attributes: input.attributes,
+          isPublished: input.isPublished,
+          imageUrl: imageUrls[primaryPosition],
+          images: imageUrls.map((url, sortOrder) => ({ url, isPrimary: sortOrder === primaryPosition, sortOrder })),
+        },
       });
     });
     transactionCommitted = true;
 
-    if (previousImageKey) await productImageStorage.remove(previousImageKey).catch(() => undefined);
+    await removeStoredImages(removedImages);
 
     revalidatePath("/admin");
     revalidatePath("/admin/products");
+    revalidatePath(`/admin/products/${productId}/edit`);
     redirect(`/admin/products?selected=${productId}&updated`);
   } catch (error) {
-    if (savedImage && !transactionCommitted) await productImageStorage.remove(savedImage.storageKey).catch(() => undefined);
-    if (error instanceof Error && error.message === "INVALID_CATEGORIES") return { error: "Una categoría seleccionada ya no está disponible. Actualiza la página e inténtalo de nuevo." };
-    if (error instanceof Error && error.message === "INVALID_BRAND") return { error: "La marca seleccionada ya no está disponible. Actualiza la página e inténtalo de nuevo." };
-    if (error instanceof Error && error.message === "INVALID_CURRENCY") return { error: "Selecciona una moneda activa de la lista." };
-    if (error instanceof Error && error.message === "PRODUCT_NOT_FOUND") return { error: "Este producto ya no existe. Vuelve al catálogo." };
-    if (isUniqueViolation(error)) return { error: "Ya existe un producto con ese código. Revisa el código e inténtalo de nuevo." };
+    if (!transactionCommitted) await removeStoredImages(savedImages);
+    const knownError = knownSaveError(error);
+    if (knownError) return knownError;
     throw error;
   }
 }

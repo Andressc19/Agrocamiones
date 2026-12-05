@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState, useTransition, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
-import { createProduct } from "./actions";
+import { createProduct, updateProduct } from "./actions";
 import type { ProductFormField } from "./types";
 import { FieldHelp } from "../field-help";
 import { CategoryPicker } from "./category-picker";
@@ -10,11 +10,25 @@ import { BrandPicker } from "../brand-picker";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { ProductImageGallery } from "./product-image-gallery";
+import { ProductImageGallery, type SavedProductImage } from "./product-image-gallery";
 
 type CategoryOption = { id: string; name: string };
 type BrandOption = { id: string; name: string };
 type FieldErrors = Partial<Record<ProductFormField, string>>;
+/** Datos guardados de un producto para abrir el formulario en modo edición. */
+export type EditableProduct = {
+  id: string;
+  sku: string;
+  name: string;
+  brandId: string | null;
+  brandName: string | null;
+  description: string | null;
+  isPublished: boolean;
+  categories: CategoryOption[];
+  images: SavedProductImage[];
+  references: string[];
+  attributes: string[];
+};
 
 const PRODUCT_TABS = [
   { id: "general", label: "General" },
@@ -46,6 +60,12 @@ const SKU_CODE_MAX_LENGTH = SKU_MAX_LENGTH - SKU_PREFIX_LENGTH - 1;
 /** Campos que reciben el foco al mostrar un error; los botones (como el icono de ayuda) solo si no hay ninguno. */
 const FOCUSABLE_SELECTOR = "input:not([type=hidden]), select, textarea, [contenteditable=true]";
 
+/** Separa un SKU guardado como "LIC-123" en prefijo y resto; si tiene otro formato, queda todo en el segundo campo. */
+function splitSku(sku: string) {
+  const match = sku.match(/^([0-9A-Za-z]{3})-(.+)$/);
+  return match ? { prefix: match[1].toUpperCase(), code: match[2] } : { prefix: "", code: sku };
+}
+
 function isProductFormField(value: string | undefined): value is ProductFormField {
   return value !== undefined && Object.hasOwn(FIELD_TAB, value);
 }
@@ -59,12 +79,15 @@ function formLines(formData: FormData, name: string) {
   return formText(formData, name).split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
 }
 
-function validateProductForm(formData: FormData): FieldErrors {
+function validateProductForm(formData: FormData, { checkSku }: { checkSku: boolean }): FieldErrors {
   const errors: FieldErrors = {};
 
   if (!formText(formData, "name")) errors.name = "Escribe el nombre del producto.";
-  if (!formData.getAll("productImages").some((file) => file instanceof File && file.size > 0)) errors.images = "Agrega al menos una imagen del producto.";
-  if (formText(formData, "skuPrefix").length !== SKU_PREFIX_LENGTH) errors.sku = "El prefijo del SKU debe tener 3 letras o números.";
+  const hasNewImage = formData.getAll("productImages").some((file) => file instanceof File && file.size > 0);
+  if (!hasNewImage && !formData.getAll("keptImageIds").length) errors.images = "Agrega al menos una imagen del producto.";
+  if (!checkSku) {
+    // Al editar sin tocar el SKU se conserva el guardado, aunque tenga un formato antiguo.
+  } else if (formText(formData, "skuPrefix").length !== SKU_PREFIX_LENGTH) errors.sku = "El prefijo del SKU debe tener 3 letras o números.";
   else if (!formText(formData, "skuCode")) errors.sku = "Completa el resto del SKU después del prefijo.";
 
   const references = formLines(formData, "references");
@@ -109,11 +132,13 @@ function ProductCard({ title, description, help, children, field, className = ""
   );
 }
 
-export function ProductForm({ categories, brands }: { categories: CategoryOption[]; brands: BrandOption[] }) {
+export function ProductForm({ categories, brands, product }: { categories: CategoryOption[]; brands: BrandOption[]; product?: EditableProduct }) {
+  const isEditing = Boolean(product);
   const [tab, setTab] = useState<ProductTab>("general");
-  const [skuPrefix, setSkuPrefix] = useState("");
-  const [skuCode, setSkuCode] = useState("");
-  const [isPublished, setIsPublished] = useState(false);
+  const [skuPrefix, setSkuPrefix] = useState(() => splitSku(product?.sku ?? "").prefix);
+  const [skuCode, setSkuCode] = useState(() => splitSku(product?.sku ?? "").code);
+  const [skuEdited, setSkuEdited] = useState(!product);
+  const [isPublished, setIsPublished] = useState(product?.isPublished ?? false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState("");
   const [pending, startTransition] = useTransition();
@@ -166,7 +191,7 @@ export function ProductForm({ categories, brands }: { categories: CategoryOption
 
     setFormError("");
     const formData = new FormData(event.currentTarget);
-    const errors = validateProductForm(formData);
+    const errors = validateProductForm(formData, { checkSku: skuEdited });
     if (FIELD_ORDER.some((field) => errors[field])) {
       revealErrors(errors);
       return;
@@ -174,7 +199,7 @@ export function ProductForm({ categories, brands }: { categories: CategoryOption
     setFieldErrors({});
 
     startTransition(async () => {
-      const result = await createProduct({}, formData);
+      const result = await (isEditing ? updateProduct : createProduct)({}, formData);
       if (!result.error) return;
       if (result.field) revealErrors({ [result.field]: result.error });
       else setFormError(result.error);
@@ -188,6 +213,7 @@ export function ProductForm({ categories, brands }: { categories: CategoryOption
   }
 
   function handleSkuPrefixChange(value: string) {
+    setSkuEdited(true);
     // Si pegan el SKU completo (por ejemplo "FIL-2041"), se reparte entre los dos campos.
     const pastedSku = value.trim().match(/^([0-9a-z]{3})-?(.+)$/i);
     if (pastedSku) {
@@ -225,20 +251,24 @@ export function ProductForm({ categories, brands }: { categories: CategoryOption
     document.getElementById(`product-tab-${next.id}`)?.focus();
   }
 
-  const sku = skuPrefix && skuCode.trim() ? `${skuPrefix}-${skuCode.trim()}` : "";
+  const composedSku = skuPrefix && skuCode.trim() ? `${skuPrefix}-${skuCode.trim()}` : "";
+  const sku = skuEdited ? composedSku : (product?.sku ?? "");
+  const title = isEditing ? "Editar producto" : "Nuevo producto";
+  const cancelHref = product ? `/admin/products?selected=${product.id}` : "/admin/products";
   const tabsWithErrors = new Set(FIELD_ORDER.filter((field) => fieldErrors[field]).map((field) => FIELD_TAB[field]));
 
   return (
     <form ref={formRef} className="product-form product-editor" noValidate onSubmit={handleSubmit} onChange={handleFieldChange} onKeyDown={handleFormKeyDown}>
       <header className="product-editor-header">
-        <h1>Nuevo producto</h1>
+        <h1>{title}</h1>
         <nav className="product-editor-breadcrumb" aria-label="Ruta">
           <Link href="/admin/products">Productos</Link>
           <span aria-hidden="true">/</span>
-          <span className="product-editor-breadcrumb-current" aria-current="page">Nuevo producto</span>
+          <span className="product-editor-breadcrumb-current" aria-current="page">{title}</span>
         </nav>
       </header>
 
+      {product && <input type="hidden" name="productId" value={product.id} />}
       {formError && <div className="form-alert" role="alert">{formError}</div>}
 
       <div className="product-editor-tabs" role="tablist" aria-label="Secciones del producto">
@@ -271,7 +301,7 @@ export function ProductForm({ categories, brands }: { categories: CategoryOption
                     <label htmlFor="product-name">Nombre del producto *</label>
                     <FieldHelp id="product-name" label="nombre del producto" placement="start">Es el nombre con el que el equipo y los clientes reconocen el repuesto, por ejemplo “Filtro de aceite”.</FieldHelp>
                   </div>
-                  <input id="product-name" name="name" required maxLength={200} placeholder="Ej. Filtro de aceite" {...errorProps("name")} />
+                  <input id="product-name" name="name" defaultValue={product?.name} required maxLength={200} placeholder="Ej. Filtro de aceite" {...errorProps("name")} />
                   <FieldError field="name" message={fieldErrors.name} />
                 </div>
                 <div className="form-field" data-field="sku">
@@ -302,7 +332,7 @@ export function ProductForm({ categories, brands }: { categories: CategoryOption
                       ref={skuCodeRef}
                       name="skuCode"
                       value={skuCode}
-                      onChange={(event) => setSkuCode(event.currentTarget.value.replace(/^-+/, ""))}
+                      onChange={(event) => { setSkuEdited(true); setSkuCode(event.currentTarget.value.replace(/^-+/, "")); }}
                       onKeyDown={handleSkuCodeKeyDown}
                       required
                       maxLength={SKU_CODE_MAX_LENGTH}
@@ -321,7 +351,7 @@ export function ProductForm({ categories, brands }: { categories: CategoryOption
                     <span>Marca</span>
                     <FieldHelp id="product-brand" label="marca">Busca la marca del fabricante. Si no existe, escríbela y elige “Agregar marca”.</FieldHelp>
                   </div>
-                  <BrandPicker brands={brands} />
+                  <BrandPicker brands={brands} selectedBrandId={product?.brandId} selectedBrandName={product?.brandName} />
                   <FieldError field="brand" message={fieldErrors.brand} />
                 </div>
                 <div className="form-field form-field-wide" data-field="description">
@@ -329,7 +359,7 @@ export function ProductForm({ categories, brands }: { categories: CategoryOption
                     <span>Descripción</span>
                     <FieldHelp id="product-description" label="descripción" placement="start">Detalles que ayudan a identificar el repuesto: uso, compatibilidad o diferencias con otros similares. Máximo 4000 caracteres.</FieldHelp>
                   </div>
-                  <RichTextEditor name="description" ariaLabel="Descripción del repuesto" placeholder="Describe el repuesto para que el equipo pueda identificarlo." onChange={() => clearFieldError("description")} />
+                  <RichTextEditor name="description" initialValue={product?.description} ariaLabel="Descripción del repuesto" placeholder="Describe el repuesto para que el equipo pueda identificarlo." onChange={() => clearFieldError("description")} />
                   <FieldError field="description" message={fieldErrors.description} />
                 </div>
               </div>
@@ -344,7 +374,7 @@ export function ProductForm({ categories, brands }: { categories: CategoryOption
                     <label htmlFor="product-references">Otras referencias o códigos</label>
                     <FieldHelp id="product-references" label="otras referencias o códigos">Puedes agregar varias; escribe una por línea.</FieldHelp>
                   </div>
-                  <textarea id="product-references" name="references" rows={4} placeholder={"Una referencia por línea\nEj. OEM 3943374"} {...errorProps("references")} />
+                  <textarea id="product-references" name="references" defaultValue={product?.references.join("\n")} rows={4} placeholder={"Una referencia por línea\nEj. OEM 3943374"} {...errorProps("references")} />
                   <FieldError field="references" message={fieldErrors.references} />
                 </div>
                 <div className="form-field form-field-wide" data-field="attributes">
@@ -352,7 +382,7 @@ export function ProductForm({ categories, brands }: { categories: CategoryOption
                     <label htmlFor="product-attributes">Características</label>
                     <FieldHelp id="product-attributes" label="características">Escribe cada dato como “Característica: valor”.</FieldHelp>
                   </div>
-                  <textarea id="product-attributes" name="attributes" rows={5} placeholder={"Una característica por línea\nMotor: Cummins ISF 3.8\nMedida: 12 pulgadas"} {...errorProps("attributes")} />
+                  <textarea id="product-attributes" name="attributes" defaultValue={product?.attributes.join("\n")} rows={5} placeholder={"Una característica por línea\nMotor: Cummins ISF 3.8\nMedida: 12 pulgadas"} {...errorProps("attributes")} />
                   <FieldError field="attributes" message={fieldErrors.attributes} />
                 </div>
               </div>
@@ -362,7 +392,7 @@ export function ProductForm({ categories, brands }: { categories: CategoryOption
 
         <aside className="product-editor-aside" aria-label="Imágenes, estado y categorías">
           <ProductCard title="Imágenes" required field="images" className="product-image-field" help="Puedes agregar hasta 8 imágenes JPG, PNG o WebP. El tamaño total combinado no debe superar 4 MB.">
-            <ProductImageGallery />
+            <ProductImageGallery savedImages={product?.images} />
             <FieldError field="images" message={fieldErrors.images} />
           </ProductCard>
 
@@ -385,7 +415,7 @@ export function ProductForm({ categories, brands }: { categories: CategoryOption
                 <span>Categorías</span>
                 <FieldHelp id="product-categories" label="categorías" placement="start">Agrupan el producto en el catálogo. Puedes elegir varias; si una no existe, escríbela y elige “Agregar categoría”.</FieldHelp>
               </div>
-              <CategoryPicker categories={categories} />
+              <CategoryPicker categories={categories} initialSelected={product?.categories} />
               <FieldError field="categories" message={fieldErrors.categories} />
             </div>
           </ProductCard>
@@ -393,8 +423,8 @@ export function ProductForm({ categories, brands }: { categories: CategoryOption
       </div>
 
       <div className="form-actions">
-        <Link className="secondary-button" href="/admin/products">Cancelar</Link>
-        <button className="primary-button" type="submit" disabled={pending}>{pending ? "Guardando…" : "Guardar producto"}</button>
+        <Link className="secondary-button" href={cancelHref}>Cancelar</Link>
+        <button className="primary-button" type="submit" disabled={pending}>{pending ? "Guardando…" : isEditing ? "Guardar cambios" : "Guardar producto"}</button>
       </div>
     </form>
   );
