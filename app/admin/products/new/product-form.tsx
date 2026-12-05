@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { TriangleAlert } from "lucide-react";
 import { useRef, useState, useTransition, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { createProduct, updateProduct } from "./actions";
 import type { ProductFormField } from "./types";
@@ -107,7 +108,7 @@ function validateProductForm(formData: FormData, { checkSku }: { checkSku: boole
 
 function FieldError({ field, message }: { field: ProductFormField; message?: string }) {
   if (!message) return null;
-  return <span className="form-field-error" id={`product-${field}-error`}>{message}</span>;
+  return <span className="form-field-error" id={`product-${field}-error`} role="alert"><TriangleAlert aria-hidden="true" />{message}</span>;
 }
 
 function ProductCard({ title, description, help, children, field, className = "", required = false }: {
@@ -272,23 +273,27 @@ export function ProductForm({ categories, brands, product }: { categories: Categ
       {formError && <div className="form-alert" role="alert">{formError}</div>}
 
       <div className="product-editor-tabs" role="tablist" aria-label="Secciones del producto">
-        {PRODUCT_TABS.map((item) => (
-          <button
-            key={item.id}
-            id={`product-tab-${item.id}`}
-            type="button"
-            role="tab"
-            className="product-editor-tab"
-            aria-selected={tab === item.id}
-            aria-controls={`product-panel-${item.id}`}
-            tabIndex={tab === item.id ? 0 : -1}
-            onClick={() => setTab(item.id)}
-            onKeyDown={handleTabKeyDown}
-          >
-            {item.label}
-            {tabsWithErrors.has(item.id) && <><span className="product-editor-tab-alert" aria-hidden="true" /><span className="sr-only"> (tiene errores)</span></>}
-          </button>
-        ))}
+        {PRODUCT_TABS.map((item) => {
+          const hasErrors = tabsWithErrors.has(item.id);
+          return (
+            <button
+              key={item.id}
+              id={`product-tab-${item.id}`}
+              type="button"
+              role="tab"
+              className="product-editor-tab"
+              aria-label={hasErrors ? `${item.label}, tiene errores` : item.label}
+              aria-selected={tab === item.id}
+              aria-controls={`product-panel-${item.id}`}
+              tabIndex={tab === item.id ? 0 : -1}
+              onClick={() => setTab(item.id)}
+              onKeyDown={handleTabKeyDown}
+            >
+              {item.label}
+              {hasErrors && <><span className="product-editor-tab-alert" aria-hidden="true" /><span className="product-editor-tab-tooltip" role="tooltip">Esta sección tiene campos por corregir.</span></>}
+            </button>
+          );
+        })}
       </div>
 
       <div className="product-editor-layout">
