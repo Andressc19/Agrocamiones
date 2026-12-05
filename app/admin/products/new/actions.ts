@@ -24,6 +24,12 @@ import type { CreateProductState } from "./types";
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+// Drizzle envuelve el error de PostgreSQL en DrizzleQueryError; el código queda en `cause`.
+function isUniqueViolation(error: unknown) {
+  const pgError = error instanceof Error && error.cause ? error.cause : error;
+  return typeof pgError === "object" && pgError !== null && "code" in pgError && pgError.code === "23505";
+}
+
 function textValue(formData: FormData, name: string) {
   const value = formData.get(name);
   return typeof value === "string" ? value.trim() : "";
@@ -62,30 +68,30 @@ export async function createProduct(
   const primaryImageIndexText = textValue(formData, "primaryImageIndex");
   const primaryImageIndex = primaryImageIndexText ? Number.parseInt(primaryImageIndexText, 10) : 0;
 
-  if (!sku || sku.length > 80) return { error: "Ingresa un código de hasta 80 caracteres." };
-  if (!name || name.length > 200) return { error: "Ingresa el nombre del producto (máximo 200 caracteres)." };
-  if ((brandIdInput && !uuidPattern.test(brandIdInput)) || (brandIdInput && newBrandName)) return { error: "Selecciona una marca válida de la lista." };
-  if (newBrandName.length > 120 || normalizedBrandName.length > 120) return { error: "La marca debe tener 120 caracteres o menos." };
-  if (descriptionPlainText.length > 4000) return { error: "La descripción debe tener 4000 caracteres o menos." };
+  if (!sku || sku.length > 80) return { error: "Ingresa un código de hasta 80 caracteres.", field: "sku" };
+  if (!name || name.length > 200) return { error: "Ingresa el nombre del producto (máximo 200 caracteres).", field: "name" };
+  if ((brandIdInput && !uuidPattern.test(brandIdInput)) || (brandIdInput && newBrandName)) return { error: "Selecciona una marca válida de la lista.", field: "brand" };
+  if (newBrandName.length > 120 || normalizedBrandName.length > 120) return { error: "La marca debe tener 120 caracteres o menos.", field: "brand" };
+  if (descriptionPlainText.length > 4000) return { error: "La descripción debe tener 4000 caracteres o menos.", field: "description" };
 
   const pricePattern = /^\d{1,12}(?:\.\d{1,2})?$/;
   if (priceInput && !pricePattern.test(priceInput)) {
-    return { error: "El precio debe ser un importe positivo con hasta dos decimales." };
+    return { error: "El precio debe ser un importe positivo con hasta dos decimales.", field: "price" };
   }
   if (Boolean(priceInput) !== Boolean(currencyInput)) {
-    return { error: "Para guardar el precio, completa también su moneda de tres letras (por ejemplo, COP)." };
+    return { error: "Para guardar el precio, completa también su moneda de tres letras (por ejemplo, COP).", field: priceInput ? "currency" : "price" };
   }
   if (currencyInput && !/^[A-Z]{3}$/.test(currencyInput)) {
-    return { error: "La moneda debe tener un código de tres letras, por ejemplo COP." };
+    return { error: "La moneda debe tener un código de tres letras, por ejemplo COP.", field: "currency" };
   }
   if (categoryIds.some((id) => !uuidPattern.test(id))) {
-    return { error: "Actualiza la página y vuelve a seleccionar las categorías." };
+    return { error: "Actualiza la página y vuelve a seleccionar las categorías.", field: "categories" };
   }
   if (newCategoryNames.length > 20 || newCategoryNames.some((categoryName) => categoryName.length > 120)) {
-    return { error: "Puedes agregar hasta 20 categorías, de máximo 120 caracteres cada una." };
+    return { error: "Puedes agregar hasta 20 categorías, de máximo 120 caracteres cada una.", field: "categories" };
   }
   if (references.length > 20 || references.some((value) => value.length > 160)) {
-    return { error: "Puedes agregar hasta 20 referencias, de máximo 160 caracteres cada una." };
+    return { error: "Puedes agregar hasta 20 referencias, de máximo 160 caracteres cada una.", field: "references" };
   }
 
   const attributes = attributesInput
@@ -99,15 +105,15 @@ export async function createProduct(
         : null;
     });
   if (attributes.some((attribute) => !attribute || !attribute.name || !attribute.value || attribute.name.length > 100 || attribute.value.length > 1000)) {
-    return { error: "Escribe cada característica como “Dato: valor”, por ejemplo “Motor: Cummins ISF 3.8”." };
+    return { error: "Escribe cada característica como “Dato: valor”, por ejemplo “Motor: Cummins ISF 3.8”.", field: "attributes" };
   }
-  if (attributes.length > 20) return { error: "Puedes agregar hasta 20 características por producto." };
-  if (imageFiles.length > PRODUCT_IMAGE_MAX_COUNT) return { error: `Puedes agregar hasta ${PRODUCT_IMAGE_MAX_COUNT} imágenes por producto.` };
+  if (attributes.length > 20) return { error: "Puedes agregar hasta 20 características por producto.", field: "attributes" };
+  if (imageFiles.length > PRODUCT_IMAGE_MAX_COUNT) return { error: `Puedes agregar hasta ${PRODUCT_IMAGE_MAX_COUNT} imágenes por producto.`, field: "images" };
   if (imageFiles.reduce((total, file) => total + file.size, 0) > PRODUCT_IMAGE_MAX_TOTAL_BYTES) {
-    return { error: "El tamaño total de las imágenes no puede superar 4 MB." };
+    return { error: "El tamaño total de las imágenes no puede superar 4 MB.", field: "images" };
   }
   if (imageFiles.length && (!Number.isInteger(primaryImageIndex) || primaryImageIndex < 0 || primaryImageIndex >= imageFiles.length)) {
-    return { error: "Selecciona cuál imagen será la principal." };
+    return { error: "Selecciona cuál imagen será la principal.", field: "images" };
   }
 
   const savedImages: Array<{ url: string; storageKey: string }> = [];
@@ -115,7 +121,7 @@ export async function createProduct(
     for (const file of imageFiles) savedImages.push(await productImageStorage.save(file));
   } catch (error) {
     await Promise.all(savedImages.map((image) => productImageStorage.remove(image.storageKey).catch(() => undefined)));
-    return { error: error instanceof Error ? error.message : "No se pudieron guardar las imágenes." };
+    return { error: error instanceof Error ? error.message : "No se pudieron guardar las imágenes.", field: "images" };
   }
 
   let newProductId = "";
@@ -274,16 +280,16 @@ export async function createProduct(
   } catch (error) {
     if (!transactionCommitted) await Promise.all(savedImages.map((image) => productImageStorage.remove(image.storageKey).catch(() => undefined)));
     if (error instanceof Error && error.message === "INVALID_CATEGORIES") {
-      return { error: "Una categoría seleccionada ya no está disponible. Actualiza la página e inténtalo de nuevo." };
+      return { error: "Una categoría seleccionada ya no está disponible. Actualiza la página e inténtalo de nuevo.", field: "categories" };
     }
     if (error instanceof Error && error.message === "INVALID_BRAND") {
-      return { error: "La marca seleccionada ya no está disponible. Actualiza la página e inténtalo de nuevo." };
+      return { error: "La marca seleccionada ya no está disponible. Actualiza la página e inténtalo de nuevo.", field: "brand" };
     }
     if (error instanceof Error && error.message === "INVALID_CURRENCY") {
-      return { error: "Selecciona una moneda activa de la lista." };
+      return { error: "Selecciona una moneda activa de la lista.", field: "currency" };
     }
-    if (typeof error === "object" && error !== null && "code" in error && error.code === "23505") {
-      return { error: "Ya existe un producto con ese código. Revisa el código e inténtalo de nuevo." };
+    if (isUniqueViolation(error)) {
+      return { error: "Ya existe un producto con ese SKU. Cambia el código e inténtalo de nuevo.", field: "sku" };
     }
     throw error;
   }
@@ -439,7 +445,7 @@ export async function updateProduct(
     if (error instanceof Error && error.message === "INVALID_BRAND") return { error: "La marca seleccionada ya no está disponible. Actualiza la página e inténtalo de nuevo." };
     if (error instanceof Error && error.message === "INVALID_CURRENCY") return { error: "Selecciona una moneda activa de la lista." };
     if (error instanceof Error && error.message === "PRODUCT_NOT_FOUND") return { error: "Este producto ya no existe. Vuelve al catálogo." };
-    if (typeof error === "object" && error !== null && "code" in error && error.code === "23505") return { error: "Ya existe un producto con ese código. Revisa el código e inténtalo de nuevo." };
+    if (isUniqueViolation(error)) return { error: "Ya existe un producto con ese código. Revisa el código e inténtalo de nuevo." };
     throw error;
   }
 }
