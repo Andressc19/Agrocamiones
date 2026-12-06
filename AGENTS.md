@@ -81,6 +81,11 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ### Interfaz
 
+- Los placeholders deben usar peso regular (400), sin heredar el peso de labels o botones. Mantener esta regla en toda la app y en próximos cambios.
+
+- En cada campo de formulario, conserva un label visible y agrega ayuda contextual (?) accesible al pasar el cursor o enfocar con teclado. Incluye placeholders con ejemplos cuando el tipo de control los admita; no sustituyen el label ni deben contener instrucciones indispensables. Aplica esta convención a nuevas features y correcciones.
+- Los listados editables que pueden crecer, como productos de una cotización, deben tener altura limitada y scroll interno accesible por teclado para evitar alargar toda la página.
+
 - En formularios, muestra ayuda contextual mediante un icono `?` con tooltip al pasar el cursor o enfocar; evita instrucciones auxiliares fijas. Mantén visibles errores y avisos que la persona necesita atender.
 - Mantén la dirección visual acordada: interfaz sobria, tonos verdes, fondo crema y tarjetas blancas; tipografía legible, controles compactos y español cotidiano.
 

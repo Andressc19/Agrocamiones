@@ -43,6 +43,13 @@
       "when": 1796512131110,
       "tag": "0005_add_category_icon_brand_logo",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796516140268,
+      "tag": "0006_add_quotes",
+      "breakpoints": true
     }
   ]
 }
