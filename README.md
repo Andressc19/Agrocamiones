@@ -50,6 +50,12 @@ npm run dev
 
 En desarrollo usamos PostgreSQL local con Docker y Drizzle. El esquema está en `lib/db/schema.ts`; los cambios se guardan en migraciones versionadas. No modifiques el esquema manualmente desde DBeaver.
 
+`npm run db:migrate` ejecuta primero una preparación para bases anteriores a `0004_add_category_normalized_name`. Agrupa categorías equivalentes por mayúsculas, Unicode y espacios, conserva la categoría activa más antigua (o la más antigua si todas están inactivas) y reúne sus asociaciones con productos sin repetirlas. Antes de modificar filas guarda las categorías originales, sus metadatos, asociaciones y correspondencias de IDs en `.local-storage/migration-backups/`, excluido de Git. Si no puede guardar el respaldo, revierte la operación. Las descripciones de categorías consolidadas quedan en ese respaldo; la categoría conservada mantiene sus metadatos.
+
+Esta preparación no modifica bases que ya tienen `normalized_name`, ni reescribe migraciones o el historial de Drizzle. Para actualizar una base anterior, detén las escrituras de la aplicación durante `npm run db:migrate` y conserva el respaldo. Usa este comando completo en lugar de ejecutar `drizzle-kit migrate` directamente: la preparación y la aplicación de migraciones son pasos consecutivos.
+
+`npm run test:category-migration` verifica esta preparación y la migración original usando exclusivamente tablas temporales. Requiere `TEST_DATABASE_URL` apuntando a PostgreSQL en `localhost` o `127.0.0.1`; si no está definida, las pruebas se omiten. Nunca uses una conexión de producción para estas pruebas.
+
 Para explorar las tablas, conecta DBeaver a `localhost:5432` con los valores de `.env.example`. `npm run db:down` detiene el contenedor y conserva los datos; no uses `docker compose down -v` salvo que quieras borrar la base local completa.
 
 En un despliegue futuro se podrá usar cualquier PostgreSQL administrado configurando `DATABASE_URL` por entorno. No copies la URL de producción al `.env` local. El archivo `.env` está excluido de Git y `.env.example` usa credenciales solo para desarrollo.
