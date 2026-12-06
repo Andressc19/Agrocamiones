@@ -112,7 +112,7 @@ export function CatalogListEditor({ kind, title, items }: { kind: CatalogKind; t
     <section className={`panel settings-card ${kind === "category" ? styles.categoryCard : ""}`} aria-labelledby={`settings-${kind}-title`}>
       <h2 id={`settings-${kind}-title`}>{title}</h2>
 
-      <form key={formKey} action={createAction} className="settings-create" onChangeCapture={clearCreateError} onSubmitCapture={() => setCreateError(null)}>
+      <form key={`create-form-${formKey}`} action={createAction} className="settings-create" onChangeCapture={clearCreateError} onSubmitCapture={() => setCreateError(null)}>
         <input type="hidden" name="kind" value={kind} />
         <div className="settings-create-row">
           {kind === "category" && <ExtraFields kind={kind} />}
@@ -137,7 +137,7 @@ export function CatalogListEditor({ kind, title, items }: { kind: CatalogKind; t
       }) : items.length === 0
         ? <p className="settings-empty">Todavía no hay {title.toLowerCase()}.</p>
         : <ul className="settings-list">{items.map((item) => <CatalogRow key={item.id} kind={kind} item={item} onSuccess={notify} />)}</ul>}
-      {notice && <Toast key={notice.key} message={notice.message} onDismiss={dismissNotice} />}
+      {notice && <Toast key={`notice-${notice.key}`} message={notice.message} onDismiss={dismissNotice} />}
     </section>
   );
 }
