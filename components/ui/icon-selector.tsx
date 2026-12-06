@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
-import { Ban } from "lucide-react";
+import { Ban, Check } from "lucide-react";
+import styles from "./icon-selector.module.css";
 
 export type IconOption = { value: string; label: string; Icon: LucideIcon };
 
@@ -15,19 +16,15 @@ export function IconSelector({ name, options, defaultValue = "", label }: {
   label: string;
 }) {
   return (
-    <fieldset className="icon-selector">
-      <legend className="icon-selector-legend">{label}</legend>
-      <div className="icon-selector-grid">
-        <label className="icon-selector-option" title="Sin ícono">
-          <input type="radio" name={name} value="" defaultChecked={!defaultValue} />
-          <Ban aria-hidden="true" />
-          <span className="sr-only">Sin ícono</span>
-        </label>
-        {options.map(({ value, label: optionLabel, Icon }) => (
-          <label className="icon-selector-option" key={value} title={optionLabel}>
-            <input type="radio" name={name} value={value} defaultChecked={defaultValue === value} />
+    <fieldset className={styles.selector}>
+      <legend className={styles.legend}>{label}</legend>
+      <div className={styles.grid}>
+        {[{ value: "", label: "Sin ícono", Icon: Ban }, ...options].map(({ value, label: optionLabel, Icon }) => (
+          <label className={styles.option} key={value}>
+            <input type="radio" name={name} value={value} aria-label={optionLabel} defaultChecked={(defaultValue ?? "") === value} />
             <Icon aria-hidden="true" />
-            <span className="sr-only">{optionLabel}</span>
+            <Check className={styles.selected} aria-hidden="true" />
+            <span className={styles.tooltip} aria-hidden="true">{optionLabel}</span>
           </label>
         ))}
       </div>

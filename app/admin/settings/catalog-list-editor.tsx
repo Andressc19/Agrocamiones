@@ -11,6 +11,7 @@ import { CATEGORY_ICON_OPTIONS, CATEGORY_ICONS, isCategoryIconName } from "@/lib
 import type { CatalogSettingsItem } from "@/lib/catalog/queries";
 import { PRODUCT_IMAGE_MAX_FILE_BYTES } from "@/lib/storage/product-image-limits";
 import { createCatalogItem, setCatalogItemActive, updateCatalogItem, type CatalogKind, type SettingsState } from "./actions";
+import styles from "./catalog-list-editor.module.css";
 
 const initialState: SettingsState = {};
 const ALLOWED_LOGO_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -99,7 +100,7 @@ export function CatalogListEditor({ kind, title, items }: { kind: CatalogKind; t
   }, initialState);
 
   return (
-    <section className="panel settings-card" aria-labelledby={`settings-${kind}-title`}>
+    <section className={`panel settings-card ${kind === "category" ? styles.categoryCard : ""}`} aria-labelledby={`settings-${kind}-title`}>
       <h2 id={`settings-${kind}-title`}>{title}</h2>
 
       <form key={formKey} action={createAction} className="settings-create">
