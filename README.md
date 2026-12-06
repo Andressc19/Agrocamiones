@@ -45,6 +45,7 @@ npm run dev
 - `npm run db:studio`: abrir Drizzle Studio.
 - `npm run db:generate`: generar una migración después de cambiar `lib/db/schema.ts`.
 - `npm run db:migrate`: aplicar migraciones.
+- `npm run db:seed:demo`: agregar tres productos e imágenes de muestra a PostgreSQL local para revisar `/tienda`.
 
 ## Base de datos
 
