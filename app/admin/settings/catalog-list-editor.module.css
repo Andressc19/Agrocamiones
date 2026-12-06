@@ -4,7 +4,7 @@
 .categoryCard :global(.settings-create-row) { align-items: flex-end; }
 .nameField { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 8px; }
 .nameField > span { color: #5a6b7c; font-size: 12px; line-height: 18px; font-weight: 400; }
-.nameField input { width: 100%; box-sizing: border-box; }
+.categoryCard .nameField input[type="text"] { flex: none; width: 100%; height: 40px; min-height: 40px; box-sizing: border-box; }
 .categoryCard :global(.settings-create-row input[type="text"]) { height: 40px; border: 1px solid #dce2e8; border-radius: 0; color: #0d3158; }
 .categoryCard :global(.settings-create-row input[type="text"]:focus) { border-color: #0d3158; box-shadow: 0 0 0 2px #0d31581a; }
 .categoryCard :global(.settings-create-row input[type="text"]::placeholder) { color: #5a6b7c; }

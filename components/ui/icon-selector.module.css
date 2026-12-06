@@ -1,7 +1,7 @@
 .selector { position: relative; flex: none; min-width: 0; }
 .controlLabel { display: block; margin-bottom: 8px; color: #5a6b7c; font-size: 12px; line-height: 18px; font-weight: 400; }
 .trigger { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 40px; padding: 0 10px; border: 1px solid #dce2e8; border-radius: 0; background: #fff; color: #114c35; cursor: pointer; font-size: 12px; }
-.trigger > .caret { width: 12px; height: 12px; }
+.trigger { width: 40px; min-height: 40px; box-sizing: border-box; }
 .trigger > svg { width: 20px; height: 20px; stroke-width: 1.5; }
 .trigger:hover, .trigger[aria-expanded="true"] { background: #edf6f0; border-color: #114c35; }
 .trigger:focus-visible { outline: 2px solid #0d3158; outline-offset: 3px; }

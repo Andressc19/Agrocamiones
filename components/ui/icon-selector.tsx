@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState } from "react";
 import type { LucideIcon } from "lucide-react";
-import { Ban, Check, ChevronDown } from "lucide-react";
+import { Ban, Check } from "lucide-react";
 import styles from "./icon-selector.module.css";
 
 export type IconOption = { value: string; label: string; Icon: LucideIcon };
@@ -28,7 +28,7 @@ export function IconSelector({ name, options, defaultValue = "", label }: {
       const rect = trigger.current?.getBoundingClientRect();
       if (rect) setPosition({ left: Math.max(16, Math.min(rect.left, window.innerWidth - Math.min(332, window.innerWidth - 32) - 16)), top: window.innerHeight - rect.bottom >= 380 ? rect.bottom + 8 : Math.max(16, rect.top - 380) });
       panel.current?.togglePopover();
-    }}><SelectedIcon aria-hidden="true" /><ChevronDown className={styles.caret} aria-hidden="true" /></button>
+    }}><SelectedIcon aria-hidden="true" /></button>
     <div id={id} ref={panel} popover="auto" className={styles.panel} style={position} role="dialog" aria-label={`Elegir ${label.toLocaleLowerCase("es")}`} onToggle={(event) => setOpen(event.newState === "open")}>
       <fieldset className={styles.fieldset}><legend className={styles.legend}>{label}</legend>
         <div className={styles.grid}>{choices.map(({ value: optionValue, label: optionLabel, Icon }) => <label className={styles.option} key={optionValue} title={optionLabel}>
