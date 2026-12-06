@@ -51,20 +51,22 @@ async function PublicQuote({ params }: PublicQuotePageProps) {
       <h1>Cotización {number}</h1>
       <p className="public-quote-meta">Para {quote.customerName} · Válida hasta el {quote.validUntil.toLocaleDateString("es-CO", dateFormat)}</p>
 
-      <table className="quote-items-table is-readonly">
-        <thead><tr><th>Producto</th><th>Cantidad</th><th>Precio unitario</th><th>Total</th></tr></thead>
-        <tbody>
-          {quote.items.map((item, index) => (
-            <tr key={`${item.productSku}-${index}`}>
-              <td><strong>{item.productSku}</strong><span className="quote-item-name">{item.productName}</span></td>
-              <td>{item.quantity}</td>
-              <td>{formatMoney(item.unitPrice, quote.currency)}</td>
-              <td className="quote-item-total">{formatMoney(item.lineTotal, quote.currency)}</td>
-            </tr>
-          ))}
-        </tbody>
-        <tfoot><tr><td colSpan={3}>Total</td><td className="quote-item-total">{formatMoney(quote.total, quote.currency)}</td></tr></tfoot>
-      </table>
+      <div className="quote-table-scroll">
+        <table className="quote-items-table is-readonly">
+          <thead><tr><th>Producto</th><th>Cantidad</th><th>Precio unitario</th><th>Total</th></tr></thead>
+          <tbody>
+            {quote.items.map((item, index) => (
+              <tr key={`${item.productSku}-${index}`}>
+                <td><strong>{item.productSku}</strong><span className="quote-item-name">{item.productName}</span></td>
+                <td>{item.quantity}</td>
+                <td>{formatMoney(item.unitPrice, quote.currency)}</td>
+                <td className="quote-item-total">{formatMoney(item.lineTotal, quote.currency)}</td>
+              </tr>
+            ))}
+          </tbody>
+          <tfoot><tr><td colSpan={3}>Total</td><td className="quote-item-total">{formatMoney(quote.total, quote.currency)}</td></tr></tfoot>
+        </table>
+      </div>
       {quote.notes && <p className="quote-notes">{quote.notes}</p>}
 
       {quote.status === "pending" && <AcceptQuoteButton token={token} />}

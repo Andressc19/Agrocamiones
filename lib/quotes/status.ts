@@ -14,7 +14,7 @@ export const QUOTE_STATUS_LABELS: Record<QuoteStatus, string> = {
 };
 
 /** Días de vigencia que se proponen por defecto al crear una cotización. */
-export const QUOTE_DEFAULT_VALID_DAYS = 15;
+const QUOTE_DEFAULT_VALID_DAYS = 15;
 
 /** Fecha de vigencia por defecto (hoy + QUOTE_DEFAULT_VALID_DAYS) en hora de Colombia, como AAAA-MM-DD para un <input type="date">. */
 export function defaultQuoteValidUntil(now = new Date()) {
@@ -22,7 +22,7 @@ export function defaultQuoteValidUntil(now = new Date()) {
 }
 
 /** Roles que pueden crear y editar cotizaciones. Cuando exista el vendedor, se agrega "representative" aquí. */
-export const QUOTE_MANAGER_ROLES = ["admin"] as const;
+const QUOTE_MANAGER_ROLES = ["admin"] as const;
 
 /** Indica si un rol puede administrar cotizaciones. */
 export function canManageQuotes(role: string | null | undefined) {
@@ -38,3 +38,4 @@ export function isQuoteOpen(quote: { status: QuoteStatus; validUntil: Date }, no
 export function formatQuoteNumber(number: number) {
   return `COT-${String(number).padStart(4, "0")}`;
 }
+

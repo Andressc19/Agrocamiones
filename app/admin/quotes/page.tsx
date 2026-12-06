@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
+import { QuoteTableRow } from "./quote-table-row";
 import { formatMoney } from "@/lib/quotes/money";
 import { listQuotes } from "@/lib/quotes/queries";
 import { formatQuoteNumber, isQuoteOpen, QUOTE_STATUS_LABELS } from "@/lib/quotes/status";
@@ -30,19 +31,20 @@ async function QuotesTable() {
     <div className="panel quotes-table-wrap">
       <table className="quotes-table">
         <thead>
-          <tr><th>Número</th><th>Cliente</th><th>Total</th><th>Estado</th><th>Válida hasta</th></tr>
+          <tr><th>Número</th><th>Cliente</th><th>Total</th><th>Estado</th><th>Válida hasta</th><th>Acciones</th></tr>
         </thead>
         <tbody>
           {quotes.map((quote) => {
             const expired = quote.status === "pending" && !isQuoteOpen(quote);
             return (
-              <tr key={quote.id}>
+              <QuoteTableRow key={quote.id} href={`/admin/quotes/${quote.id}`}>
                 <td><Link href={`/admin/quotes/${quote.id}`}>{formatQuoteNumber(quote.number)}</Link></td>
                 <td>{quote.customerName}</td>
                 <td>{formatMoney(quote.total, quote.currency)}</td>
                 <td><span className={`quote-status is-${expired ? "expired" : quote.status}`}>{expired ? "Vencida" : QUOTE_STATUS_LABELS[quote.status]}</span></td>
                 <td>{quote.validUntil.toLocaleDateString("es-CO", { timeZone: "America/Bogota" })}</td>
-              </tr>
+                <td><Link href={`/admin/quotes/${quote.id}`} aria-label={`Ver cotización ${formatQuoteNumber(quote.number)}`}>Ver cotización</Link></td>
+              </QuoteTableRow>
             );
           })}
         </tbody>

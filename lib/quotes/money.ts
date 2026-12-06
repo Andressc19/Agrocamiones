@@ -24,12 +24,19 @@ export function centsToNumeric(cents: bigint) {
   return `${whole}.${decimals}`;
 }
 
-/** Muestra un valor numeric de la base como dinero, por ejemplo "4500000.00" con COP → "$ 4.500.000". */
+/** Símbolo localizado de una divisa, obtenido de Intl sin mantener una lista fija. */
+export function currencySymbol(currency: string) {
+  return new Intl.NumberFormat("es-CO", { style: "currency", currency })
+    .formatToParts(0).find((part) => part.type === "currency")?.value ?? currency;
+}
+
+/** Muestra símbolo, importe y código para distinguir divisas que comparten símbolo. */
 export function formatMoney(value: string, currency: string) {
-  return new Intl.NumberFormat("es-CO", {
+  const amount = new Intl.NumberFormat("es-CO", {
     style: "currency",
     currency,
     minimumFractionDigits: 0,
     maximumFractionDigits: 2,
   }).format(Number(value));
+  return `${amount} ${currency}`;
 }

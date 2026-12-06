@@ -1,4 +1,4 @@
-import { asc, desc, eq } from "drizzle-orm";
+import { asc, desc, eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { currencies, products, quoteItems, quotes } from "@/lib/db/schema";
 
@@ -64,6 +64,7 @@ export async function getQuoteFormOptions() {
       name: products.name,
       internalPrice: products.internalPrice,
       priceCurrency: products.priceCurrency,
+      imageUrl: sql<string | null>`(select url from product_images where product_id = ${products.id} order by is_primary desc, sort_order asc limit 1)`,
     }).from(products).orderBy(asc(products.name)).limit(1000),
     db.select({ code: currencies.code, name: currencies.name })
       .from(currencies)

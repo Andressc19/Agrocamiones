@@ -45,7 +45,12 @@ async function EditQuoteContent({ params }: EditQuotePageProps) {
 
   return (
     <>
-      <header className="quotes-header"><h1>Editar {formatQuoteNumber(quote.number)}</h1></header>
+      <header className="quotes-header">
+        <div>
+          <h1>Editar {formatQuoteNumber(quote.number)}</h1>
+          <p>Actualiza los datos o productos y vuelve a compartir la cotización.</p>
+        </div>
+      </header>
       <QuoteForm key={quote.id} products={options.products} currencies={options.currencies} defaultValidUntil={editable.validUntil} quote={editable} />
     </>
   );

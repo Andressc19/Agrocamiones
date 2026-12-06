@@ -2,8 +2,10 @@
 
 import { useMemo, useState, useTransition, type FormEvent, type KeyboardEvent } from "react";
 import Link from "next/link";
-import { Plus, Search, Trash2 } from "lucide-react";
-import { centsToNumeric, formatMoney, parsePriceToCents, ZERO_CENTS } from "@/lib/quotes/money";
+import Image from "next/image";
+import { FieldHelp } from "../products/field-help";
+import { Package, Plus, Search, Trash2 } from "lucide-react";
+import { centsToNumeric, currencySymbol, formatMoney, parsePriceToCents, ZERO_CENTS } from "@/lib/quotes/money";
 import type { QuoteProductOption } from "@/lib/quotes/queries";
 import { createQuote, updateQuote } from "./actions";
 import type { QuoteFormField, QuoteFormState } from "./types";
@@ -99,52 +101,52 @@ export function QuoteForm({ products, currencies, defaultValidUntil, quote }: {
       {quote && <input type="hidden" name="quoteId" value={quote.id} />}
       {state.error && !state.field && <p className="quote-form-alert" role="alert">{state.error}</p>}
 
-      <section className="quote-form-section">
+      <section className="quote-form-section quote-customer-section">
         <h2>Cliente</h2>
         <div className="quote-form-grid">
           <label className="quote-field">
-            <span>Nombre *</span>
-            <input name="customerName" required maxLength={200} defaultValue={quote?.customerName} aria-invalid={state.field === "customerName"} />
+            <span className="quote-label-help">Nombre *<FieldHelp id="quote-customer-name" label="nombre" placement="start">Nombre de la persona o empresa a quien se dirige la cotización.</FieldHelp></span>
+            <input name="customerName" placeholder="Ej.: María Pérez" autoComplete="name" required maxLength={200} defaultValue={quote?.customerName} aria-invalid={state.field === "customerName"} />
             <FieldError state={state} field="customerName" />
           </label>
           <label className="quote-field">
-            <span>Celular (WhatsApp)</span>
-            <input name="customerPhone" type="tel" maxLength={20} placeholder="300 123 4567" defaultValue={quote?.customerPhone ?? ""} aria-invalid={state.field === "customerPhone"} />
+            <span className="quote-label-help">Celular (WhatsApp)<FieldHelp id="quote-customer-phone" label="celular" placement="start">Incluye el código de país si corresponde. Se usará para compartir la cotización.</FieldHelp></span>
+            <input name="customerPhone" autoComplete="tel" type="tel" maxLength={20} placeholder="300 123 4567" defaultValue={quote?.customerPhone ?? ""} aria-invalid={state.field === "customerPhone"} />
             <FieldError state={state} field="customerPhone" />
           </label>
           <label className="quote-field">
-            <span>Documento o NIT</span>
-            <input name="customerDocument" maxLength={40} defaultValue={quote?.customerDocument ?? ""} aria-invalid={state.field === "customerDocument"} />
+            <span className="quote-label-help">Documento o NIT<FieldHelp id="quote-customer-document" label="documento" placement="start">Documento de identidad o NIT del cliente. Es opcional.</FieldHelp></span>
+            <input name="customerDocument" placeholder="Ej.: 900123456-7" maxLength={40} defaultValue={quote?.customerDocument ?? ""} aria-invalid={state.field === "customerDocument"} />
             <FieldError state={state} field="customerDocument" />
           </label>
           <label className="quote-field">
-            <span>Correo</span>
-            <input name="customerEmail" type="email" maxLength={200} defaultValue={quote?.customerEmail ?? ""} aria-invalid={state.field === "customerEmail"} />
+            <span className="quote-label-help">Correo<FieldHelp id="quote-customer-email" label="correo" placement="start">Correo de contacto del cliente. Es opcional.</FieldHelp></span>
+            <input name="customerEmail" type="email" placeholder="cliente@ejemplo.com" autoComplete="email" maxLength={200} defaultValue={quote?.customerEmail ?? ""} aria-invalid={state.field === "customerEmail"} />
             <FieldError state={state} field="customerEmail" />
           </label>
         </div>
       </section>
 
-      <section className="quote-form-section">
+      <section className="quote-form-section quote-conditions-section">
         <h2>Condiciones</h2>
         <div className="quote-form-grid">
           <label className="quote-field">
-            <span>Moneda *</span>
+            <span className="quote-label-help">Moneda *<FieldHelp id="quote-currency" label="moneda" placement="start">Aplica a todos los productos y al total. No se realiza conversión automática.</FieldHelp></span>
             <select name="currency" value={currency} onChange={(event) => setCurrency(event.currentTarget.value)} aria-invalid={state.field === "currency"}>
-              {currencies.map((option) => <option key={option.code} value={option.code}>{option.code} · {option.name}</option>)}
+              {currencies.map((option) => <option key={option.code} value={option.code}>{currencySymbol(option.code)} · {option.code} · {option.name}</option>)}
             </select>
             <FieldError state={state} field="currency" />
           </label>
           <label className="quote-field">
-            <span>Válida hasta *</span>
+            <span className="quote-label-help">Válida hasta *<FieldHelp id="quote-valid-until" label="vigencia" placement="start">Último día en que el cliente puede aceptar esta cotización.</FieldHelp></span>
             <input name="validUntil" type="date" required defaultValue={quote?.validUntil ?? defaultValidUntil} aria-invalid={state.field === "validUntil"} />
             <FieldError state={state} field="validUntil" />
           </label>
         </div>
       </section>
 
-      <section className="quote-form-section">
-        <h2>Productos</h2>
+      <section className="quote-form-section quote-products-section">
+        <h2 className="quote-label-help">Productos<FieldHelp id="quote-products" label="productos" placement="start">Busca por nombre o SKU para agregar un producto. Ajusta su cantidad y precio en la lista.</FieldHelp></h2>
         <div className="category-picker quote-product-search">
           <div className={`category-picker-input-wrap${open ? " is-open" : ""}`}>
             <Search aria-hidden="true" className="category-picker-search" />
@@ -180,39 +182,44 @@ export function QuoteForm({ products, currencies, defaultValidUntil, quote }: {
         {items.length === 0 ? (
           <p className="quote-items-empty">Busca y agrega los productos que vas a cotizar.</p>
         ) : (
-          <table className="quote-items-table">
-            <thead>
-              <tr><th>Producto</th><th>Cantidad</th><th>Precio unitario</th><th>Total</th><th><span className="sr-only">Quitar</span></th></tr>
-            </thead>
-            <tbody>
-              {items.map((item, index) => {
-                const price = parsePriceToCents(item.unitPrice);
-                const lineTotal = price !== null && /^\d+$/.test(item.quantity) ? formatMoney(centsToNumeric(price * BigInt(item.quantity)), currency) : "—";
-                return (
-                  <tr key={item.productId}>
-                    <td>
-                      <input type="hidden" name="itemProductId" value={item.productId} />
-                      <strong>{item.sku}</strong>
-                      <span className="quote-item-name">{item.name}</span>
-                    </td>
-                    <td><input name="itemQuantity" type="number" min={1} step={1} required value={item.quantity} onChange={(event) => updateItem(index, { quantity: event.currentTarget.value })} aria-label={`Cantidad de ${item.name}`} /></td>
-                    <td><input name="itemUnitPrice" inputMode="decimal" required value={item.unitPrice} placeholder="0" onChange={(event) => updateItem(index, { unitPrice: event.currentTarget.value })} aria-label={`Precio unitario de ${item.name}`} /></td>
-                    <td className="quote-item-total">{lineTotal}</td>
-                    <td><button type="button" className="icon-button" aria-label={`Quitar ${item.name}`} onClick={() => setItems((current) => current.filter((_, itemIndex) => itemIndex !== index))}><Trash2 aria-hidden="true" /></button></td>
-                  </tr>
-                );
-              })}
-            </tbody>
-            <tfoot>
-              <tr><td colSpan={3}>Total</td><td className="quote-item-total">{formatMoney(centsToNumeric(totalCents), currency)}</td><td /></tr>
-            </tfoot>
-          </table>
+          <div className="quote-table-scroll" tabIndex={0} role="region" aria-label="Productos de la cotización">
+            <table className="quote-items-table">
+              <thead>
+                <tr><th>Producto</th><th>Cantidad</th><th>Precio unitario</th><th>Total</th><th><span className="sr-only">Quitar</span></th></tr>
+              </thead>
+              <tbody>
+                {items.map((item, index) => {
+                  const imageUrl = products.find((product) => product.id === item.productId)?.imageUrl;
+                  const price = parsePriceToCents(item.unitPrice);
+                  const lineTotal = price !== null && /^\d+$/.test(item.quantity) ? formatMoney(centsToNumeric(price * BigInt(item.quantity)), currency) : "—";
+                  return (
+                    <tr key={item.productId}>
+                      <td>
+                        <input type="hidden" name="itemProductId" value={item.productId} />
+                        <div className="quote-line-product">
+                          <span className="quote-line-image">{imageUrl ? <Image src={imageUrl} alt={item.name} width={48} height={48} unoptimized /> : <Package aria-hidden="true" />}</span>
+                          <div><strong>{item.sku}</strong><span className="quote-item-name">{item.name}</span></div>
+                        </div>
+                      </td>
+                      <td><span className="quote-label-help quote-line-label">Cantidad<FieldHelp id={`qty-${item.productId}`} label={`cantidad de ${item.name}`}>Unidades que necesita el cliente. Usa un número entero mayor que cero.</FieldHelp></span><input name="itemQuantity" placeholder="1" type="number" min={1} step={1} required value={item.quantity} onChange={(event) => updateItem(index, { quantity: event.currentTarget.value })} aria-label={`Cantidad de ${item.name}`} /></td>
+                      <td><span className="quote-label-help quote-line-label">Precio unitario<FieldHelp id={`price-${item.productId}`} label={`precio de ${item.name}`}>Precio acordado por unidad en la moneda de la cotización. No modifica el precio del catálogo.</FieldHelp></span><div className="quote-price-input"><input name="itemUnitPrice" inputMode="decimal" required value={item.unitPrice} placeholder="0" onChange={(event) => updateItem(index, { unitPrice: event.currentTarget.value })} aria-label={`Precio unitario de ${item.name} en ${currency}`} /><span aria-hidden="true">{currencySymbol(currency)} {currency}</span></div></td>
+                      <td className="quote-item-total">{lineTotal}</td>
+                      <td><button type="button" className="icon-button" aria-label={`Quitar ${item.name}`} onClick={() => setItems((current) => current.filter((_, itemIndex) => itemIndex !== index))}><Trash2 aria-hidden="true" /></button></td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+              <tfoot>
+                <tr><td colSpan={3}>Total</td><td className="quote-item-total">{formatMoney(centsToNumeric(totalCents), currency)}</td><td /></tr>
+              </tfoot>
+            </table>
+          </div>
         )}
       </section>
 
-      <section className="quote-form-section">
+      <section className="quote-form-section quote-notes-section">
         <label className="quote-field">
-          <span>Notas para el cliente</span>
+          <span className="quote-label-help">Notas para el cliente<FieldHelp id="quote-notes" label="notas" placement="start">Condiciones u observaciones que serán visibles en el enlace del cliente.</FieldHelp></span>
           <textarea name="notes" rows={3} maxLength={2000} defaultValue={quote?.notes ?? ""} placeholder="Ej.: precios incluyen IVA, entrega en 3 días hábiles." />
           <FieldError state={state} field="notes" />
         </label>

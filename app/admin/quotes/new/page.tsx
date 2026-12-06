@@ -6,7 +6,12 @@ import { QuoteForm } from "../quote-form";
 export default function NewQuotePage() {
   return (
     <main className="admin-page-content quotes-page">
-      <header className="quotes-header"><h1>Nueva cotización</h1></header>
+      <header className="quotes-header">
+        <div>
+          <h1>Nueva cotización</h1>
+          <p>Agrega los productos, define la vigencia y comparte la propuesta con tu cliente.</p>
+        </div>
+      </header>
       <Suspense fallback={<div className="panel product-form-loading" aria-label="Cargando formulario"><span /><span /><span /></div>}>
         <NewQuoteForm />
       </Suspense>

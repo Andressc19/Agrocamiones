@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Pencil } from "lucide-react";
 import { formatMoney } from "@/lib/quotes/money";
 import { getQuoteById } from "@/lib/quotes/queries";
 import { formatQuoteNumber, isQuoteOpen, QUOTE_STATUS_LABELS } from "@/lib/quotes/status";
@@ -52,11 +51,11 @@ async function QuoteDetail({ params }: QuoteDetailPageProps) {
             {" "}· Válida hasta el {quote.validUntil.toLocaleDateString("es-CO", dateFormat)}
           </p>
         </div>
-        {quote.status === "pending" && <Link href={`/admin/quotes/${quote.id}/edit`} className="secondary-button"><Pencil aria-hidden="true" /> Editar</Link>}
+        <Link href="/admin/quotes" className="secondary-button">Volver a cotizaciones</Link>
       </header>
 
       {open && <ShareQuoteBox publicUrl={publicUrl} whatsappUrl={buildWhatsAppUrl(quote.customerPhone, message)} />}
-      {expired && <p className="panel quote-notice">Esta cotización venció y el cliente ya no puede aceptarla. Edítala para poner una nueva fecha y vuelve a enviar el link.</p>}
+      {expired && <p className="panel quote-notice">Esta cotización venció y el cliente ya no puede aceptarla.</p>}
       {quote.status === "accepted" && (
         <p className="panel quote-notice is-accepted">
           {quote.decisionSource === "customer" ? "El cliente la aceptó desde su link" : "Se marcó como aceptada"} el {quote.decidedAt?.toLocaleDateString("es-CO", dateFormat)}.
@@ -78,20 +77,22 @@ async function QuoteDetail({ params }: QuoteDetailPageProps) {
         </dl>
 
         <h2>Productos</h2>
-        <table className="quote-items-table is-readonly">
-          <thead><tr><th>Producto</th><th>Cantidad</th><th>Precio unitario</th><th>Total</th></tr></thead>
-          <tbody>
-            {quote.items.map((item) => (
-              <tr key={item.id}>
-                <td><strong>{item.productSku}</strong><span className="quote-item-name">{item.productName}</span></td>
-                <td>{item.quantity}</td>
-                <td>{formatMoney(item.unitPrice, quote.currency)}</td>
-                <td className="quote-item-total">{formatMoney(item.lineTotal, quote.currency)}</td>
-              </tr>
-            ))}
-          </tbody>
-          <tfoot><tr><td colSpan={3}>Total</td><td className="quote-item-total">{total}</td></tr></tfoot>
-        </table>
+        <div className="quote-table-scroll">
+          <table className="quote-items-table is-readonly">
+            <thead><tr><th>Producto</th><th>Cantidad</th><th>Precio unitario</th><th>Total</th></tr></thead>
+            <tbody>
+              {quote.items.map((item) => (
+                <tr key={item.id}>
+                  <td><strong>{item.productSku}</strong><span className="quote-item-name">{item.productName}</span></td>
+                  <td>{item.quantity}</td>
+                  <td>{formatMoney(item.unitPrice, quote.currency)}</td>
+                  <td className="quote-item-total">{formatMoney(item.lineTotal, quote.currency)}</td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot><tr><td colSpan={3}>Total</td><td className="quote-item-total">{total}</td></tr></tfoot>
+          </table>
+        </div>
         {quote.notes && <p className="quote-notes"><strong>Notas:</strong> {quote.notes}</p>}
       </section>
 
