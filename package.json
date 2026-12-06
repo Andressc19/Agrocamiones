@@ -17,6 +17,7 @@
     "db:down": "docker compose down",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
+    "db:seed:demo": "node scripts/seed-demo-catalog.mjs",
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
