@@ -21,3 +21,6 @@
 .statusGroup h3 span { padding: 1px 6px; border: 1px solid #e6eaee; background: #fafbfc; color: #0d3158; font-size: 11px; }
 .categoryCard .statusGroup :global(.settings-list) { margin-top: 0; border-top: 0; }
 .emptyGroup { margin: 12px 0 0; color: #5a6b7c; font-size: 12px; }
+.errorNote { display: flex; align-items: flex-start; gap: 8px; margin: 12px 0 0; padding: 10px 12px; border: 1px solid #f5c9c6; border-radius: 0; background: #fff5f5; color: #a12424; font-size: 12px; font-weight: 400; line-height: 1.6; }
+.errorNote > svg { flex: none; width: 16px; height: 16px; margin-top: 2px; stroke-width: 1.75; }
+.errorNote > span { min-width: 0; overflow-wrap: anywhere; }

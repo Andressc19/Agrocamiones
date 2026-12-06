@@ -5,7 +5,7 @@
 
 import Image from "next/image";
 import { useActionState, useCallback, useEffect, useRef, useState } from "react";
-import { Check, ImageIcon, Pencil, Plus, Tag, Upload, X } from "lucide-react";
+import { Check, CircleAlert, ImageIcon, Pencil, Plus, Tag, Upload, X } from "lucide-react";
 import { IconSelector } from "@/components/ui/icon-selector";
 import { Toast } from "@/components/ui/toast";
 import { CATEGORY_ICON_OPTIONS, CATEGORY_ICONS, isCategoryIconName } from "@/lib/catalog/category-icons";
@@ -18,8 +18,8 @@ const initialState: SettingsState = {};
 const ALLOWED_LOGO_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const SEND_ERROR: SettingsState = { error: "No se pudo enviar el formulario. Revisa tu conexión e inténtalo de nuevo." };
 
-function StatusMessage({ state }: { state: SettingsState }) {
-  if (state.error) return <p className="settings-message is-error" role="alert">{state.error}</p>;
+function StatusMessage({ error }: { error: string | null }) {
+  if (error) return <div className={styles.errorNote} role="alert"><CircleAlert aria-hidden="true" /><span>{error}</span></div>;
   return null;
 }
 
@@ -95,9 +95,15 @@ export function CatalogListEditor({ kind, title, items }: { kind: CatalogKind; t
   const [notice, setNotice] = useState<{ key: number; message: string } | null>(null);
   const dismissNotice = useCallback(() => setNotice(null), []);
   const notify = useCallback((message: string) => setNotice((current) => ({ key: (current?.key ?? 0) + 1, message })), []);
-  const [createState, createAction, creating] = useActionState(async (previous: SettingsState, formData: FormData) => {
+  const [createError, setCreateError] = useState<string | null>(null);
+  const createRevision = useRef(0);
+  function clearCreateError() { createRevision.current++; setCreateError(null); }
+  const [, createAction, creating] = useActionState(async (previous: SettingsState, formData: FormData) => {
+    const revision = createRevision.current;
+    setCreateError(null);
     // Si la petición falla (sin conexión, archivo muy pesado), se muestra un mensaje en vez de romper la página.
     const result = await createCatalogItem(previous, formData).catch(() => SEND_ERROR);
+    if (revision === createRevision.current) setCreateError(result.error ?? null);
     if (result.ok) { setFormKey((key) => key + 1); notify(result.ok); }
     return result;
   }, initialState);
@@ -106,7 +112,7 @@ export function CatalogListEditor({ kind, title, items }: { kind: CatalogKind; t
     <section className={`panel settings-card ${kind === "category" ? styles.categoryCard : ""}`} aria-labelledby={`settings-${kind}-title`}>
       <h2 id={`settings-${kind}-title`}>{title}</h2>
 
-      <form key={formKey} action={createAction} className="settings-create">
+      <form key={formKey} action={createAction} className="settings-create" onChangeCapture={clearCreateError} onSubmitCapture={() => setCreateError(null)}>
         <input type="hidden" name="kind" value={kind} />
         <div className="settings-create-row">
           {kind === "category" && <ExtraFields kind={kind} />}
@@ -120,7 +126,7 @@ export function CatalogListEditor({ kind, title, items }: { kind: CatalogKind; t
         </div>
         {kind === "brand" && <ExtraFields kind={kind} />}
       </form>
-      <StatusMessage state={createState} />
+      <StatusMessage error={createError} />
 
       {kind === "category" ? [{ active: true, title: "Activas" }, { active: false, title: "Desactivadas" }].map((group) => {
         const rows = items.filter((item) => item.isActive === group.active);
@@ -138,15 +144,23 @@ export function CatalogListEditor({ kind, title, items }: { kind: CatalogKind; t
 
 function CatalogRow({ kind, item, onSuccess }: { kind: CatalogKind; item: CatalogSettingsItem; onSuccess(message: string): void }) {
   const [editing, setEditing] = useState(false);
+  const [rowError, setRowError] = useState<string | null>(null);
+  const rowRevision = useRef(0);
+  function clearRowError() { rowRevision.current++; setRowError(null); }
   // Se cierra la edición dentro de la misma acción cuando el servidor confirma el cambio,
   // en vez de usar un useEffect que vuelva a renderizar después.
-  const [updateState, updateAction, updating] = useActionState(async (previous: SettingsState, formData: FormData) => {
+  const [, updateAction, updating] = useActionState(async (previous: SettingsState, formData: FormData) => {
+    const revision = rowRevision.current;
+    setRowError(null);
     const result = await updateCatalogItem(previous, formData).catch(() => SEND_ERROR);
+    if (revision === rowRevision.current) setRowError(result.error ?? null);
     if (result.ok) { setEditing(false); onSuccess(result.ok); }
     return result;
   }, initialState);
-  const [toggleState, toggleAction, toggling] = useActionState(async (previous: SettingsState, formData: FormData) => {
+  const [, toggleAction, toggling] = useActionState(async (previous: SettingsState, formData: FormData) => {
+    setRowError(null);
     const result = await setCatalogItemActive(previous, formData).catch(() => SEND_ERROR);
+    setRowError(result.error ?? null);
     if (result.ok) onSuccess(result.ok);
     return result;
   }, initialState);
@@ -156,7 +170,7 @@ function CatalogRow({ kind, item, onSuccess }: { kind: CatalogKind; item: Catalo
   return (
     <li className={`settings-row${item.isActive ? "" : " is-inactive"}`}>
       {editing ? (
-        <form action={updateAction} className="settings-edit">
+        <form action={updateAction} className="settings-edit" onChangeCapture={clearRowError} onSubmitCapture={() => setRowError(null)}>
           <input type="hidden" name="kind" value={kind} />
           <input type="hidden" name="id" value={item.id} />
           <div className="settings-create-row">
@@ -166,7 +180,7 @@ function CatalogRow({ kind, item, onSuccess }: { kind: CatalogKind; item: Catalo
               <input type="text" name="name" defaultValue={item.name} required maxLength={120} autoFocus aria-label={`Nuevo nombre para ${item.name}`} />
             </label>
             <button type="submit" className="icon-button" disabled={updating} aria-label="Guardar cambios"><Check aria-hidden="true" /></button>
-            <button type="button" className="icon-button" onClick={() => setEditing(false)} aria-label="Cancelar"><X aria-hidden="true" /></button>
+            <button type="button" className="icon-button" onClick={() => { clearRowError(); setEditing(false); }} aria-label="Cancelar"><X aria-hidden="true" /></button>
           </div>
           {kind === "brand" && <ExtraFields kind={kind} item={item} />}
         </form>
@@ -180,7 +194,7 @@ function CatalogRow({ kind, item, onSuccess }: { kind: CatalogKind; item: Catalo
             </div>
           </div>
           <div className="settings-row-actions">
-            <button type="button" className="icon-button" onClick={() => setEditing(true)} aria-label={`Editar ${item.name}`}><Pencil aria-hidden="true" /></button>
+            <button type="button" className="icon-button" onClick={() => { clearRowError(); setEditing(true); }} aria-label={`Editar ${item.name}`}><Pencil aria-hidden="true" /></button>
             <form action={toggleAction}>
               <input type="hidden" name="kind" value={kind} />
               <input type="hidden" name="id" value={item.id} />
@@ -193,7 +207,7 @@ function CatalogRow({ kind, item, onSuccess }: { kind: CatalogKind; item: Catalo
         </>
       )}
 
-      <StatusMessage state={updateState.error ? updateState : toggleState} />
+      <StatusMessage error={rowError} />
     </li>
   );
 }
