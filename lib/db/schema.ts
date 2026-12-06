@@ -14,6 +14,12 @@ import {
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
+import {
+  QUOTE_DECISION_SOURCES,
+  QUOTE_STATUSES,
+  type QuoteDecisionSource,
+  type QuoteStatus,
+} from "../quotes/status";
 
 export const user = pgTable("user", {
   id: text("id").primaryKey(),
@@ -358,3 +364,93 @@ export const productChangeLogRelations = relations(
     }),
   }),
 );
+
+// ─── Cotizaciones ────────────────────────────────────────────
+
+const quoteStatusList = sql.raw(QUOTE_STATUSES.map((status) => `'${status}'`).join(", "));
+const quoteDecisionSourceList = sql.raw(QUOTE_DECISION_SOURCES.map((source) => `'${source}'`).join(", "));
+
+export const quotes = pgTable(
+  "quotes",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    // Consecutivo legible (se muestra como COT-0001). Lo asigna PostgreSQL, nunca el código.
+    number: integer("number").generatedAlwaysAsIdentity().notNull(),
+    // Código secreto del link que se envía al cliente. Largo y aleatorio para que no se pueda adivinar.
+    publicToken: varchar("public_token", { length: 64 }).notNull(),
+    status: varchar("status", { length: 20 }).$type<QuoteStatus>().default("pending").notNull(),
+    customerName: varchar("customer_name", { length: 200 }).notNull(),
+    customerDocument: varchar("customer_document", { length: 40 }),
+    customerEmail: varchar("customer_email", { length: 200 }),
+    customerPhone: varchar("customer_phone", { length: 40 }),
+    currency: varchar("currency", { length: 3 })
+      .notNull()
+      .references(() => currencies.code, { onUpdate: "cascade", onDelete: "restrict" }),
+    // Suma de las líneas. Se recalcula en el servidor cada vez que se guardan los ítems.
+    total: numeric("total", { precision: 14, scale: 2 }).default("0").notNull(),
+    notes: text("notes"),
+    // Después de esta fecha el cliente ya no ve precios ni puede aceptar.
+    validUntil: timestamp("valid_until", { withTimezone: true }).notNull(),
+    rejectionReason: text("rejection_reason"),
+    decisionSource: varchar("decision_source", { length: 20 }).$type<QuoteDecisionSource>(),
+    createdByUserId: text("created_by_user_id").references(() => user.id, { onDelete: "set null" }),
+    // Solo se llena cuando decide alguien del equipo; si acepta el cliente queda vacío.
+    decidedByUserId: text("decided_by_user_id").references(() => user.id, { onDelete: "set null" }),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("quotes_number_unique").on(table.number),
+    uniqueIndex("quotes_public_token_unique").on(table.publicToken),
+    index("quotes_status_created_idx").on(table.status, table.createdAt),
+    check("quotes_status_valid", sql`${table.status} in (${quoteStatusList})`),
+    check("quotes_decision_source_valid", sql`${table.decisionSource} is null or ${table.decisionSource} in (${quoteDecisionSourceList})`),
+    check("quotes_total_nonnegative", sql`${table.total} >= 0`),
+    // Aceptada o rechazada ⇔ tiene fecha y origen de la decisión.
+    check("quotes_decision_pair", sql`(${table.status} = 'pending') = (${table.decidedAt} is null)`),
+    check("quotes_decision_source_pair", sql`(${table.decidedAt} is null) = (${table.decisionSource} is null)`),
+    // El cliente solo puede aceptar desde su link; rechazar lo hace el equipo.
+    check("quotes_customer_only_accepts", sql`${table.decisionSource} is distinct from 'customer' or ${table.status} = 'accepted'`),
+    // Solo una cotización rechazada puede tener motivo de rechazo.
+    check("quotes_rejection_reason_only_rejected", sql`${table.rejectionReason} is null or ${table.status} = 'rejected'`),
+  ],
+);
+
+export const quoteItems = pgTable(
+  "quote_items",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    quoteId: uuid("quote_id")
+      .notNull()
+      .references(() => quotes.id, { onDelete: "cascade" }),
+    // Si el producto se borra, la línea se conserva gracias a la copia de abajo.
+    productId: uuid("product_id").references(() => products.id, { onDelete: "set null" }),
+    // Copia ("snapshot") del producto al momento de cotizar: si luego cambia, la cotización no.
+    productSku: varchar("product_sku", { length: 80 }).notNull(),
+    productName: varchar("product_name", { length: 200 }).notNull(),
+    quantity: integer("quantity").notNull(),
+    unitPrice: numeric("unit_price", { precision: 14, scale: 2 }).notNull(),
+    lineTotal: numeric("line_total", { precision: 14, scale: 2 }).notNull(),
+    sortOrder: integer("sort_order").default(0).notNull(),
+  },
+  (table) => [
+    index("quote_items_quote_id_idx").on(table.quoteId),
+    check("quote_items_quantity_positive", sql`${table.quantity} > 0`),
+    check("quote_items_unit_price_nonnegative", sql`${table.unitPrice} >= 0`),
+    check("quote_items_line_total_matches", sql`${table.lineTotal} = ${table.quantity} * ${table.unitPrice}`),
+  ],
+);
+
+export const quoteRelations = relations(quotes, ({ many, one }) => ({
+  items: many(quoteItems),
+  currencyRef: one(currencies, { fields: [quotes.currency], references: [currencies.code] }),
+}));
+
+export const quoteItemRelations = relations(quoteItems, ({ one }) => ({
+  quote: one(quotes, { fields: [quoteItems.quoteId], references: [quotes.id] }),
+  product: one(products, { fields: [quoteItems.productId], references: [products.id] }),
+}));
