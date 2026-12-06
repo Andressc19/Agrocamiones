@@ -4,8 +4,8 @@
 // Las categorías llevan un ícono de lucide y las marcas una imagen.
 
 import Image from "next/image";
-import { useActionState, useCallback, useEffect, useRef, useState } from "react";
-import { Check, CircleAlert, ImageIcon, Pencil, Plus, Tag, Upload, X } from "lucide-react";
+import { useActionState, useCallback, useEffect, useId, useRef, useState } from "react";
+import { Check, CircleAlert, ImageIcon, Pencil, Plus, Tag, X } from "lucide-react";
 import { IconSelector } from "@/components/ui/icon-selector";
 import { Toast } from "@/components/ui/toast";
 import { CATEGORY_ICON_OPTIONS, CATEGORY_ICONS, isCategoryIconName } from "@/lib/catalog/category-icons";
@@ -35,39 +35,36 @@ function ItemVisual({ kind, item }: { kind: CatalogKind; item: CatalogSettingsIt
 }
 
 /** Campos extra según el tipo: selector de ícono para categorías, archivo de imagen para marcas. */
-function ExtraFields({ kind, item }: { kind: CatalogKind; item?: CatalogSettingsItem }) {
+function ExtraFields({ kind, item, onError }: { kind: CatalogKind; item?: CatalogSettingsItem; onError?(error: string | null): void }) {
   if (kind === "category") {
     return <IconSelector name="icon" label="Ícono" options={CATEGORY_ICON_OPTIONS} defaultValue={item?.icon} />;
   }
-  return <BrandLogoInput currentUrl={item?.logoUrl} />;
+  return <BrandLogoInput currentUrl={item?.logoUrl} onError={onError} />;
 }
 
 /** Botón para elegir la imagen de la marca, con vista previa y nombre del archivo elegido. */
-function BrandLogoInput({ currentUrl }: { currentUrl?: string | null }) {
+function BrandLogoInput({ currentUrl, onError }: { currentUrl?: string | null; onError?(error: string | null): void }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [fileName, setFileName] = useState("");
-  const [fileError, setFileError] = useState("");
+  const id = useId();
   const shownUrl = preview ?? currentUrl;
 
   // Libera la URL temporal de la vista previa cuando cambia o se desmonta.
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
   return (
-    <div className="settings-file">
-      <span className={`settings-visual${shownUrl ? "" : " is-empty"}`}>
-        {shownUrl ? <Image src={shownUrl} alt="" width={32} height={32} unoptimized /> : <ImageIcon aria-hidden="true" />}
-      </span>
-      <button type="button" className="secondary-button" onClick={() => inputRef.current?.click()}>
-        <Upload aria-hidden="true" /> {shownUrl ? "Cambiar imagen" : "Elegir imagen"}
+    <div className={styles.logoField}>
+      <label htmlFor={id}>Imagen</label>
+      <button id={id} type="button" className={styles.logoButton} aria-label={shownUrl ? "Cambiar imagen de marca" : "Elegir imagen de marca"} title={fileName || "JPG, PNG o WebP · máximo 4 MB · opcional"} onClick={() => inputRef.current?.click()}>
+        {shownUrl ? <Image src={shownUrl} alt="Vista previa de la marca" width={28} height={28} unoptimized /> : <ImageIcon aria-hidden="true" />}
       </button>
-      <span className="settings-file-name">{fileName || "JPG, PNG o WebP (opcional)"}</span>
       <input
         ref={inputRef}
         type="file"
         name="logo"
         accept="image/jpeg,image/png,image/webp"
-        className="sr-only"
+        hidden
         tabIndex={-1}
         aria-hidden="true"
         onChange={(event) => {
@@ -78,12 +75,11 @@ function BrandLogoInput({ currentUrl }: { currentUrl?: string | null }) {
             : file.size > PRODUCT_IMAGE_MAX_FILE_BYTES ? "La imagen debe pesar máximo 4 MB."
             : "";
           if (problem) event.currentTarget.value = "";
-          setFileError(problem);
+          onError?.(problem || null);
           setFileName(file && !problem ? file.name : "");
           setPreview(file && !problem ? URL.createObjectURL(file) : null);
         }}
       />
-      {fileError && <p className="settings-message is-error settings-file-error" role="alert">{fileError}</p>}
     </div>
   );
 }
@@ -109,34 +105,31 @@ export function CatalogListEditor({ kind, title, items }: { kind: CatalogKind; t
   }, initialState);
 
   return (
-    <section className={`panel settings-card ${kind === "category" ? styles.categoryCard : ""}`} aria-labelledby={`settings-${kind}-title`}>
+    <section className={`panel settings-card ${styles.categoryCard}`} aria-labelledby={`settings-${kind}-title`}>
       <h2 id={`settings-${kind}-title`}>{title}</h2>
 
       <form key={`create-form-${formKey}`} action={createAction} className="settings-create" onChangeCapture={clearCreateError} onSubmitCapture={() => setCreateError(null)}>
         <input type="hidden" name="kind" value={kind} />
         <div className="settings-create-row">
-          {kind === "category" && <ExtraFields kind={kind} />}
+          <ExtraFields kind={kind} onError={setCreateError} />
           <label className={styles.nameField}>
-            {kind === "category" && <span>Nombre de la categoría</span>}
+            <span>{kind === "category" ? "Nombre de la categoría" : "Nombre de la marca"}</span>
             <input type="text" name="name" required maxLength={120} placeholder={`Nueva ${singular}`} aria-label={`Nombre de la nueva ${singular}`} />
           </label>
           <button type="submit" className="primary-button" disabled={creating}>
             <Plus aria-hidden="true" /> {creating ? "Agregando…" : "Agregar"}
           </button>
         </div>
-        {kind === "brand" && <ExtraFields kind={kind} />}
       </form>
       <StatusMessage error={createError} />
 
-      {kind === "category" ? [{ active: true, title: "Activas" }, { active: false, title: "Desactivadas" }].map((group) => {
+      {[{ active: true, title: "Activas" }, { active: false, title: "Desactivadas" }].map((group) => {
         const rows = items.filter((item) => item.isActive === group.active);
-        return <section className={styles.statusGroup} key={group.title} aria-label={`Categorías ${group.title.toLowerCase()}`}>
+        return <section className={styles.statusGroup} key={group.title} aria-label={`${title} ${group.title.toLowerCase()}`}>
           <h3>{group.title}<span>{rows.length}</span></h3>
-          {rows.length ? <ul className="settings-list">{rows.map((item) => <CatalogRow key={item.id} kind={kind} item={item} onSuccess={notify} />)}</ul> : <p className={styles.emptyGroup}>No hay categorías {group.title.toLowerCase()}.</p>}
+          {rows.length ? <ul className="settings-list">{rows.map((item) => <CatalogRow key={item.id} kind={kind} item={item} onSuccess={notify} />)}</ul> : <p className={styles.emptyGroup}>No hay {title.toLowerCase()} {group.title.toLowerCase()}.</p>}
         </section>;
-      }) : items.length === 0
-        ? <p className="settings-empty">Todavía no hay {title.toLowerCase()}.</p>
-        : <ul className="settings-list">{items.map((item) => <CatalogRow key={item.id} kind={kind} item={item} onSuccess={notify} />)}</ul>}
+      })}
       {notice && <Toast key={`notice-${notice.key}`} message={notice.message} onDismiss={dismissNotice} />}
     </section>
   );
@@ -174,15 +167,14 @@ function CatalogRow({ kind, item, onSuccess }: { kind: CatalogKind; item: Catalo
           <input type="hidden" name="kind" value={kind} />
           <input type="hidden" name="id" value={item.id} />
           <div className="settings-create-row">
-            {kind === "category" && <ExtraFields kind={kind} item={item} />}
+            <ExtraFields kind={kind} item={item} onError={setRowError} />
             <label className={styles.nameField}>
-              {kind === "category" && <span>Nombre de la categoría</span>}
+              <span>{kind === "category" ? "Nombre de la categoría" : "Nombre de la marca"}</span>
               <input type="text" name="name" defaultValue={item.name} required maxLength={120} autoFocus aria-label={`Nuevo nombre para ${item.name}`} />
             </label>
             <button type="submit" className="icon-button" disabled={updating} aria-label="Guardar cambios"><Check aria-hidden="true" /></button>
             <button type="button" className="icon-button" onClick={() => { clearRowError(); setEditing(false); }} aria-label="Cancelar"><X aria-hidden="true" /></button>
           </div>
-          {kind === "brand" && <ExtraFields kind={kind} item={item} />}
         </form>
       ) : (
         <>
