@@ -61,7 +61,7 @@ export function AdminLayout({ children, initials, userEmail }: AdminLayoutProps)
       />
       <section className="main-area">
         <header className="topbar">
-          <div className="breadcrumb"><span>Administración</span><span className="crumb-separator">/</span><strong>{pathname === "/admin" ? "Inicio" : pathname.endsWith("/new") ? "Agregar producto" : "Productos"}</strong></div>
+          <div className="breadcrumb"><span>Administración</span><span className="crumb-separator">/</span><strong>{pathname === "/admin" ? "Inicio" : pathname.endsWith("/new") ? "Agregar producto" : pathname.endsWith("/edit") ? "Editar producto" : "Productos"}</strong></div>
           <div className="topbar-actions"><span className="admin-role-label">Administrador</span><div className="avatar avatar-admin top-avatar" aria-hidden="true">{initials || "AD"}</div></div>
         </header>
         {children}

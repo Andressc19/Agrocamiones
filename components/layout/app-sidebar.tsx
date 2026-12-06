@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LogOut, PanelLeftClose, PanelLeftOpen, type LucideIcon } from "lucide-react";
@@ -25,6 +25,13 @@ type AppSidebarProps = {
   storageKey?: string;
 };
 
+const MIN_SIDEBAR_WIDTH = 185;
+const MAX_SIDEBAR_WIDTH = 320;
+/** Espacio mínimo entre la última opción del menú y el dibujo, para que nunca tape el texto. */
+const ARTWORK_GAP_BELOW_NAV = 16;
+/** Alto / ancho de la parte visible de la ilustración (887 x 1054 px). */
+const ARTWORK_HEIGHT_RATIO = 1054 / 887;
+
 export function AppSidebar({
   brand,
   items,
@@ -39,34 +46,65 @@ export function AppSidebar({
   const [collapsed, setCollapsed] = useState(false);
   const [sidebarWidth, setSidebarWidth] = useState(236);
   const [resizing, setResizing] = useState(false);
+  // Ancho máximo al que se puede arrastrar el menú sin que el dibujo (que crece con el ancho) tape las opciones.
+  const [maxWidth, setMaxWidth] = useState(MAX_SIDEBAR_WIDTH);
+  const asideRef = useRef<HTMLElement>(null);
+  const footerRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLElement>(null);
   const pathname = usePathname();
+  const hasArtwork = Boolean(footerArtwork);
+
+  // Calcula el ancho máximo del menú con el que el dibujo todavía cabe en el espacio libre debajo de las opciones.
+  useEffect(() => {
+    const aside = asideRef.current;
+    const footer = footerRef.current;
+    const nav = navRef.current;
+    if (!aside || !footer || !nav) return;
+
+    const update = () => {
+      if (!hasArtwork) return;
+      // El dibujo llega hasta el borde inferior del menú (detrás de la tarjeta) y su alto es proporcional al ancho.
+      const freeSpace = aside.getBoundingClientRect().bottom - nav.getBoundingClientRect().bottom - ARTWORK_GAP_BELOW_NAV;
+      const widthThatFits = Math.floor(freeSpace / ARTWORK_HEIGHT_RATIO);
+      setMaxWidth(Math.min(MAX_SIDEBAR_WIDTH, Math.max(MIN_SIDEBAR_WIDTH, widthThatFits)));
+    };
+
+    const observer = new ResizeObserver(update);
+    observer.observe(aside);
+    observer.observe(footer);
+    observer.observe(nav);
+    window.addEventListener("resize", update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  }, [collapsed, hasArtwork]);
+
+  const effectiveWidth = Math.min(sidebarWidth, maxWidth);
+  useEffect(() => {
+    onWidthChange(collapsed ? 76 : effectiveWidth);
+  }, [collapsed, effectiveWidth, onWidthChange]);
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
       const savedWidth = Number(window.localStorage.getItem(storageKey));
-      if (Number.isFinite(savedWidth) && savedWidth >= 185 && savedWidth <= 320) {
-        setSidebarWidth(savedWidth);
-        onWidthChange(savedWidth);
-      }
+      if (Number.isFinite(savedWidth) && savedWidth >= MIN_SIDEBAR_WIDTH && savedWidth <= MAX_SIDEBAR_WIDTH) setSidebarWidth(savedWidth);
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [onWidthChange, storageKey]);
+  }, [storageKey]);
 
   function resizeSidebar(width: number, persist = false) {
-    const nextWidth = Math.min(320, Math.max(185, width));
+    const nextWidth = Math.min(maxWidth, Math.max(MIN_SIDEBAR_WIDTH, width));
     setSidebarWidth(nextWidth);
-    onWidthChange(collapsed ? 76 : nextWidth);
     if (persist) window.localStorage.setItem(storageKey, String(nextWidth));
   }
 
   function toggleCollapsed() {
-    const nextCollapsed = !collapsed;
-    setCollapsed(nextCollapsed);
-    onWidthChange(nextCollapsed ? 76 : sidebarWidth);
+    setCollapsed(!collapsed);
   }
 
   return (
-    <aside className={`sidebar${collapsed ? " sidebar-collapsed" : ""}${resizing ? " sidebar-resizing" : ""}`}>
+    <aside ref={asideRef} className={`sidebar${collapsed ? " sidebar-collapsed" : ""}${resizing ? " sidebar-resizing" : ""}`}>
       <div className="sidebar-brand-row">
         <Link className="brand" href={brand.href} aria-label={brand.accessibleName}>
           <span className="brand-mark">{brand.mark}</span>
@@ -84,7 +122,7 @@ export function AppSidebar({
         </button>
       </div>
 
-      <nav className="nav-list" aria-label={navigationLabel}>
+      <nav ref={navRef} className="nav-list" aria-label={navigationLabel}>
         {items.map(({ label, href, icon: Icon, disabled, exact }) => {
           const active = href ? (exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`)) : false;
           return href && !disabled ? (
@@ -102,7 +140,7 @@ export function AppSidebar({
       </nav>
 
       {footerArtwork}
-      <div className="sidebar-footer">
+      <div className="sidebar-footer" ref={footerRef}>
         <div className="sidebar-user-card">
           <div className="sidebar-user-summary">
             <div className="avatar avatar-admin">{user.initials || "AD"}</div>
@@ -119,9 +157,9 @@ export function AppSidebar({
         role="separator"
         aria-label="Cambiar ancho del menú lateral"
         aria-orientation="vertical"
-        aria-valuemin={185}
-        aria-valuemax={320}
-        aria-valuenow={sidebarWidth}
+        aria-valuemin={MIN_SIDEBAR_WIDTH}
+        aria-valuemax={maxWidth}
+        aria-valuenow={effectiveWidth}
         tabIndex={0}
         title="Arrastra para cambiar el ancho; doble clic para restablecer"
         onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); setResizing(true); }}
@@ -132,7 +170,7 @@ export function AppSidebar({
         onKeyDown={(event) => {
           if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
             event.preventDefault();
-            resizeSidebar(sidebarWidth + (event.key === "ArrowRight" ? 16 : -16), true);
+            resizeSidebar(effectiveWidth + (event.key === "ArrowRight" ? 16 : -16), true);
           }
         }}
       />}

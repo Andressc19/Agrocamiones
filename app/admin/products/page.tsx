@@ -7,7 +7,6 @@ import { ProductToast } from "./product-toast";
 import { getProductList } from "@/lib/catalog/queries";
 import { parseProductSearchParams, PRODUCT_VISIBILITY_FILTER } from "@/lib/catalog/filters";
 import { buildProductFacetHref, buildProductPageHref, buildProductSelectionHref } from "@/lib/catalog/urls";
-import { formatPrice } from "@/lib/utils/format-price";
 
 type SearchParams = Promise<Record<string, string | undefined>>;
 
@@ -103,7 +102,7 @@ async function ProductBrowser({ searchParams }: { searchParams: SearchParams }) 
                     <div className="product-card-content">
                       <div className="product-card-title"><strong>{product.name}</strong><span>{product.sku}</span></div>
                       {categoryNames.length ? <div className="product-card-categories">{categoryNames.slice(0, 2).map((name) => <span key={name}>{name}</span>)}</div> : <div className="product-card-categories"><span>Sin categoría</span></div>}
-                      <div className="product-card-bottom"><strong>{formatPrice(product.internalPrice, product.priceCurrency)}</strong><span className={product.isPublished ? "product-visibility-on" : "product-visibility-off"}><i />{product.isPublished ? "Visible" : "No publicado"}</span></div>
+                      <div className="product-card-bottom"><span className={product.isPublished ? "product-visibility-on" : "product-visibility-off"}><i />{product.isPublished ? "Visible" : "No publicado"}</span></div>
                     </div>
                   </Link>
                 );
@@ -123,7 +122,7 @@ async function ProductBrowser({ searchParams }: { searchParams: SearchParams }) 
           </footer>
         </section>
 
-        {selectedProduct && <ProductDetailPanel product={selectedProduct} categories={data.categories} currencies={data.currencies} brands={data.brands} />}
+        {selectedProduct && <ProductDetailPanel product={selectedProduct} />}
       </section>
     </>
   );

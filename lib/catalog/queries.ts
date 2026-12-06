@@ -164,3 +164,22 @@ export async function getProductList(filters: ProductListFilters = {}) {
     filters: { query, categoryId, publication },
   };
 }
+
+/**
+ * Obtiene un producto con marca, categorías, imágenes (en orden), referencias y características para editarlo.
+ * Devuelve `null` si el identificador no es un UUID válido o el producto no existe.
+ */
+export async function getProductForEdit(productId: string) {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(productId)) return null;
+  const product = await db.query.products.findFirst({
+    where: eq(products.id, productId),
+    with: {
+      brand: true,
+      categories: { with: { category: true } },
+      images: { orderBy: (images, { asc: ascending }) => [ascending(images.sortOrder)] },
+      identifiers: true,
+      attributes: { orderBy: (attributes, { asc: ascending }) => [ascending(attributes.sortOrder)] },
+    },
+  });
+  return product ?? null;
+}

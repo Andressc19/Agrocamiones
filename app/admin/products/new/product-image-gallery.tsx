@@ -5,28 +5,42 @@ import { useEffect, useRef, useState } from "react";
 import { Check, ImagePlus, Plus, X } from "lucide-react";
 import { PRODUCT_IMAGE_MAX_COUNT, PRODUCT_IMAGE_MAX_FILE_BYTES, PRODUCT_IMAGE_MAX_TOTAL_BYTES } from "@/lib/storage/product-image-limits";
 
-type ProductImageDraft = { file: File; previewUrl: string };
+/** Imagen ya guardada del producto (al editar) o archivo nuevo elegido en este formulario. */
+type GalleryImage =
+  | { kind: "saved"; id: string; previewUrl: string }
+  | { kind: "new"; file: File; previewUrl: string };
+type NewGalleryImage = Extract<GalleryImage, { kind: "new" }>;
+export type SavedProductImage = { id: string; url: string; isPrimary: boolean };
 const acceptedImageTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
 const totalLimitMb = PRODUCT_IMAGE_MAX_TOTAL_BYTES / 1024 / 1024;
 
-export function ProductImageGallery() {
-  const [images, setImages] = useState<ProductImageDraft[]>([]);
-  const [activeImageIndex, setActiveImageIndex] = useState(0);
+function isNewImage(image: GalleryImage): image is NewGalleryImage {
+  return image.kind === "new";
+}
+
+function revokePreview(image: GalleryImage) {
+  if (isNewImage(image)) URL.revokeObjectURL(image.previewUrl);
+}
+
+export function ProductImageGallery({ savedImages = [] }: { savedImages?: SavedProductImage[] }) {
+  const initialImages: GalleryImage[] = savedImages.map((image) => ({ kind: "saved", id: image.id, previewUrl: image.url }));
+  const [images, setImages] = useState<GalleryImage[]>(initialImages);
+  const [activeImageIndex, setActiveImageIndex] = useState(() => Math.max(0, savedImages.findIndex((image) => image.isPrimary)));
   const [error, setError] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
-  const imagesRef = useRef<ProductImageDraft[]>([]);
+  const imagesRef = useRef<GalleryImage[]>(initialImages);
 
   useEffect(() => () => {
-    for (const image of imagesRef.current) URL.revokeObjectURL(image.previewUrl);
+    for (const image of imagesRef.current) revokePreview(image);
   }, []);
 
-  function updateImages(nextImages: ProductImageDraft[]) {
+  function updateImages(nextImages: GalleryImage[]) {
     imagesRef.current = nextImages;
     setImages(nextImages);
     if (!inputRef.current) return;
 
     const transfer = new DataTransfer();
-    for (const image of nextImages) transfer.items.add(image.file);
+    for (const image of nextImages.filter(isNewImage)) transfer.items.add(image.file);
     inputRef.current.files = transfer.files;
   }
 
@@ -48,14 +62,15 @@ export function ProductImageGallery() {
       setError(`Puedes agregar hasta ${PRODUCT_IMAGE_MAX_COUNT} imágenes por producto.`);
       return;
     }
-    const currentBytes = currentImages.reduce((total, image) => total + image.file.size, 0);
+    // Solo cuentan los archivos nuevos: las imágenes guardadas ya están en el servidor.
+    const currentBytes = currentImages.filter(isNewImage).reduce((total, image) => total + image.file.size, 0);
     const newBytes = files.reduce((total, file) => total + file.size, 0);
     if (currentBytes + newBytes > PRODUCT_IMAGE_MAX_TOTAL_BYTES) {
       setError(`El tamaño total de las imágenes no puede superar ${totalLimitMb} MB.`);
       return;
     }
 
-    const nextImages = [...currentImages, ...files.map((file) => ({ file, previewUrl: URL.createObjectURL(file) }))];
+    const nextImages: GalleryImage[] = [...currentImages, ...files.map((file) => ({ kind: "new" as const, file, previewUrl: URL.createObjectURL(file) }))];
     updateImages(nextImages);
     if (!currentImages.length) setActiveImageIndex(0);
   }
@@ -63,7 +78,7 @@ export function ProductImageGallery() {
   function removeImage(index: number) {
     const removed = imagesRef.current[index];
     if (!removed) return;
-    URL.revokeObjectURL(removed.previewUrl);
+    revokePreview(removed);
     const nextImages = imagesRef.current.filter((_, imageIndex) => imageIndex !== index);
     updateImages(nextImages);
     if (index < activeImageIndex) setActiveImageIndex((current) => current - 1);
@@ -72,6 +87,7 @@ export function ProductImageGallery() {
   }
 
   const activeImage = images[activeImageIndex];
+  const newImages = images.filter(isNewImage);
 
   return (
     <div className="product-image-gallery">
@@ -115,7 +131,9 @@ export function ProductImageGallery() {
         event.currentTarget.value = "";
         addImages(files);
       }} />
-      <input type="hidden" name="primaryImageIndex" value={images.length ? activeImageIndex : ""} />
+      {images.map((image) => image.kind === "saved" && <input key={image.id} type="hidden" name="keptImageIds" value={image.id} />)}
+      <input type="hidden" name="primaryImageIndex" value={activeImage && isNewImage(activeImage) ? newImages.indexOf(activeImage) : ""} />
+      <input type="hidden" name="primaryImageId" value={activeImage?.kind === "saved" ? activeImage.id : ""} />
       <p className="product-image-limits">Hasta {PRODUCT_IMAGE_MAX_COUNT} imágenes · {totalLimitMb} MB en total</p>
       {error && <p className="product-image-error" role="alert">{error}</p>}
     </div>
