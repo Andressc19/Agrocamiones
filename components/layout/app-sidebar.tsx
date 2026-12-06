@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LogOut, PanelLeftClose, PanelLeftOpen, type LucideIcon } from "lucide-react";
+import { ChevronDown, LogOut, PanelLeftClose, PanelLeftOpen, type LucideIcon } from "lucide-react";
 
 export type SidebarItem = {
   label: string;
@@ -11,6 +11,7 @@ export type SidebarItem = {
   href?: string;
   disabled?: boolean;
   exact?: boolean;
+  children?: { label: string; href?: string; disabled?: boolean }[];
 };
 
 type AppSidebarProps = {
@@ -123,8 +124,20 @@ export function AppSidebar({
       </div>
 
       <nav ref={navRef} className="nav-list" aria-label={navigationLabel}>
-        {items.map(({ label, href, icon: Icon, disabled, exact }) => {
+        {items.map(({ label, href, icon: Icon, disabled, exact, children }) => {
           const active = href ? (exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`)) : false;
+          if (children) return (
+            <details className="sidebar-menu-group" key={label} open={collapsed ? false : undefined}>
+              <summary className={`nav-item${active ? " active" : ""}`} title={collapsed ? label : undefined} onClick={() => { if (collapsed) setCollapsed(false); }}>
+                <Icon aria-hidden="true" /><span>{label}</span><ChevronDown className="sidebar-menu-chevron" aria-hidden="true" />
+              </summary>
+              <div className="sidebar-submenu">
+                {children.map((child) => child.href && !child.disabled
+                  ? <Link key={child.label} href={child.href} className="sidebar-submenu-link">{child.label}</Link>
+                  : <span key={child.label} className="sidebar-submenu-link is-disabled" aria-disabled="true">{child.label}<small>Próximamente</small></span>)}
+              </div>
+            </details>
+          );
           return href && !disabled ? (
             <Link className={`nav-item${active ? " active" : ""}`} href={href} aria-current={active ? "page" : undefined} title={collapsed ? label : undefined} key={`${label}-${href}`}>
               <Icon aria-hidden="true" />

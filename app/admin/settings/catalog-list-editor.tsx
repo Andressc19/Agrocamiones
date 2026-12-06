@@ -105,7 +105,7 @@ export function CatalogListEditor({ kind, title, items }: { kind: CatalogKind; t
   }, initialState);
 
   return (
-    <section className={`panel settings-card ${styles.categoryCard}`} aria-labelledby={`settings-${kind}-title`}>
+    <section id={kind === "category" ? "categorias" : "marcas"} className={`panel settings-card ${styles.categoryCard}`} aria-labelledby={`settings-${kind}-title`}>
       <h2 id={`settings-${kind}-title`}>{title}</h2>
 
       <form key={`create-form-${formKey}`} action={createAction} className="settings-create" onChangeCapture={clearCreateError} onSubmitCapture={() => setCreateError(null)}>

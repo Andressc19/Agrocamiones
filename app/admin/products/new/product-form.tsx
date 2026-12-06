@@ -1,4 +1,5 @@
 "use client";
+import styles from "./product-editor.module.css";
 
 import Link from "next/link";
 import { TriangleAlert } from "lucide-react";
@@ -259,7 +260,7 @@ export function ProductForm({ categories, brands, product }: { categories: Categ
   const tabsWithErrors = new Set(FIELD_ORDER.filter((field) => fieldErrors[field]).map((field) => FIELD_TAB[field]));
 
   return (
-    <form ref={formRef} className="product-form product-editor" noValidate onSubmit={handleSubmit} onChange={handleFieldChange} onKeyDown={handleFormKeyDown}>
+    <form ref={formRef} className={`product-form product-editor ${styles.editor}`} noValidate onSubmit={handleSubmit} onChange={handleFieldChange} onKeyDown={handleFormKeyDown}>
       <header className="product-editor-header">
         <h1>{title}</h1>
         <nav className="product-editor-breadcrumb" aria-label="Ruta">
