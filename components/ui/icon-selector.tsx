@@ -22,12 +22,13 @@ export function IconSelector({ name, options, defaultValue = "", label }: {
   const SelectedIcon = selected.Icon;
   function close() { panel.current?.hidePopover(); trigger.current?.focus(); }
   return <div className={styles.selector}>
+    <label className={styles.controlLabel} htmlFor={`${id}-trigger`}>{label}</label>
     <input type="hidden" name={name} value={value} />
-    <button type="button" ref={trigger} className={styles.trigger} aria-controls={id} aria-label={`${label}: ${selected.label}. Cambiar ícono`} aria-haspopup="dialog" aria-expanded={open} title={selected.label} onClick={() => {
+    <button type="button" id={`${id}-trigger`} ref={trigger} className={styles.trigger} aria-controls={id} aria-label={`${label}: ${selected.label}. Cambiar ícono`} aria-haspopup="dialog" aria-expanded={open} title={selected.label} onClick={() => {
       const rect = trigger.current?.getBoundingClientRect();
       if (rect) setPosition({ left: Math.max(16, Math.min(rect.left, window.innerWidth - Math.min(332, window.innerWidth - 32) - 16)), top: window.innerHeight - rect.bottom >= 380 ? rect.bottom + 8 : Math.max(16, rect.top - 380) });
       panel.current?.togglePopover();
-    }}><SelectedIcon aria-hidden="true" /><span>{label}</span><ChevronDown className={styles.caret} aria-hidden="true" /></button>
+    }}><SelectedIcon aria-hidden="true" /><ChevronDown className={styles.caret} aria-hidden="true" /></button>
     <div id={id} ref={panel} popover="auto" className={styles.panel} style={position} role="dialog" aria-label={`Elegir ${label.toLocaleLowerCase("es")}`} onToggle={(event) => setOpen(event.newState === "open")}>
       <fieldset className={styles.fieldset}><legend className={styles.legend}>{label}</legend>
         <div className={styles.grid}>{choices.map(({ value: optionValue, label: optionLabel, Icon }) => <label className={styles.option} key={optionValue} title={optionLabel}>

@@ -1,4 +1,5 @@
 .selector { position: relative; flex: none; min-width: 0; }
+.controlLabel { display: block; margin-bottom: 8px; color: #5a6b7c; font-size: 12px; line-height: 18px; font-weight: 400; }
 .trigger { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 40px; padding: 0 10px; border: 1px solid #dce2e8; border-radius: 0; background: #fff; color: #114c35; cursor: pointer; font-size: 12px; }
 .trigger > .caret { width: 12px; height: 12px; }
 .trigger > svg { width: 20px; height: 20px; stroke-width: 1.5; }

@@ -110,7 +110,10 @@ export function CatalogListEditor({ kind, title, items }: { kind: CatalogKind; t
         <input type="hidden" name="kind" value={kind} />
         <div className="settings-create-row">
           {kind === "category" && <ExtraFields kind={kind} />}
-          <input type="text" name="name" required maxLength={120} placeholder={`Nueva ${singular}`} aria-label={`Nombre de la nueva ${singular}`} />
+          <label className={styles.nameField}>
+            {kind === "category" && <span>Nombre de la categoría</span>}
+            <input type="text" name="name" required maxLength={120} placeholder={`Nueva ${singular}`} aria-label={`Nombre de la nueva ${singular}`} />
+          </label>
           <button type="submit" className="primary-button" disabled={creating}>
             <Plus aria-hidden="true" /> {creating ? "Agregando…" : "Agregar"}
           </button>
@@ -158,7 +161,10 @@ function CatalogRow({ kind, item, onSuccess }: { kind: CatalogKind; item: Catalo
           <input type="hidden" name="id" value={item.id} />
           <div className="settings-create-row">
             {kind === "category" && <ExtraFields kind={kind} item={item} />}
-            <input type="text" name="name" defaultValue={item.name} required maxLength={120} autoFocus aria-label={`Nuevo nombre para ${item.name}`} />
+            <label className={styles.nameField}>
+              {kind === "category" && <span>Nombre de la categoría</span>}
+              <input type="text" name="name" defaultValue={item.name} required maxLength={120} autoFocus aria-label={`Nuevo nombre para ${item.name}`} />
+            </label>
             <button type="submit" className="icon-button" disabled={updating} aria-label="Guardar cambios"><Check aria-hidden="true" /></button>
             <button type="button" className="icon-button" onClick={() => setEditing(false)} aria-label="Cancelar"><X aria-hidden="true" /></button>
           </div>
