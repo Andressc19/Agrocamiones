@@ -16,16 +16,30 @@ type ProductImageStorage = {
   remove(storageKey: string): Promise<void>;
 };
 
+/**
+ * Revisa los primeros bytes del archivo. El tipo (`file.type`) lo decide el navegador según la
+ * extensión, así que un .exe renombrado a .png pasaría; la firma del contenido no se puede falsear así.
+ */
+function hasImageSignature(bytes: Uint8Array, extension: string) {
+  const ascii = (start: number, end: number) => String.fromCharCode(...bytes.subarray(start, end));
+  if (extension === "jpg") return bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  if (extension === "png") return bytes[0] === 0x89 && ascii(1, 4) === "PNG";
+  if (extension === "webp") return ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP";
+  return false;
+}
+
 const localProductImageStorage: ProductImageStorage = {
   async save(file) {
     const extension = allowedTypes[file.type];
     if (!extension) throw new Error("Usa una imagen JPG, PNG o WebP.");
     if (file.size > PRODUCT_IMAGE_MAX_FILE_BYTES) throw new Error("Cada imagen debe pesar máximo 4 MB.");
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    if (!hasImageSignature(bytes, extension)) throw new Error("El archivo no es una imagen JPG, PNG o WebP válida.");
 
     const storageKey = `${randomUUID()}.${extension}`;
     const directory = path.join(process.cwd(), ".local-storage", "product-images");
     await mkdir(directory, { recursive: true });
-    await writeFile(path.join(directory, storageKey), Buffer.from(await file.arrayBuffer()), { flag: "wx" });
+    await writeFile(path.join(directory, storageKey), bytes, { flag: "wx" });
     return { storageKey, url: `/api/product-images/${storageKey}` };
   },
 

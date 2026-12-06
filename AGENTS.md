@@ -50,8 +50,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - PostgreSQL y Drizzle gestionan los datos y migraciones. No supongas que existe una conexión a una base de datos en la nube.
 - Genera las migraciones nuevas con `npm run db:generate -- --name=<nombre_descriptivo>` y usa `snake_case` para indicar el cambio, por ejemplo `add_product_brands`. No renombres migraciones ya aplicadas ni edites manualmente el journal de Drizzle.
 - Las imágenes se guardan localmente durante el desarrollo en `.local-storage/product-images` mediante `lib/storage/product-images.ts` y se sirven por una ruta autenticada. Conserva esta interfaz para cambiar a Vercel Blob antes del despliegue.
-- El selector de categorías permite buscar varias y proponer una nueva. Guarda las nuevas categorías junto con el producto dentro de una transacción.
-- Las marcas se normalizan en `brands` y los productos guardan `brand_id`. Usa el selector de marcas; al crear una, normaliza espacios, Unicode y mayúsculas para reutilizar registros existentes.
+- El selector de categorías permite buscar y elegir varias categorías activas, pero no crearlas. Las categorías se crean, renombran y desactivan en Configuración (`/admin/settings`), solo por un admin.
+- Las marcas se normalizan en `brands` y los productos guardan `brand_id`. El selector de marcas solo elige marcas activas; se crean y administran en Configuración. Al crear una, normaliza espacios, Unicode y mayúsculas para evitar duplicados.
 - La descripción usa Tiptap y se guarda como HTML en `products.description`. El servidor debe sanear etiquetas y estilos permitidos antes de guardar, y admitir texto plano legado.
 
 ### Uso de IA por desarrolladores en formación

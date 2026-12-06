@@ -183,3 +183,25 @@ export async function getProductForEdit(productId: string) {
   });
   return product ?? null;
 }
+
+export type CatalogSettingsItem = { id: string; name: string; isActive: boolean; productCount: number; icon?: string | null; logoUrl?: string | null };
+
+/**
+ * Lista todas las categorías y marcas, también las desactivadas, con cuántos productos usan cada una.
+ * Es para la página de Configuración; los formularios de producto siguen usando getProductCatalogOptions (solo activas).
+ */
+export async function getCatalogSettings() {
+  const [categoryRows, brandRows] = await Promise.all([
+    db.select({ id: categoriesTable.id, name: categoriesTable.name, icon: categoriesTable.icon, isActive: categoriesTable.isActive, productCount: count(productCategories.productId) })
+      .from(categoriesTable)
+      .leftJoin(productCategories, eq(productCategories.categoryId, categoriesTable.id))
+      .groupBy(categoriesTable.id)
+      .orderBy(desc(categoriesTable.isActive), asc(categoriesTable.sortOrder), asc(categoriesTable.name)),
+    db.select({ id: brandsTable.id, name: brandsTable.name, logoUrl: brandsTable.logoUrl, isActive: brandsTable.isActive, productCount: count(products.id) })
+      .from(brandsTable)
+      .leftJoin(products, eq(products.brandId, brandsTable.id))
+      .groupBy(brandsTable.id)
+      .orderBy(desc(brandsTable.isActive), asc(brandsTable.name)),
+  ]);
+  return { categories: categoryRows satisfies CatalogSettingsItem[], brands: brandRows satisfies CatalogSettingsItem[] };
+}

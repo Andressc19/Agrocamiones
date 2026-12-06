@@ -101,7 +101,7 @@ export function ProductImageGallery({ savedImages = [] }: { savedImages?: SavedP
         ) : (
           <button className="product-image-empty" type="button" onClick={() => inputRef.current?.click()}>
             <ImagePlus aria-hidden="true" />
-            <strong>Selecciona imágenes</strong>
+            <span className="secondary-button product-image-empty-button">Elegir imágenes</span>
             <small>JPG, PNG o WebP</small>
           </button>
         )}
