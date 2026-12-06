@@ -1,19 +1,46 @@
-import { and, asc, desc, eq, exists, ilike, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, exists, ilike, or, sql } from "drizzle-orm";
+import { PUBLIC_CATALOG_SORT, type PublicCatalogSort } from "./public-urls";
 import { db } from "@/lib/db";
-import { brands, categories, productCategories, productIdentifiers, productImages, products } from "@/lib/db/schema";
+import { brands, categories, productAttributes, productCategories, productIdentifiers, productImages, products } from "@/lib/db/schema";
+import { sanitizeRichTextHtml } from "@/lib/utils/rich-text";
 
 const PAGE_SIZE = 16;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Lee la ficha pública de un producto publicado, sin consultar precios internos ni datos administrativos. */
+export async function getPublicProduct(id: string) {
+  if (!UUID.test(id)) return null;
+  const [product] = await db.select({ id: products.id, name: products.name, sku: products.sku, description: products.description, brand: brands.name, brandId: brands.id })
+    .from(products)
+    .leftJoin(brands, and(eq(brands.id, products.brandId), eq(brands.isActive, true)))
+    .where(and(eq(products.id, id), eq(products.isPublished, true))).limit(1);
+  if (!product) return null;
+  const [images, identifiers, attributes, productCategoryOptions] = await Promise.all([
+    db.select({ id: productImages.id, url: productImages.url, alt: productImages.altText }).from(productImages)
+      .where(eq(productImages.productId, id)).orderBy(desc(productImages.isPrimary), asc(productImages.sortOrder), asc(productImages.createdAt), asc(productImages.id)),
+    db.select({ id: productIdentifiers.id, value: productIdentifiers.value }).from(productIdentifiers)
+      .where(and(eq(productIdentifiers.productId, id), eq(productIdentifiers.identifierType, "reference"))).orderBy(asc(productIdentifiers.createdAt), asc(productIdentifiers.id)),
+    db.select({ id: productAttributes.id, name: productAttributes.name, value: productAttributes.value, unit: productAttributes.unit }).from(productAttributes)
+      .where(eq(productAttributes.productId, id)).orderBy(asc(productAttributes.sortOrder), asc(productAttributes.id)),
+    db.select({ id: categories.id, name: categories.name }).from(productCategories)
+      .innerJoin(categories, eq(categories.id, productCategories.categoryId))
+      .where(and(eq(productCategories.productId, id), eq(categories.isActive, true))).orderBy(asc(categories.sortOrder), asc(categories.name)),
+  ]);
+  return { ...product, description: sanitizeRichTextHtml(product.description ?? ""), images, references: identifiers, attributes, categories: productCategoryOptions,
+    image: images[0]?.url ?? null, reference: identifiers[0]?.value ?? null,
+    category: productCategoryOptions[0]?.name ?? null, categoryId: productCategoryOptions[0]?.id ?? null };
+}
 
 type PublicCatalogFilters = {
   query: string;
   categoryId: string;
   brandId: string;
   page: number;
+  sort?: PublicCatalogSort;
 };
 
-/** Devuelve repuestos publicados, categorías activas con productos y marcas visibles para la tienda. */
-export async function getPublicCatalog({ query, categoryId, brandId, page }: PublicCatalogFilters) {
+/** Devuelve productos publicados, categorías activas con productos y marcas visibles para la tienda. */
+export async function getPublicCatalog({ query, categoryId, brandId, page, sort = PUBLIC_CATALOG_SORT.name }: PublicCatalogFilters) {
   const categoryFilter = UUID.test(categoryId)
     ? exists(
         db.select({ id: productCategories.categoryId })
@@ -70,7 +97,7 @@ export async function getPublicCatalog({ query, categoryId, brandId, page }: Pub
     .orderBy(desc(productImages.isPrimary), asc(productImages.sortOrder), asc(productImages.createdAt))
     .limit(1);
 
-  const [rows, categoryOptions, brandOptions] = await Promise.all([
+  const [rows, categoryOptions, brandOptions, totals] = await Promise.all([
     db.select({
       id: products.id,
       name: products.name,
@@ -85,7 +112,7 @@ export async function getPublicCatalog({ query, categoryId, brandId, page }: Pub
       .from(products)
       .leftJoin(brands, and(eq(brands.id, products.brandId), eq(brands.isActive, true)))
       .where(and(eq(products.isPublished, true), categoryFilter, brandFilter, searchFilter))
-      .orderBy(asc(products.name), asc(products.sku))
+      .orderBy(...(sort === PUBLIC_CATALOG_SORT.recent ? [desc(products.createdAt), asc(products.id)] : [asc(products.name), asc(products.sku)]))
       .limit(PAGE_SIZE + 1)
       .offset((page - 1) * PAGE_SIZE),
     db.select({ id: categories.id, name: categories.name })
@@ -111,6 +138,10 @@ export async function getPublicCatalog({ query, categoryId, brandId, page }: Pub
         ),
       ))
       .orderBy(asc(brands.name)),
+    db.select({ total: count() })
+      .from(products)
+      .leftJoin(brands, and(eq(brands.id, products.brandId), eq(brands.isActive, true)))
+      .where(and(eq(products.isPublished, true), categoryFilter, brandFilter, searchFilter)),
   ]);
 
   return {
@@ -118,5 +149,6 @@ export async function getPublicCatalog({ query, categoryId, brandId, page }: Pub
     hasNextPage: rows.length > PAGE_SIZE,
     categories: categoryOptions,
     brands: brandOptions,
+    total: totals[0]?.total ?? 0,
   };
 }

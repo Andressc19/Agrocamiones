@@ -27,6 +27,7 @@ export default function StoreDesignSystemPage() {
           <p>Vista previa de las piezas de interfaz que componen la tienda.</p>
           <Link className={styles.backLink} href="/">Volver al catálogo</Link>
           <Link className={styles.backLink} href="/design-system/catalogo-propuesto">Revisar propuesta de catálogo →</Link>
+          <Link className={styles.backLink} href="/design-system/tienda-geist">Revisar propuesta de tienda con Geist →</Link>
         </header>
 
         <section className={styles.section} aria-labelledby="tokens-title">

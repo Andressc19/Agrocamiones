@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import CatalogProposal from "../design-system/catalogo-propuesto/catalog-proposal";
+import { CatalogStore } from "../components/templates/catalog-store";
+import { StoreLoading } from "../components/templates/store-loading";
 import { getPublicCatalog } from "@/lib/catalog/public-queries";
 import { parsePublicCatalogFilters } from "@/lib/catalog/public-urls";
 
 export const metadata: Metadata = {
-  title: "Tienda de repuestos | Agrocamiones",
-  description: "Encuentra repuestos agrícolas por categoría, marca, SKU o referencia.",
+  title: "Productos | Agrocamiones",
+  description: "Encuentra productos, repuestos e insumos para tractores, maquinaria y camiones.",
 };
 
 type StorePageProps = {
@@ -20,24 +21,13 @@ async function CatalogContent({ searchParams }: StorePageProps) {
   const catalog = await getPublicCatalog(filters);
 
   return (
-    <CatalogProposal
-      isCatalog
-      liveMode
-      initialQuery={filters.query}
-      initialCategory={filters.categoryId}
-      initialBrand={filters.brandId}
-      page={filters.page}
-      hasNextPage={catalog.hasNextPage}
-      products={catalog.products}
-      categories={catalog.categories}
-      brands={catalog.brands}
-    />
+    <CatalogStore key={JSON.stringify(filters)} {...catalog} filters={filters} />
   );
 }
 
 export default function StorePage(props: StorePageProps) {
   return (
-    <Suspense fallback={<p role="status">Cargando catálogo…</p>}>
+    <Suspense fallback={<StoreLoading currentPage="catalog" />}>
       <CatalogContent {...props} />
     </Suspense>
   );

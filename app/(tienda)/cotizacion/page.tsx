@@ -3,7 +3,8 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { getPublicCatalog } from "@/lib/catalog/public-queries";
 import { parsePublicCatalogFilters } from "@/lib/catalog/public-urls";
-import CatalogProposal from "../design-system/catalogo-propuesto/catalog-proposal";
+import { StoreQuote } from "../components/templates/store-quote";
+import { StoreLoading } from "../components/templates/store-loading";
 
 export const metadata: Metadata = {
   title: "Mi cotización | Agrocamiones",
@@ -20,12 +21,9 @@ async function QuoteContent({ searchParams }: QuotePageProps) {
   const needsIdentification = Object.hasOwn(params, "identificar");
 
   return (
-    <CatalogProposal
+    <StoreQuote
       key={needsIdentification ? "identification" : "quote"}
-      liveMode
-      isQuote
       initialIdentification={needsIdentification}
-      products={catalog.products}
       categories={catalog.categories}
       brands={catalog.brands}
     />
@@ -34,7 +32,7 @@ async function QuoteContent({ searchParams }: QuotePageProps) {
 
 export default function QuotePage(props: QuotePageProps) {
   return (
-    <Suspense fallback={<p role="status">Cargando cotización…</p>}>
+    <Suspense fallback={<StoreLoading currentPage="quote" />}>
       <QuoteContent {...props} />
     </Suspense>
   );

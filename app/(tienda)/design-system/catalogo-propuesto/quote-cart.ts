@@ -102,16 +102,17 @@ function saveQuoteCart(items: QuoteCartItem[]) {
 export function useQuoteCart() {
   const items = useSyncExternalStore(subscribeToQuoteCart, getQuoteCartSnapshot, () => EMPTY_CART);
 
-  const addProduct = useCallback((product: QuoteProduct) => {
+  const addProduct = useCallback((product: QuoteProduct, quantity = 1) => {
+    if (!Number.isInteger(quantity) || quantity < 1) return;
     const currentItems = getQuoteCartSnapshot();
     const existing = currentItems.find((item) => item.product.id === product.id);
     if (existing) {
       saveQuoteCart(currentItems.map((item) => item.product.id === product.id
-        ? { ...item, product, quantity: Math.min(item.quantity + 1, MAX_PRODUCT_QUANTITY) }
+        ? { ...item, product, quantity: Math.min(item.quantity + quantity, MAX_PRODUCT_QUANTITY) }
         : item));
       return;
     }
-    saveQuoteCart([...currentItems, { product, quantity: 1 }]);
+    saveQuoteCart([...currentItems, { product, quantity: Math.min(quantity, MAX_PRODUCT_QUANTITY) }]);
   }, []);
 
   const setProductQuantity = useCallback((productId: string, quantity: number) => {

@@ -1,5 +1,13 @@
 type PublicSearchParams = Record<string, string | string[] | undefined>;
 
+/** Construye la URL de la ficha pública mediante el identificador estable del producto. */
+export function publicProductHref(id: string) {
+  return `/tienda/${encodeURIComponent(id)}`;
+}
+
+export const PUBLIC_CATALOG_SORT = { name: "name", recent: "recent" } as const;
+export type PublicCatalogSort = typeof PUBLIC_CATALOG_SORT[keyof typeof PUBLIC_CATALOG_SORT];
+
 /** Lee y limita los filtros públicos del catálogo recibidos en la URL. */
 export function parsePublicCatalogFilters(params: PublicSearchParams) {
   const query = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
@@ -12,15 +20,17 @@ export function parsePublicCatalogFilters(params: PublicSearchParams) {
     ? requestedPage
     : 1;
 
-  return { query, categoryId, brandId, page };
+  const sort = params.orden === PUBLIC_CATALOG_SORT.recent ? PUBLIC_CATALOG_SORT.recent : PUBLIC_CATALOG_SORT.name;
+  return { query, categoryId, brandId, page, sort };
 }
 
 /** Construye enlaces del catálogo conservando los filtros solicitados. */
-export function publicCatalogHref({ query = "", categoryId = "", brandId = "", page = 1 } = {}) {
+export function publicCatalogHref({ query = "", categoryId = "", brandId = "", page = 1, sort = PUBLIC_CATALOG_SORT.name }: { query?: string; categoryId?: string; brandId?: string; page?: number; sort?: PublicCatalogSort } = {}) {
   const params = new URLSearchParams();
   if (query) params.set("q", query);
   if (categoryId) params.set("categoria", categoryId);
   if (brandId) params.set("marca", brandId);
   if (page > 1) params.set("pagina", String(page));
+  if (sort !== PUBLIC_CATALOG_SORT.name) params.set("orden", sort);
   return `/tienda${params.size ? `?${params}` : ""}#catalogo`;
 }
