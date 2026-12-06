@@ -32,25 +32,6 @@ export async function getProductCatalogOptions() {
   return { categories, currencies, brands };
 }
 
-/** Obtiene los totales y los cuatro productos más recientes para el widget de inicio. */
-export async function getProductWidgetData() {
-  const [productCountRows, publishedCountRows, recentProducts] = await Promise.all([
-    db.select({ value: count() }).from(products),
-    db.select({ value: count() }).from(products).where(eq(products.isPublished, true)),
-    db.query.products.findMany({
-      columns: { id: true, name: true, sku: true, isPublished: true },
-      orderBy: [desc(products.createdAt)],
-      limit: 4,
-    }),
-  ]);
-
-  return {
-    productCount: productCountRows[0]?.value ?? 0,
-    publishedCount: publishedCountRows[0]?.value ?? 0,
-    recentProducts,
-  };
-}
-
 export type ProductListFilters = {
   query?: string;
   categoryId?: string;
