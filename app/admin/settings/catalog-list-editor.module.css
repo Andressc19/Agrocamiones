@@ -13,3 +13,8 @@
 .categoryCard :global(.settings-row-name) { font-weight: 500; }
 .categoryCard :global(.settings-row-meta) { color: #5a6b7c; }
 .categoryCard :global(.settings-visual) { border-radius: 0; border-color: #e6eaee; color: #114c35; }
+.statusGroup { margin-top: 24px; border-top: 1px solid #e6eaee; padding-top: 16px; }
+.statusGroup h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; color: #5a6b7c; font-size: 12px; font-weight: 500; }
+.statusGroup h3 span { padding: 1px 6px; border: 1px solid #e6eaee; background: #fafbfc; color: #0d3158; font-size: 11px; }
+.categoryCard .statusGroup :global(.settings-list) { margin-top: 0; border-top: 0; }
+.emptyGroup { margin: 12px 0 0; color: #5a6b7c; font-size: 12px; }

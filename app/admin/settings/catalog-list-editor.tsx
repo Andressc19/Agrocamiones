@@ -4,9 +4,10 @@
 // Las categorías llevan un ícono de lucide y las marcas una imagen.
 
 import Image from "next/image";
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useCallback, useEffect, useRef, useState } from "react";
 import { Check, ImageIcon, Pencil, Plus, Tag, Upload, X } from "lucide-react";
 import { IconSelector } from "@/components/ui/icon-selector";
+import { Toast } from "@/components/ui/toast";
 import { CATEGORY_ICON_OPTIONS, CATEGORY_ICONS, isCategoryIconName } from "@/lib/catalog/category-icons";
 import type { CatalogSettingsItem } from "@/lib/catalog/queries";
 import { PRODUCT_IMAGE_MAX_FILE_BYTES } from "@/lib/storage/product-image-limits";
@@ -19,7 +20,6 @@ const SEND_ERROR: SettingsState = { error: "No se pudo enviar el formulario. Rev
 
 function StatusMessage({ state }: { state: SettingsState }) {
   if (state.error) return <p className="settings-message is-error" role="alert">{state.error}</p>;
-  if (state.ok) return <p className="settings-message is-ok" role="status">{state.ok}</p>;
   return null;
 }
 
@@ -92,10 +92,13 @@ export function CatalogListEditor({ kind, title, items }: { kind: CatalogKind; t
   const singular = kind === "category" ? "categoría" : "marca";
   // Cambiar `formKey` vuelve a montar el formulario: se limpia el nombre, el ícono y la vista previa.
   const [formKey, setFormKey] = useState(0);
+  const [notice, setNotice] = useState<{ key: number; message: string } | null>(null);
+  const dismissNotice = useCallback(() => setNotice(null), []);
+  const notify = useCallback((message: string) => setNotice((current) => ({ key: (current?.key ?? 0) + 1, message })), []);
   const [createState, createAction, creating] = useActionState(async (previous: SettingsState, formData: FormData) => {
     // Si la petición falla (sin conexión, archivo muy pesado), se muestra un mensaje en vez de romper la página.
     const result = await createCatalogItem(previous, formData).catch(() => SEND_ERROR);
-    if (result.ok) setFormKey((key) => key + 1);
+    if (result.ok) { setFormKey((key) => key + 1); notify(result.ok); }
     return result;
   }, initialState);
 
@@ -106,34 +109,46 @@ export function CatalogListEditor({ kind, title, items }: { kind: CatalogKind; t
       <form key={formKey} action={createAction} className="settings-create">
         <input type="hidden" name="kind" value={kind} />
         <div className="settings-create-row">
+          {kind === "category" && <ExtraFields kind={kind} />}
           <input type="text" name="name" required maxLength={120} placeholder={`Nueva ${singular}`} aria-label={`Nombre de la nueva ${singular}`} />
           <button type="submit" className="primary-button" disabled={creating}>
             <Plus aria-hidden="true" /> {creating ? "Agregando…" : "Agregar"}
           </button>
         </div>
-        <ExtraFields kind={kind} />
+        {kind === "brand" && <ExtraFields kind={kind} />}
       </form>
       <StatusMessage state={createState} />
 
-      {items.length === 0
+      {kind === "category" ? [{ active: true, title: "Activas" }, { active: false, title: "Desactivadas" }].map((group) => {
+        const rows = items.filter((item) => item.isActive === group.active);
+        return <section className={styles.statusGroup} key={group.title} aria-label={`Categorías ${group.title.toLowerCase()}`}>
+          <h3>{group.title}<span>{rows.length}</span></h3>
+          {rows.length ? <ul className="settings-list">{rows.map((item) => <CatalogRow key={item.id} kind={kind} item={item} onSuccess={notify} />)}</ul> : <p className={styles.emptyGroup}>No hay categorías {group.title.toLowerCase()}.</p>}
+        </section>;
+      }) : items.length === 0
         ? <p className="settings-empty">Todavía no hay {title.toLowerCase()}.</p>
-        : <ul className="settings-list">{items.map((item) => <CatalogRow key={item.id} kind={kind} item={item} />)}</ul>}
+        : <ul className="settings-list">{items.map((item) => <CatalogRow key={item.id} kind={kind} item={item} onSuccess={notify} />)}</ul>}
+      {notice && <Toast key={notice.key} message={notice.message} onDismiss={dismissNotice} />}
     </section>
   );
 }
 
-function CatalogRow({ kind, item }: { kind: CatalogKind; item: CatalogSettingsItem }) {
+function CatalogRow({ kind, item, onSuccess }: { kind: CatalogKind; item: CatalogSettingsItem; onSuccess(message: string): void }) {
   const [editing, setEditing] = useState(false);
   // Se cierra la edición dentro de la misma acción cuando el servidor confirma el cambio,
   // en vez de usar un useEffect que vuelva a renderizar después.
   const [updateState, updateAction, updating] = useActionState(async (previous: SettingsState, formData: FormData) => {
     const result = await updateCatalogItem(previous, formData).catch(() => SEND_ERROR);
-    if (result.ok) setEditing(false);
+    if (result.ok) { setEditing(false); onSuccess(result.ok); }
     return result;
   }, initialState);
-  const [toggleState, toggleAction, toggling] = useActionState(setCatalogItemActive, initialState);
+  const [toggleState, toggleAction, toggling] = useActionState(async (previous: SettingsState, formData: FormData) => {
+    const result = await setCatalogItemActive(previous, formData).catch(() => SEND_ERROR);
+    if (result.ok) onSuccess(result.ok);
+    return result;
+  }, initialState);
 
-  const usage = item.productCount === 1 ? "1 producto" : `${item.productCount} productos`;
+  const usage = item.productCount === 1 ? "1 producto asociado" : `${item.productCount} productos asociados`;
 
   return (
     <li className={`settings-row${item.isActive ? "" : " is-inactive"}`}>
@@ -142,11 +157,12 @@ function CatalogRow({ kind, item }: { kind: CatalogKind; item: CatalogSettingsIt
           <input type="hidden" name="kind" value={kind} />
           <input type="hidden" name="id" value={item.id} />
           <div className="settings-create-row">
+            {kind === "category" && <ExtraFields kind={kind} item={item} />}
             <input type="text" name="name" defaultValue={item.name} required maxLength={120} autoFocus aria-label={`Nuevo nombre para ${item.name}`} />
             <button type="submit" className="icon-button" disabled={updating} aria-label="Guardar cambios"><Check aria-hidden="true" /></button>
             <button type="button" className="icon-button" onClick={() => setEditing(false)} aria-label="Cancelar"><X aria-hidden="true" /></button>
           </div>
-          <ExtraFields kind={kind} item={item} />
+          {kind === "brand" && <ExtraFields kind={kind} item={item} />}
         </form>
       ) : (
         <>

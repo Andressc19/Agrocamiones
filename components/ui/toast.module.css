@@ -1,0 +1,14 @@
+.toast { position: fixed; z-index: 100; bottom: 24px; right: 24px; display: flex; align-items: center; gap: 12px; width: max-content; max-width: min(420px, calc(100vw - 32px)); box-sizing: border-box; padding: 14px 16px; border: 1px solid #c5ddce; border-radius: 0; background: white; color: #0d3158; box-shadow: 0 8px 32px #0d31581f; font-size: 13px; line-height: 1.5; animation: appear 180ms ease-out; }
+.toast > svg { flex: none; width: 18px; height: 18px; color: #114c35; }
+.success { border-color: #c5ddce; }
+.error { border-color: #edc5c1; }
+.error > svg { color: #8d3028; }
+.info { border-color: #c7d9e8; }
+.info > svg { color: #0d3158; }
+.toast button { display: grid; place-items: center; flex: none; width: 28px; height: 28px; padding: 0; border: 0; background: transparent; color: #5a6b7c; cursor: pointer; }
+.toast button:hover { background: #f4f6f8; }
+.toast button:focus-visible { outline: 2px solid #0d3158; outline-offset: 2px; }
+.toast button svg { width: 16px; height: 16px; }
+@keyframes appear { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media(max-width: 600px) { .toast { right: 16px; bottom: 16px; } }
+@media(prefers-reduced-motion: reduce) { .toast { animation: none; } }
