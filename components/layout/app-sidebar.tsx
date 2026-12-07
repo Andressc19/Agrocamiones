@@ -144,9 +144,9 @@ export function AppSidebar({
               <span>{label}</span>
             </Link>
           ) : (
-            <button className="nav-item nav-item-disabled" type="button" disabled title={collapsed ? `${label} (próximamente)` : undefined} key={label}>
+            <button className="nav-item nav-item-disabled" type="button" disabled aria-label={`${label}, próximamente`} title={`${label} (próximamente)`} key={label}>
               <Icon aria-hidden="true" />
-              <span>{label}</span>
+              <span>{label}<small className="nav-coming-soon">Próximamente</small></span>
             </button>
           );
         })}

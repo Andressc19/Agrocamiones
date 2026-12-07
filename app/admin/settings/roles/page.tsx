@@ -1,10 +1,11 @@
 import { Suspense } from "react";
+import { SectionLoading } from "@/components/ui/loading/section-loading";
 import { getAdministrativeDirectory } from "@/lib/users/queries";
 import { RoleForm } from "../../users/management-forms";
 import styles from "../../users/user-management.module.css";
 
 export default function RolesPage() {
-  return <main className="admin-page-content settings-page"><header className="settings-header"><h1>Roles del equipo</h1><p>Define qué puede consultar y modificar cada cuenta administrativa.</p></header><Suspense fallback={<p>Cargando roles…</p>}><RolesContent /></Suspense></main>;
+  return <main className="admin-page-content settings-page"><header className="settings-header"><h1>Roles del equipo</h1><p>Define qué puede consultar y modificar cada cuenta administrativa.</p></header><Suspense fallback={<SectionLoading label="roles" />}><RolesContent /></Suspense></main>;
 }
 
 async function RolesContent() {

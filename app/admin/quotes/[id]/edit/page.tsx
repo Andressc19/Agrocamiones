@@ -1,5 +1,6 @@
 import { requirePermission } from "@/lib/users/access";
 import { Suspense } from "react";
+import { SectionLoading } from "@/components/ui/loading/section-loading";
 import { notFound, redirect } from "next/navigation";
 import { getQuoteById, getQuoteFormOptions } from "@/lib/quotes/queries";
 import { formatQuoteNumber } from "@/lib/quotes/status";
@@ -10,7 +11,7 @@ type EditQuotePageProps = { params: Promise<{ id: string }> };
 export default function EditQuotePage({ params }: EditQuotePageProps) {
   return (
     <main className="admin-page-content quotes-page">
-      <Suspense fallback={<div className="panel product-form-loading" aria-label="Cargando formulario"><span /><span /><span /></div>}>
+      <Suspense fallback={<SectionLoading label="formulario de cotización" variant="form" />}>
         <EditQuoteContent params={params} />
       </Suspense>
     </main>

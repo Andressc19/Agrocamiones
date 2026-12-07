@@ -1,33 +1,42 @@
-.categoryCard { border: 1px solid #e6eaee; border-radius: 0; box-shadow: none; color: #0d3158; }
-.categoryCard h2 { font-size: 20px; font-weight: 500; letter-spacing: -.035em; }
+.categoryCard:global(.panel) { border-radius: 0 !important; }
+.categoryCard { border: 1px solid #e6eaee; border-radius: 0 !important; box-shadow: none; color: #0d3158; }
 .categoryCard :global(.settings-create) { gap: 18px; }
 .categoryCard :global(.settings-create-row) { align-items: flex-end; }
 .nameField { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 8px; }
-.nameField > span { color: #5a6b7c; font-size: 12px; line-height: 18px; font-weight: 400; }
-.categoryCard .nameField input[type="text"] { flex: none; width: 100%; height: 40px; min-height: 40px; box-sizing: border-box; }
-.categoryCard :global(.settings-create-row input[type="text"]) { height: 40px; border: 1px solid #dce2e8; border-radius: 0; color: #0d3158; }
+.nameField > span { color: #5a6b7c; font-size: 14px; line-height: 21px; font-weight: 400; }
+.categoryCard .nameField input[type="text"] { flex: none; width: 100%; height: 44px; min-height: 44px; box-sizing: border-box; }
+.categoryCard :global(.settings-create-row input[type="text"]) { height: 44px; border: 1px solid #dce2e8; border-radius: 0; color: #0d3158; }
 .categoryCard :global(.settings-create-row input[type="text"]:focus) { border-color: #0d3158; box-shadow: 0 0 0 2px #0d31581a; }
 .categoryCard :global(.settings-create-row input[type="text"]::placeholder) { color: #5a6b7c; }
-.categoryCard :global(.primary-button), .categoryCard :global(.secondary-button), .categoryCard :global(.icon-button) { min-height: 36px; border-radius: 0; font-weight: 500; box-shadow: none; }
-.categoryCard :global(.primary-button) { min-height: 40px; background: #114c35; border-color: #114c35; }
-.categoryCard :global(.primary-button:hover) { background: #0c3c29; }
+.categoryCard :global(.settings-create-row > button), .categoryCard :global(.settings-row-actions button) { border-radius: 0 !important; font-family: inherit; }
+.categoryCard :global(.settings-create-row > button) { min-height: 44px; padding-inline: 16px; font-size: 14px; font-weight: 500; }
+.categoryCard :global(.settings-row-actions button) { min-height: 40px; padding-inline: 14px; font-size: 14px; font-weight: 500; }
+.categoryCard :global(.settings-create-row > button:hover) { background: #092541; }
 .categoryCard :global(.settings-list) { margin-top: 22px; }
 .categoryCard :global(.settings-row) { border-color: #e6eaee; }
 .categoryCard :global(.settings-row-name) { font-weight: 500; }
 .categoryCard :global(.settings-row-meta) { color: #5a6b7c; }
-.categoryCard :global(.settings-visual) { border-radius: 0; border-color: #e6eaee; color: #114c35; }
+.categoryCard :global(.settings-visual) { border-radius: 0; border-color: #e6eaee; color: #0d3158; }
 .statusGroup { margin-top: 24px; border-top: 1px solid #e6eaee; padding-top: 16px; }
-.statusGroup h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; color: #5a6b7c; font-size: 12px; font-weight: 500; }
-.statusGroup h3 span { padding: 1px 6px; border: 1px solid #e6eaee; background: #fafbfc; color: #0d3158; font-size: 11px; }
+.statusGroup h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; color: #5a6b7c; font-size: 14px; font-weight: 500; }
+.statusGroup h3 span { padding: 1px 6px; border: 1px solid #e6eaee; background: #fafbfc; color: #0d3158; font-size: 13px; }
 .categoryCard .statusGroup :global(.settings-list) { margin-top: 0; border-top: 0; }
-.emptyGroup { margin: 12px 0 0; color: #5a6b7c; font-size: 12px; }
-.errorNote { display: flex; align-items: flex-start; gap: 8px; margin: 12px 0 0; padding: 10px 12px; border: 1px solid #f5c9c6; border-radius: 0; background: #fff5f5; color: #a12424; font-size: 12px; font-weight: 400; line-height: 1.6; }
+.emptyGroup { margin: 12px 0 0; color: #5a6b7c; font-size: 14px; }
+.errorNote { display: flex; align-items: flex-start; gap: 8px; margin: 12px 0 0; padding: 10px 12px; border: 1px solid #f5c9c6; border-radius: 0; background: #fff5f5; color: #a12424; font-size: 14px; font-weight: 400; line-height: 1.6; }
 .errorNote > svg { flex: none; width: 16px; height: 16px; margin-top: 2px; stroke-width: 1.75; }
 .errorNote > span { min-width: 0; overflow-wrap: anywhere; }
 .logoField { display: flex; flex: none; flex-direction: column; gap: 8px; }
-.logoField > label { color: #5a6b7c; font-size: 12px; line-height: 18px; font-weight: 400; }
-.logoButton { display: grid; width: 40px; height: 40px; min-height: 40px; box-sizing: border-box; place-items: center; padding: 4px; border: 1px solid #dce2e8; border-radius: 0; color: #114c35; background: white; cursor: pointer; }
-.logoButton:hover { background: #edf6f0; border-color: #114c35; }
+.logoField > label { color: #5a6b7c; font-size: 14px; line-height: 21px; font-weight: 400; }
+.logoButton { display: grid; width: 44px; height: 44px; min-height: 44px; box-sizing: border-box; place-items: center; padding: 4px; border: 1px solid #dce2e8; border-radius: 0; color: #0d3158; background: white; cursor: pointer; }
+.logoButton:hover { background: #edf3fa; border-color: #0d3158; }
 .logoButton:focus-visible { outline: 2px solid #0d3158; outline-offset: 3px; }
 .logoButton img { width: 100%; height: 100%; object-fit: contain; }
 .logoButton svg { width: 20px; height: 20px; stroke-width: 1.5; }
+.categoryCard :global(.settings-create-row input[type="text"]) { font-family: inherit; font-size: 14px; font-weight: 400; }
+.categoryCard :global(.settings-row) { padding-block: 16px; gap: 12px; }
+.categoryCard :global(.settings-row-name) { font-size: 15px; line-height: 1.5; }
+.categoryCard :global(.settings-row-meta) { font-size: 13px; line-height: 1.5; opacity: 1; }
+.categoryCard :global(.settings-create-row label) { font-size: 14px; }
+.categoryCard :global(.settings-create-row button[aria-haspopup="dialog"]) { width: 44px; height: 44px; color: #0d3158; }
+.categoryCard button { border-radius: 0 !important; font-family: inherit; }
+@media (max-width: 480px) { .categoryCard :global(.settings-create-row) { flex-wrap: wrap; } }

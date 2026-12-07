@@ -1,6 +1,7 @@
 import { requirePermission } from "@/lib/users/access";
 import { Suspense } from "react";
 import { ProductForm } from "./product-form";
+import { SectionLoading } from "@/components/ui/loading/section-loading";
 import { getProductCatalogOptions } from "@/lib/catalog/queries";
 
 export default function NewProductPage() {
@@ -14,7 +15,7 @@ export default function NewProductPage() {
 }
 
 function ProductFormFallback() {
-  return <div className="panel product-form-loading" aria-label="Cargando formulario"><span /><span /><span /><span /></div>;
+  return <SectionLoading label="formulario de producto" variant="form" />;
 }
 
 async function ProductFormContent() {

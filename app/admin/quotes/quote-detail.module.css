@@ -1,0 +1,50 @@
+.page { display: grid; gap: 24px; color: #12304a; }
+.page :global(.quotes-header) { margin: 0; gap: 20px; }
+.page :global(.quotes-header h1) { font-size: clamp(1.75rem, 2.5vw, 2.125rem); font-weight: 550; letter-spacing: -.04em; }
+.page .metadata { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; font-size: .875rem; }
+.page :global(.quote-status) { display: inline-flex; border-radius: 0; padding: 5px 9px; font-size: .8125rem; }
+.page :global(.panel) { margin: 0; border: 1px solid #dce3e9; border-radius: 0; box-shadow: none; background: #fff; }
+.page :global(.quote-detail), .page :global(.quote-share) { padding: 24px; }
+.page :global(.quote-detail h2), .page :global(.quote-share h2) { margin: 0 0 20px; font-size: 1rem; font-weight: 550; }
+.page :global(.quote-share) { border-left: 1px solid #dce3e9 !important; }
+.page :global(.quote-share-row) { display: flex; flex-wrap: wrap; gap: 12px; }
+.page :global(.quote-share-row input) { flex: 1 1 280px; min-width: 0; min-height: 44px; border-radius: 0; font-size: .875rem; background: #f8fafc; }
+.page :global(.quote-share .primary-button), .page :global(.quote-share .secondary-button) { display: inline-flex; justify-content: center; align-items: center; gap: 8px; min-height: 44px; height: auto; border-radius: 0; font-size: .875rem; padding: 10px 16px; }
+.page :global(.quote-share .primary-button:hover) { background: var(--admin-primary-hover, #092541); }
+.page :global(.quote-share-hint) { margin: 12px 0 0; font-size: .8125rem; line-height: 1.6; }
+.page .customer :global(.quote-detail-grid) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; border: 0; background: transparent; margin: 0; }
+.page .customer :global(.quote-detail-grid > div) { padding: 0; border: 0; }
+.page :global(.quote-detail-grid dt) { font-size: .8125rem; color: #526477; }
+.page :global(.quote-detail-grid dd) { margin: 8px 0 0; font-size: .9375rem; font-weight: 400; color: #12304a; }
+.sectionHeading { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.sectionHeading > span { color: #526477; font-size: .8125rem; }
+.page :global(.quote-items-table) { width: 100%; min-width: 620px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.page :global(.quote-items-table th) { height: auto; padding: 14px 16px; font-size: .8125rem; font-weight: 500; letter-spacing: .025em; color: #526477; background: #f7f9fb; }
+.page :global(.quote-items-table td) { padding: 20px 16px; font-size: .9375rem; color: #12304a; border-bottom: 1px solid #e5eaf0; }
+.page :global(.quote-items-table td:first-child strong) { font-size: .9375rem; font-weight: 500; color: #12304a; }
+.page :global(.quote-item-name) { display: block; margin-top: 6px; font-size: .8125rem; }
+.page :global(.quote-items-table :is(th, td):nth-child(2)) { text-align: center; }
+.page :global(.quote-items-table :is(th, td):nth-child(n+3)) { text-align: right; white-space: nowrap; }
+.page :global(.quote-items-table tfoot th) { text-align: right; border-top: 1px solid #dce3e9; font-size: .875rem; letter-spacing: 0; }
+.page :global(.quote-items-table tfoot td:last-child) { background: #f7f9fb; border-top: 1px solid #dce3e9; border-bottom: 0; font-size: 1.125rem; font-weight: 550; text-align: right; }
+.page :global(.quote-notes) { margin: 24px 0 0; padding-top: 20px; border-top: 1px solid #e5eaf0; font-size: .875rem; line-height: 1.7; white-space: pre-wrap; }
+.page :global(.quote-reject) { padding: 0 24px; }
+.page :global(.quote-reject summary) { padding: 18px 0; font-size: .875rem; }
+.page :global(.quote-reject-form) { padding-bottom: 24px; }
+.page :global(.quote-reject-form :is(label, textarea, button)) { font-size: .875rem; }
+.page :global(.quote-notice) { padding: 20px 24px; font-size: .9375rem; }
+.page :global(.quote-table-scroll:focus-visible) { outline: 2px solid #0070f3; outline-offset: 4px; }
+@media (max-width: 60rem) { .page .customer :global(.quote-detail-grid) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 40rem) {
+  .page { gap: 16px; }
+  .page :global(.quotes-header) { align-items: start; flex-direction: column; }
+  .page :global(.quote-detail), .page :global(.quote-share) { padding: 20px 16px; }
+  .page :global(.quote-share-row input) { flex-basis: 100%; }
+  .page :global(.quote-share-row > :is(a, button)) { flex: 1 1 auto; }
+  .page .customer :global(.quote-detail-grid) { grid-template-columns: 1fr; gap: 20px; }
+}
+
+.page .whatsAppButton { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; padding: 10px 17px; border: 1px solid #114c35; border-radius: 0; background: #114c35; color: #fff; font: inherit; font-size: 1rem; font-weight: 500; line-height: 1.5; text-decoration: none; transition: background-color 160ms ease; }
+.page .whatsAppButton:hover { background: #0c3c29; }
+.page .whatsAppButton svg { width: 19px; height: 19px; }
+.page .whatsAppButton:focus-visible { outline: 2px solid #0070f3; outline-offset: 3px; }

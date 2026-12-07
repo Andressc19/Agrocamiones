@@ -1,4 +1,5 @@
 import { requirePermission } from "@/lib/users/access";
+import { SectionLoading } from "@/components/ui/loading/section-loading";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { ProductForm, type EditableProduct } from "../../new/product-form";
@@ -9,7 +10,7 @@ type EditProductPageProps = { params: Promise<{ id: string }> };
 export default function EditProductPage({ params }: EditProductPageProps) {
   return (
     <main className="admin-page-content new-product-page">
-      <Suspense fallback={<div className="panel product-form-loading" aria-label="Cargando formulario"><span /><span /><span /><span /></div>}>
+      <Suspense fallback={<SectionLoading label="formulario de producto" variant="form" />}>
         <EditProductFormContent params={params} />
       </Suspense>
     </main>

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { SectionLoading } from "@/components/ui/loading/section-loading";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
@@ -7,7 +8,7 @@ import { db } from "@/lib/db";
 import { quoteRequests } from "@/lib/db/schema";
 
 export default function RequestPage({ params }: { params: Promise<{ id: string }> }) {
-  return <main className="admin-page-content quotes-page"><Suspense fallback={<p>Cargando solicitud…</p>}><RequestContent params={params} /></Suspense></main>;
+  return <main className="admin-page-content quotes-page"><Suspense fallback={<SectionLoading label="solicitud" />}><RequestContent params={params} /></Suspense></main>;
 }
 
 async function RequestContent({ params }: { params: Promise<{ id: string }> }) {

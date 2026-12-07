@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ChevronRight, MailCheck } from "lucide-react";
+import { ChevronRight, CircleCheck, Clock3, LockKeyhole, MailCheck } from "lucide-react";
 import { Dialog } from "@/components/ui/geist/dialog";
 import { DataTable } from "@/components/ui/data-table";
 import table from "@/components/ui/data-table.module.css";
@@ -17,6 +17,13 @@ export type DirectoryEntry = {
   createdAt: string; activatedAt: string | null; invitationExpiresAt: string | null; lastSentAt: string | null;
 };
 type Role = { id: string; name: string; permissions: string[] };
+const STATUS_ICONS = { active: CircleCheck, blocked: LockKeyhole, pending: Clock3 };
+
+function AccessIcon({ status }: { status: DirectoryEntry["status"] }) {
+  const Icon = STATUS_ICONS[status];
+  return <Icon aria-hidden="true" />;
+}
+
 const STATUS_LABELS = { pending: "Pendiente de activación", active: "Activo", blocked: "Bloqueado" };
 
 function date(value: string | null) {
@@ -37,12 +44,12 @@ export function UserDirectory({ entries, roles, emailConfigured, currentUserId }
   return <>
     <DataTable label="Cuentas del sistema" searchLabel="Buscar usuario" placeholder="Nombre, correo o rol" searchHelp="Busca por nombre, correo electrónico o nombre del rol." query={query} onQueryChange={setQuery} count={filtered.length} countLabel={filtered.length === 1 ? "usuario" : "usuarios"} emptyTitle="No encontramos usuarios" emptyDescription="Prueba con otro nombre, correo o rol.">
         <table><thead><tr><th scope="col">Usuario</th><th scope="col">Rol</th><th scope="col">Acceso</th><th scope="col">Verificación</th><th scope="col"><span className={styles.srOnly}>Detalle</span></th></tr></thead><tbody>
-          {filtered.map((entry) => <tr key={entry.id} onClick={() => setSelectedId(entry.id)}><td><button className={styles.userName} type="button" onClick={() => setSelectedId(entry.id)}><span className={styles.userAvatar} aria-hidden="true">{entry.name.split(/\s+/).slice(0, 2).map((part) => part[0]).join("")}</span><span><strong>{entry.name}</strong><small>{entry.email}</small></span></button></td><td>{entry.roleName}</td><td><span className={`${table.badge} ${entry.status === "blocked" ? table.negative : entry.status === "active" ? table.positive : table.neutral}`}>{STATUS_LABELS[entry.status]}</span></td><td><span className={`${table.badge} ${entry.verification === "verified" ? table.positive : table.neutral}`}>{entry.verification === "verified" && <MailCheck aria-hidden="true" />}{VERIFICATION_LABELS[entry.verification]}</span></td><td><button className={styles.detailButton} type="button" onClick={() => setSelectedId(entry.id)} aria-label={`Ver usuario ${entry.name}`}><ChevronRight aria-hidden="true" /></button></td></tr>)}
+          {filtered.map((entry) => <tr key={entry.id} onClick={() => setSelectedId(entry.id)}><td><button className={styles.userName} type="button" onClick={() => setSelectedId(entry.id)}><span className={styles.userAvatar} aria-hidden="true">{entry.name.split(/\s+/).slice(0, 2).map((part) => part[0]).join("")}</span><span><strong>{entry.name}</strong><small>{entry.email}</small></span></button></td><td>{entry.roleName}</td><td><span className={`${table.badge} ${entry.status === "blocked" ? table.negative : entry.status === "active" ? table.positive : table.neutral}`}><AccessIcon status={entry.status} />{STATUS_LABELS[entry.status]}</span></td><td><span className={`${table.badge} ${entry.verification === "verified" ? table.positive : table.neutral}`}>{entry.verification === "verified" && <MailCheck aria-hidden="true" />}{VERIFICATION_LABELS[entry.verification]}</span></td><td><button className={styles.detailButton} type="button" onClick={() => setSelectedId(entry.id)} aria-label={`Ver usuario ${entry.name}`}><ChevronRight aria-hidden="true" /></button></td></tr>)}
         </tbody></table>
     </DataTable>
     <Dialog open={Boolean(selected)} onClose={() => setSelectedId(null)} title="Detalle del usuario" className={styles.createDrawer}>
       {selected && <div className={styles.drawerBody}>
-        <div className={styles.userSummary}><h2>{selected.name}</h2><p>{selected.roleName}</p><span className={table.badge + " " + (selected.status === "blocked" ? table.negative : selected.status === "active" ? table.positive : table.neutral)}>{STATUS_LABELS[selected.status]}</span></div>
+        <div className={styles.userSummary}><h2>{selected.name}</h2><p>{selected.roleName}</p><span className={table.badge + " " + (selected.status === "blocked" ? table.negative : selected.status === "active" ? table.positive : table.neutral)}><AccessIcon status={selected.status} />{STATUS_LABELS[selected.status]}</span></div>
         <section className={styles.detailSection}><h3>Datos personales</h3><dl className={styles.userDetails}><div><dt>Nombre</dt><dd>{selected.firstName || selected.name}</dd></div><div><dt>Apellidos</dt><dd>{selected.lastName || "Sin registrar"}</dd></div><div><dt>Correo electrónico</dt><dd>{selected.email}</dd></div><div><dt>Teléfono</dt><dd>{selected.phone || "Sin registrar"}</dd></div></dl></section>
         <section className={styles.detailSection}><h3>Verificación de cuenta</h3><span className={`${table.badge} ${selected.verification === "verified" ? table.positive : table.neutral}`}>{VERIFICATION_LABELS[selected.verification]}</span><dl className={styles.userDetails}><div><dt>Cuenta creada</dt><dd>{date(selected.createdAt)}</dd></div>{selected.memberId && <><div><dt>Invitación enviada</dt><dd>{selected.lastSentAt ? date(selected.lastSentAt) : "Sin enviar"}</dd></div>{selected.invitationExpiresAt && <div><dt>Vencimiento de invitación</dt><dd>{date(selected.invitationExpiresAt)}</dd></div>}<div><dt>Cuenta activada</dt><dd>{selected.activatedAt ? date(selected.activatedAt) : "Sin activar"}</dd></div></>}</dl>
           {selected.memberId && selected.status === "pending" && <InvitationForm id={selected.memberId} configured={emailConfigured} sent={Boolean(selected.lastSentAt)} />}

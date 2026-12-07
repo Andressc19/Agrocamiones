@@ -2,7 +2,7 @@
 import styles from "./product-editor.module.css";
 
 import Link from "next/link";
-import { TriangleAlert } from "lucide-react";
+import { Save, TriangleAlert } from "lucide-react";
 import { useRef, useState, useTransition, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { createProduct, updateProduct } from "./actions";
 import type { ProductFormField } from "./types";
@@ -425,7 +425,7 @@ export function ProductForm({ categories, brands, product }: { categories: Categ
 
       <div className="form-actions">
         <Link className="secondary-button" href={cancelHref}>Cancelar</Link>
-        <button className="primary-button" type="submit" disabled={pending}>{pending ? "Guardando…" : isEditing ? "Guardar cambios" : "Guardar producto"}</button>
+        <button className="primary-button" type="submit" disabled={pending}><Save aria-hidden="true" />{pending ? "Guardando…" : isEditing ? "Guardar cambios" : "Guardar producto"}</button>
       </div>
     </form>
   );

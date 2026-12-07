@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { SectionLoading } from "@/components/ui/loading/section-loading";
 import { requireOwner } from "@/lib/users/access";
 import { getAdminUsers, getAdministrativeDirectory } from "@/lib/users/queries";
 import { invitationEmailConfigured } from "@/lib/users/invitation-email";
@@ -10,7 +11,7 @@ import { PageHeading } from "@/components/layout/page-heading";
 import styles from "./user-management.module.css";
 
 export default function UsersPage() {
-  return <main className="admin-page-content quotes-page"><Suspense fallback={<p>Cargando usuarios…</p>}><UsersList /></Suspense></main>;
+  return <main className="admin-page-content quotes-page"><Suspense fallback={<SectionLoading label="usuarios" />}><UsersList /></Suspense></main>;
 }
 
 async function UsersList() {

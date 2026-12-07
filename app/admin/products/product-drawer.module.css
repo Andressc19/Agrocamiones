@@ -14,7 +14,7 @@
 .gallery { background: #f9fafb; }
 .thumbnails { display: flex; gap: 8px; overflow-x: auto; border-bottom: 1px solid #e5e7eb; padding: 12px; }
 .thumbnails button { position: relative; width: 76px; height: 64px; flex: none; border: 1px solid #e5e7eb; border-radius: 0; background: #fff; padding: 0; cursor: pointer; }
-.thumbnails button[aria-pressed="true"] { border-color: #114c35; box-shadow: inset 0 0 0 1px #114c35; }
+.thumbnails button[aria-pressed="true"] { border-color: var(--admin-primary, #0d3158); box-shadow: inset 0 0 0 1px var(--admin-primary, #0d3158); }
 .thumbnails button:hover { border-color: #667085; }
 .thumbnails img { object-fit: contain; padding: 5px; }
 .sections { margin-top: 20px; }
@@ -25,9 +25,9 @@
 .section h3 { margin: 0 0 7px; color: #0d3158; font-size: 12px; font-weight: 500; }
 .section p { margin: 0; color: #667085; font-size: 12px; font-weight: 400; line-height: 1.65; overflow-wrap: anywhere; }
 .footer { position: sticky; bottom: -24px; margin-top: auto; border-top: 1px solid #e5e7eb; background: #fff; padding: 16px 0; }
-.editButton { display: flex; min-height: 40px; align-items: center; justify-content: center; gap: 8px; border: 1px solid #114c35; background: #114c35; color: #fff; font-size: 12px; font-weight: 500; }
+.editButton { display: flex; min-height: 40px; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--admin-primary, #0d3158); background: var(--admin-primary, #0d3158); color: #fff; font-size: 12px; font-weight: 500; }
 .editButton svg { width: 15px; height: 15px; }
-.editButton:hover { background: #0b3d2b; }
+.editButton:hover { background: var(--admin-primary-hover, #092541); }
 .drawer :global(.detail-product-visual) { height: 240px; background: #f9fafb; }
 .drawer :global(.detail-product-visual img) { object-fit: contain; padding: 16px; }
 .drawer :global(.detail-product-card) { border-radius: 3px; }
@@ -35,7 +35,7 @@
 .drawer :global(.detail-section h3) { font-size: 13px; font-weight: 550; }
 .drawer :global(.detail-section p) { font-size: 12px; line-height: 1.6; }
 .drawer :global(.quick-edit-footer) { position: sticky; bottom: -24px; border-top: 1px solid #e5e7eb; background: #fff; padding: 16px 0; }
-.drawer :global(.primary-button) { border-radius: 3px; background: #114c35; box-shadow: none; }
+.drawer :global(.primary-button) { border-radius: 3px; background: var(--admin-primary, #0d3158); box-shadow: none; }
 .drawer :global(:focus-visible) { outline: 2px solid #0070f3; outline-offset: 3px; }
 @keyframes enter { from { transform: translateX(100%); } to { transform: translateX(0); } }
 @media(prefers-reduced-motion: reduce) { .drawer { animation: none; } }

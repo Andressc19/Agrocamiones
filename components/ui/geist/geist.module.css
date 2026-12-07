@@ -1,6 +1,8 @@
 /* Adaptación de los roles de Geist a los colores y esquinas de Agrocamiones. */
 @font-face { font-family: "Agro Geist"; src: url("/fonts/geist/Geist-Variable.woff2") format("woff2"); font-style: normal; font-weight: 100 900; font-display: swap; }
 
+.fontSans { font-family: "Agro Geist", "Segoe UI", sans-serif; }
+
 .theme {
   --ds-background-100: #fff;
   --ds-background-200: #fafbfc;
@@ -41,12 +43,12 @@
 .theme button, .theme input, .theme select { font: inherit; }
 .theme svg { width: 16px; height: 16px; stroke-width: 1.65; }
 .theme :is(a, button, input, select, summary):focus-visible { outline: 2px solid var(--ds-blue-900); outline-offset: 3px; }
-.button { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; gap: 8px; border: 1px solid transparent; border-radius: var(--ds-radius); padding: 0 14px; cursor: pointer; font-size: 14px; font-weight: 500; line-height: 20px; white-space: nowrap; transition: background 160ms ease, border-color 160ms ease, box-shadow 160ms ease; }
+.button { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; gap: 8px; border: 1px solid transparent; border-radius: 0; padding: 0 14px; cursor: pointer; font-size: 14px; font-weight: 500; line-height: 20px; white-space: nowrap; transition: background 160ms ease, border-color 160ms ease, box-shadow 160ms ease; }
 .button svg { width: 16px; height: 16px; }
 .button:active { transform: translateY(1px); }
 .button:disabled { cursor: not-allowed; opacity: .45; }
-.primary { border-color: var(--ds-green-900); color: white; background: var(--ds-green-900); }
-.primary:hover { background: var(--ds-green-hover); }
+.primary { border-color: var(--admin-primary, var(--ds-green-900)); color: white; background: var(--admin-primary, var(--ds-green-900)); }
+.primary:hover { background: var(--admin-primary-hover, var(--ds-green-hover)); }
 .secondary { border-color: var(--ds-gray-400); color: var(--ds-gray-1000); background: var(--ds-background-100); box-shadow: 0 1px 2px rgb(13 49 88 / 3%); }
 .secondary:hover { border-color: var(--ds-gray-500); background: var(--ds-gray-100); }
 .tertiary { color: var(--ds-gray-900); background: transparent; }

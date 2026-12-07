@@ -5,7 +5,8 @@
 .search > span { display: flex; align-items: center; gap: 6px; }
 .search > div { display: flex; align-items: center; gap: 8px; border: 1px solid #d0d9e2; padding: 0 12px; }
 .search > div > svg { width: 16px; height: 16px; flex: none; color: #526477; }
-.search input { width: 100%; min-width: 0; min-height: 44px; border: 0; outline: 0; color: #12304a; background: transparent; font: inherit; font-size: 1rem; font-weight: 400; }
+.search input { width: 100%; min-width: 0; min-height: 44px; border: 0; outline: 0; color: #12304a; background: transparent; font: inherit; font-size: .875rem; font-weight: 400; }
+@media (pointer: coarse) { .search input { font-size: 1rem; } .search input::placeholder { font-size: .875rem; } }
 .search input::placeholder { color: #526477; font-weight: 400; }
 .search > div:focus-within { outline: 2px solid #14543c; outline-offset: 2px; }
 .scroll { overflow-x: auto; }

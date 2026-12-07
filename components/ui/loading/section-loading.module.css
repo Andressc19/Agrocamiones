@@ -1,0 +1,12 @@
+.loading { --loading-ink: #0d3158; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px 12px; min-width: 0; border: 1px solid #dce3e9; background: #fff; padding: 20px 24px; color: var(--loading-ink); }
+.spinner { width: 18px; height: 18px; border: 2px solid #c8d8ea; border-top-color: var(--loading-ink); border-radius: 50%; animation: spin .8s linear infinite; }
+.label { color: #526477; font-size: .875rem; line-height: 1.5; }
+.skeleton { grid-column: 1 / -1; display: grid; gap: 10px; padding-top: 4px; }
+.skeleton i { display: block; height: 12px; background: linear-gradient(90deg,#f1f4f7 25%,#e5ebf1 50%,#f1f4f7 75%); background-size: 200% 100%; animation: shimmer 1.4s ease-in-out infinite; }
+.skeleton i:nth-child(2) { width: 78%; }
+.skeleton i:nth-child(3) { width: 56%; }
+.form { min-height: 230px; align-content: center; }
+.catalog { min-height: 300px; align-content: center; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .spinner, .skeleton i { animation-duration: 2s; animation-iteration-count: 1; } }

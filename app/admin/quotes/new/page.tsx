@@ -1,5 +1,6 @@
 import { requirePermission } from "@/lib/users/access";
 import { Suspense } from "react";
+import { SectionLoading } from "@/components/ui/loading/section-loading";
 import { getQuoteFormOptions } from "@/lib/quotes/queries";
 import { defaultQuoteValidUntil } from "@/lib/quotes/status";
 import { QuoteForm } from "../quote-form";
@@ -13,7 +14,7 @@ export default function NewQuotePage() {
           <p>Agrega los productos, define la vigencia y comparte la propuesta con tu cliente.</p>
         </div>
       </header>
-      <Suspense fallback={<div className="panel product-form-loading" aria-label="Cargando formulario"><span /><span /><span /></div>}>
+      <Suspense fallback={<SectionLoading label="formulario de cotización" variant="form" />}>
         <NewQuoteForm />
       </Suspense>
     </main>

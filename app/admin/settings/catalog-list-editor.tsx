@@ -4,6 +4,8 @@
 // Las categorías llevan un ícono de lucide y las marcas una imagen.
 
 import Image from "next/image";
+import { Button } from "@/components/ui/geist/button";
+import ui from "@/components/ui/geist/geist.module.css";
 import { useActionState, useCallback, useEffect, useId, useRef, useState } from "react";
 import { Check, CircleAlert, ImageIcon, Pencil, Plus, Tag, X } from "lucide-react";
 import { IconSelector } from "@/components/ui/icon-selector";
@@ -105,9 +107,7 @@ export function CatalogListEditor({ kind, title, items }: { kind: CatalogKind; t
   }, initialState);
 
   return (
-    <section id={kind === "category" ? "categorias" : "marcas"} className={`panel settings-card ${styles.categoryCard}`} aria-labelledby={`settings-${kind}-title`}>
-      <h2 id={`settings-${kind}-title`}>{title}</h2>
-
+    <section id={kind === "category" ? "categorias" : "marcas"} className={`panel settings-card ${ui.theme} ${styles.categoryCard}`} aria-label={title}>
       <form key={`create-form-${formKey}`} action={createAction} className="settings-create" onChangeCapture={clearCreateError} onSubmitCapture={() => setCreateError(null)}>
         <input type="hidden" name="kind" value={kind} />
         <div className="settings-create-row">
@@ -116,9 +116,9 @@ export function CatalogListEditor({ kind, title, items }: { kind: CatalogKind; t
             <span>{kind === "category" ? "Nombre de la categoría" : "Nombre de la marca"}</span>
             <input type="text" name="name" required maxLength={120} placeholder={`Nueva ${singular}`} aria-label={`Nombre de la nueva ${singular}`} />
           </label>
-          <button type="submit" className="primary-button" disabled={creating}>
+          <Button type="submit" variant="primary" disabled={creating}>
             <Plus aria-hidden="true" /> {creating ? "Agregando…" : "Agregar"}
-          </button>
+          </Button>
         </div>
       </form>
       <StatusMessage error={createError} />
@@ -172,8 +172,8 @@ function CatalogRow({ kind, item, onSuccess }: { kind: CatalogKind; item: Catalo
               <span>{kind === "category" ? "Nombre de la categoría" : "Nombre de la marca"}</span>
               <input type="text" name="name" defaultValue={item.name} required maxLength={120} autoFocus aria-label={`Nuevo nombre para ${item.name}`} />
             </label>
-            <button type="submit" className="icon-button" disabled={updating} aria-label="Guardar cambios"><Check aria-hidden="true" /></button>
-            <button type="button" className="icon-button" onClick={() => { clearRowError(); setEditing(false); }} aria-label="Cancelar"><X aria-hidden="true" /></button>
+            <Button type="submit" variant="tertiary" disabled={updating} aria-label="Guardar cambios"><Check aria-hidden="true" /></Button>
+            <Button type="button" variant="tertiary" onClick={() => { clearRowError(); setEditing(false); }} aria-label="Cancelar"><X aria-hidden="true" /></Button>
           </div>
         </form>
       ) : (
@@ -186,14 +186,14 @@ function CatalogRow({ kind, item, onSuccess }: { kind: CatalogKind; item: Catalo
             </div>
           </div>
           <div className="settings-row-actions">
-            <button type="button" className="icon-button" onClick={() => { clearRowError(); setEditing(true); }} aria-label={`Editar ${item.name}`}><Pencil aria-hidden="true" /></button>
+            <Button type="button" variant="tertiary" onClick={() => { clearRowError(); setEditing(true); }} aria-label={`Editar ${item.name}`}><Pencil aria-hidden="true" /></Button>
             <form action={toggleAction}>
               <input type="hidden" name="kind" value={kind} />
               <input type="hidden" name="id" value={item.id} />
               <input type="hidden" name="active" value={item.isActive ? "false" : "true"} />
-              <button type="submit" className="secondary-button" disabled={toggling}>
+              <Button type="submit" variant="secondary" disabled={toggling}>
                 {item.isActive ? "Desactivar" : "Reactivar"}
-              </button>
+              </Button>
             </form>
           </div>
         </>

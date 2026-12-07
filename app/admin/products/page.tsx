@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { SectionLoading } from "@/components/ui/loading/section-loading";
 import { Pagination } from "@/components/ui/pagination";
 import { PermissionGate } from "@/components/layout/admin-access";
 import { PageHeading } from "@/components/layout/page-heading";
@@ -37,7 +38,7 @@ export default function ProductsPage({ searchParams }: { searchParams: SearchPar
 }
 
 function ProductBrowserFallback() {
-  return <div className="product-browser-loading" aria-label="Cargando productos"><span /><span /><span /></div>;
+  return <SectionLoading label="productos" variant="catalog" />;
 }
 
 async function ProductBrowser({ searchParams }: { searchParams: SearchParams }) {

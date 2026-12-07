@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { PermissionGate } from "@/components/layout/admin-access";
+import { SectionLoading } from "@/components/ui/loading/section-loading";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { listQuotes } from "@/lib/quotes/queries";
@@ -12,7 +13,7 @@ export default function QuotesPage() {
   return (
     <main className={`admin-page-content quotes-page ${styles.page}`}>
       <PageHeading title="Cotizaciones" description="Consulta las propuestas y el estado de cada cotización." action={<PermissionGate permission="cotizaciones.crear"><Link href="/admin/quotes/new"><Plus aria-hidden="true" />Nueva cotización</Link></PermissionGate>} />
-      <Suspense fallback={<div className="panel product-form-loading" aria-label="Cargando cotizaciones"><span /><span /><span /></div>}>
+      <Suspense fallback={<SectionLoading label="cotizaciones" />}>
         <QuotesTable />
       </Suspense>
     </main>

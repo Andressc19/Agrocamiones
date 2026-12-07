@@ -1,5 +1,6 @@
 "use client";
 
+import { LockKeyhole, LockKeyholeOpen, Save } from "lucide-react";
 import { useActionState } from "react";
 import { FieldHelp } from "@/components/ui/field-help";
 import { PERMISSION_GROUPS } from "@/lib/users/permissions";
@@ -50,22 +51,33 @@ export function RoleForm({ role }: { role?: Role }) {
   </form>;
 }
 
-export function CreateMemberForm({ roles }: { roles: Role[] }) {
-  const [state, action, pending] = useActionState(createAdministrativeMember, {});
+export function CreateMemberForm({ roles, onCreated }: { roles: Role[]; onCreated?(): void }) {
+  const [state, action, pending] = useActionState(async (previous: UserActionState, form: FormData) => {
+    const result = await createAdministrativeMember(previous, form);
+    if (result.success) onCreated?.();
+    return result;
+  }, {});
   return <form action={action} className={styles.form}><div className={styles.fields}>
     <ProfileFields />
     <label className={styles.field}><span>Correo electrónico <FieldHelp id="member-email" label="correo electrónico">La invitación llegará a este correo. Cada persona debe usar una cuenta individual.</FieldHelp></span><input required type="email" name="email" maxLength={200} placeholder="persona@empresa.com" autoComplete="off" /></label>
     <label className={styles.field}><span>Rol <FieldHelp id="member-role" label="rol">Define los módulos y acciones disponibles después de activar la cuenta.</FieldHelp></span><select required name="roleId" defaultValue=""><option value="" disabled>Selecciona un rol</option>{roles.map((role) => <option key={role.id} value={role.id}>{role.name}</option>)}</select></label>
-  </div><Notice state={state} /><div><button className={styles.button} disabled={pending || !roles.length}>{pending ? "Preparando…" : "Crear cuenta pendiente"}</button></div></form>;
+  </div><Notice state={state} /><div><button className={styles.button} disabled={pending || !roles.length}>{pending ? "Creando usuario…" : "Crear usuario"}</button></div></form>;
 }
 
 export function MemberAccessForm({ member, roles }: { member: Member; roles: Role[] }) {
-  const [state, action, pending] = useActionState(updateAdministrativeMember, {});
+  const [state, action, pending] = useActionState(async (previous: UserActionState, form: FormData) => {
+    const blocked = form.get("accessAction") === "toggle" ? member.status !== "blocked" : member.status === "blocked";
+    if (blocked) form.set("blocked", "on");
+    else form.delete("blocked");
+    return updateAdministrativeMember(previous, form);
+  }, {});
   return <form action={action} className={styles.form}><input type="hidden" name="id" value={member.id} />
     <ProfileFields profile={member} />
     <label className={styles.field}><span>Rol <FieldHelp id={`member-role-${member.id}`} label="rol">Los permisos se actualizan al guardar. Se cerrarán sus sesiones anteriores.</FieldHelp></span><select name="roleId" defaultValue={member.roleId}>{roles.map((role) => <option key={role.id} value={role.id}>{role.name}</option>)}</select></label>
-    <label className={styles.check}><input type="checkbox" name="blocked" defaultChecked={member.status === "blocked"} />Bloquear acceso</label>
-    <Notice state={state} /><div><button className={styles.button} disabled={pending}>{pending ? "Guardando…" : "Guardar acceso"}</button></div>
+    <Notice state={state} /><div className={styles.accessActions}>
+      <button type="submit" name="accessAction" value="save" className={styles.button} disabled={pending}><Save aria-hidden="true" />{pending ? "Guardando…" : "Guardar acceso"}</button>
+      <button type="submit" name="accessAction" value="toggle" className={`${styles.button} ${member.status === "blocked" ? styles.secondary : styles.danger}`} disabled={pending}>{member.status === "blocked" ? <LockKeyholeOpen aria-hidden="true" /> : <LockKeyhole aria-hidden="true" />}{member.status === "blocked" ? "Desbloquear acceso" : "Bloquear acceso"}</button>
+    </div>
   </form>;
 }
 
@@ -81,5 +93,5 @@ export function VerifyOwnEmailForm({ configured }: { configured: boolean }) {
 
 export function InvitationForm({ id, configured, sent }: { id: string; configured: boolean; sent: boolean }) {
   const [state, action, pending] = useActionState(inviteAdministrativeMember, {});
-  return <form action={action} className={styles.form}><input type="hidden" name="id" value={id} /><Notice state={state} /><div><button className={`${styles.button} ${styles.secondary}`} disabled={pending || !configured} title={!configured ? "El envío de correo no está disponible" : undefined}>{pending ? "Enviando…" : sent ? "Reenviar invitación" : "Enviar invitación"}</button></div></form>;
+  return <form action={action} className={styles.form}><input type="hidden" name="id" value={id} /><p id={`invitation-help-${id}`} className={styles.invitationHelp}>Envía un enlace al correo del usuario para que active su cuenta y cree su contraseña.</p><Notice state={state} /><div><button aria-describedby={`invitation-help-${id}`} className={`${styles.button} ${styles.secondary}`} disabled={pending || !configured} title={!configured ? "El envío de correo no está disponible" : undefined}>{pending ? "Enviando…" : sent ? "Reenviar invitación" : "Enviar invitación"}</button></div></form>;
 }

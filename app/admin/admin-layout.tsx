@@ -4,6 +4,7 @@ import { useState, type CSSProperties, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import styles from "./admin-shell.module.css";
+import ui from "@/components/ui/geist/geist.module.css";
 import {
   ChartNoAxesColumnIncreasing,
   FileText,
@@ -40,7 +41,6 @@ const adminNavigation: SidebarItem[] = [
     { label: "Categorías", href: "/admin/settings/categorias" },
     { label: "Marcas", href: "/admin/settings/marcas" },
     { label: "Roles", href: "/admin/settings/roles" },
-    { label: "Permisos", href: "/admin/settings/permisos" },
   ] },
 ];
 
@@ -69,10 +69,10 @@ export function AdminLayout({ children, initials, userEmail, permissions, isOwne
     if (item.label === "Cotizaciones") return permissions.includes("cotizaciones.ver");
     if (item.label === "Configuración") return isOwner || permissions.includes("configuracion.ver");
     return isOwner || item.label === "Inicio";
-  }).map((item) => item.children ? { ...item, children: item.children.filter((child) => isOwner || !["Roles", "Permisos"].includes(child.label)) } : item);
+  }).map((item) => item.children ? { ...item, children: item.children.filter((child) => isOwner || !["Roles"].includes(child.label)) } : item);
 
   return (
-    <AdminAccessProvider permissions={permissions}><div className={`app-shell ${styles.shell}`} style={{ "--sidebar-width": `${sidebarWidth}px` } as CSSProperties}>
+    <AdminAccessProvider permissions={permissions}><div className={`app-shell ${styles.shell} ${ui.fontSans}`} style={{ "--sidebar-width": `${sidebarWidth}px` } as CSSProperties}>
       <a className={styles.skipLink} href="#admin-content">Saltar al contenido</a>
       <AppSidebar
         brand={{ href: "/admin", mark: "A", name: "agro", accent: "camiones", accessibleName: "Agrocamiones inicio" }}
