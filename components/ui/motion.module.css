@@ -1,0 +1,12 @@
+/* El contenido permanece visible cuando se solicita reducir movimiento. */
+.enter { --enter-offset: 6px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .enter { animation: enter 320ms ease-out; }
+  .enter:focus-within { animation: none; }
+}
+
+@keyframes enter {
+  from { opacity: .65; transform: translateY(var(--enter-offset)); }
+  to { opacity: 1; transform: translateY(0); }
+}

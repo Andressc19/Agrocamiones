@@ -15,7 +15,7 @@ const PAGE_SIZE = 10;
 /** Obtiene categorías, monedas y marcas activas ordenadas para el catálogo de productos. */
 export async function getProductCatalogOptions() {
   const [categories, currencies, brands] = await Promise.all([
-    db.select({ id: categoriesTable.id, name: categoriesTable.name })
+    db.select({ id: categoriesTable.id, name: categoriesTable.name, icon: categoriesTable.icon })
       .from(categoriesTable)
       .where(eq(categoriesTable.isActive, true))
       .orderBy(asc(categoriesTable.sortOrder), asc(categoriesTable.name)),

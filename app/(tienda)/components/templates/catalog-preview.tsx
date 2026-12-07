@@ -83,7 +83,7 @@ export function CatalogPreview() {
             <div className={styles.resultsFootnote}><span>Precio y disponibilidad se confirman al cotizar.</span><span className={styles.mono}>AGROCAMIONES / CATÁLOGO</span></div>
           </section>
         </div>
-        <section className={styles.quoteBanner} aria-labelledby="banner-title"><div className={styles.bannerIcon}><Check aria-hidden="true" /></div><div><h2 id="banner-title">Primero la pieza correcta. Después, la cotización.</h2><p>Agrega tus repuestos y revisa la selección antes de continuar.</p></div><Button variant="accent" onClick={() => setCartOpen(true)}>Revisar mi cotización <ArrowRight aria-hidden="true" /></Button></section>
+        <section className={styles.quoteBanner} aria-labelledby="banner-title"><div className={styles.bannerIcon}><Check aria-hidden="true" /></div><div><h2 id="banner-title">¿Ya elegiste lo que necesitas?</h2><p>Revisa tus productos y consulta precio y disponibilidad con un asesor por WhatsApp.</p></div><Button variant="accent" onClick={() => setCartOpen(true)}>Revisar mi cotización <ArrowRight aria-hidden="true" /></Button></section>
       </main>
       <footer className={`${styles.frame} ${styles.footer}`}><strong>Agrocamiones<span>Repuestos. Asesoría. Soluciones.</span></strong><div><Link href="/">Inicio</Link><Link href="/cotizacion?identificar">Ayuda con una pieza</Link><a href="https://vercel.com/geist/introduction" target="_blank" rel="noreferrer">Referencia: Geist <ArrowUpRight aria-hidden="true" /></a></div></footer>
       <Dialog open={cartOpen} onClose={() => setCartOpen(false)} title="Tu cotización de muestra">

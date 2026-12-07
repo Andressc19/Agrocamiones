@@ -32,8 +32,8 @@ export function CatalogStore({ products, categories, brands, hasNextPage, total,
   const router = useRouter();
   const dismissNotice = useCallback(() => setNotice(null), []);
   const selectedCategory = categories.find((item) => item.id === filters.categoryId);
-  const selectedBrand = brands.find((item) => item.id === filters.brandId);
-  const hasFilters = Boolean(filters.query || filters.categoryId || filters.brandId);
+  const selectedBrands = brands.filter((item) => filters.brandIds.includes(item.id));
+  const hasFilters = Boolean(filters.query || filters.categoryId || filters.brandIds.length);
 
   function navigate(next: Partial<Filters>) {
     startTransition(() => router.push(publicCatalogHref({ ...filters, page: 1, ...next })));
@@ -62,8 +62,8 @@ export function CatalogStore({ products, categories, brands, hasNextPage, total,
               onSelect={(categoryId) => navigate({ categoryId })}
               onClose={() => setFiltersOpen(false)}
               brands={brands}
-              brand={filters.brandId}
-              onBrandChange={(brandId) => navigate({ brandId })}
+              selectedBrands={filters.brandIds}
+              onBrandsChange={(brandIds) => navigate({ brandIds, brandId: "" })}
               search={
                 <form className={styles.sidebarSearch} role="search" aria-label="Buscar dentro del catálogo" onSubmit={(event) => { event.preventDefault(); navigate({ query: query.trim() }); }}>
                   <span>Buscar producto</span>
@@ -83,18 +83,18 @@ export function CatalogStore({ products, categories, brands, hasNextPage, total,
             </div>
             {hasFilters && <div className={styles.activeFilters}>
               {selectedCategory && <button type="button" onClick={() => navigate({ categoryId: "" })}>{selectedCategory.name}<X aria-hidden="true" /><span className={ui.srOnly}>Quitar categoría</span></button>}
-              {selectedBrand && <button type="button" onClick={() => navigate({ brandId: "" })}>{selectedBrand.name}<X aria-hidden="true" /><span className={ui.srOnly}>Quitar marca</span></button>}
+              {selectedBrands.map((brand) => <button key={brand.id} type="button" onClick={() => navigate({ brandIds: filters.brandIds.filter((id) => id !== brand.id), brandId: "" })}>{brand.name}<X aria-hidden="true" /><span className={ui.srOnly}>Quitar marca</span></button>)}
               {filters.query && <button type="button" onClick={() => navigate({ query: "" })}>“{filters.query}”<X aria-hidden="true" /><span className={ui.srOnly}>Quitar búsqueda</span></button>}
-              <Button variant="tertiary" compact onClick={() => navigate({ query: "", categoryId: "", brandId: "" })}>Limpiar todo</Button>
+              <Button variant="tertiary" compact onClick={() => navigate({ query: "", categoryId: "", brandId: "", brandIds: [] })}>Limpiar todo</Button>
             </div>}
             {products.length ? <ul className={`${styles.productGrid} ${view === CATALOG_VIEW.list ? styles.listView : ""}`}>
               {products.map((product) => <li key={product.id}><CatalogProductCard product={product} quantity={items.find((item) => item.product.id === product.id)?.quantity ?? 0} onAdd={() => addToQuote(product)} href={publicProductHref(product.id)} /></li>)}
-            </ul> : <div className={styles.emptyState}><Search aria-hidden="true" /><h3>{hasFilters ? "No encontramos esa pieza" : "Pronto encontrarás repuestos aquí"}</h3><p>{hasFilters ? "Prueba con otra referencia o cuéntanos qué repuesto necesitas." : "Puedes pedir ayuda con una descripción o una foto de la pieza."}</p><div>{hasFilters && <Button onClick={() => navigate({ query: "", categoryId: "", brandId: "" })}>Restablecer búsqueda</Button>}<ButtonLink variant="primary" href="/cotizacion?identificar">Pedir ayuda <ArrowUpRight aria-hidden="true" /></ButtonLink></div></div>}
+            </ul> : <div className={styles.emptyState}><Search aria-hidden="true" /><h3>{hasFilters ? "No encontramos esa pieza" : "Pronto encontrarás repuestos aquí"}</h3><p>{hasFilters ? "Prueba con otra referencia o cuéntanos qué repuesto necesitas." : "Puedes pedir ayuda con una descripción o una foto de la pieza."}</p><div>{hasFilters && <Button onClick={() => navigate({ query: "", categoryId: "", brandId: "", brandIds: [] })}>Restablecer búsqueda</Button>}<ButtonLink variant="primary" href="/cotizacion?identificar">Pedir ayuda <ArrowUpRight aria-hidden="true" /></ButtonLink></div></div>}
             <div className={styles.resultsFootnote}><span>Precio y disponibilidad se confirman al cotizar.</span><span className={styles.mono}>AGROCAMIONES / CATÁLOGO</span></div>
             {(filters.page > 1 || hasNextPage) && <nav className={styles.pagination} aria-label="Páginas del catálogo">{filters.page > 1 ? <ButtonLink compact href={publicCatalogHref({ ...filters, page: filters.page - 1 })}><ArrowLeft aria-hidden="true" /> Anterior</ButtonLink> : <span />}<span>Página {filters.page}</span>{hasNextPage ? <ButtonLink compact href={publicCatalogHref({ ...filters, page: filters.page + 1 })}>Siguiente <ArrowRight aria-hidden="true" /></ButtonLink> : <span />}</nav>}
           </section>
         </div>
-        <section className={styles.quoteBanner} aria-labelledby="banner-title"><div><h2 id="banner-title">Primero la pieza correcta. Después, la cotización.</h2><p>Agrega tus repuestos y revisa la selección antes de continuar.</p></div><ButtonLink variant="accent" href="/cotizacion">Revisar mi cotización <ArrowRight aria-hidden="true" /></ButtonLink></section>
+        <section className={styles.quoteBanner} aria-labelledby="banner-title"><div><h2 id="banner-title">¿Ya elegiste lo que necesitas?</h2><p>Revisa tus productos y consulta precio y disponibilidad con un asesor por WhatsApp.</p></div><ButtonLink variant="accent" href="/cotizacion">Revisar mi cotización <ArrowRight aria-hidden="true" /></ButtonLink></section>
       </main>
       {notice && <Toast key={notice.key} message={notice.message} onDismiss={dismissNotice} />}
     </StoreShell>

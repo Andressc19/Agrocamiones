@@ -263,11 +263,6 @@ export function ProductForm({ categories, brands, product }: { categories: Categ
     <form ref={formRef} className={`product-form product-editor ${styles.editor}`} noValidate onSubmit={handleSubmit} onChange={handleFieldChange} onKeyDown={handleFormKeyDown}>
       <header className="product-editor-header">
         <h1>{title}</h1>
-        <nav className="product-editor-breadcrumb" aria-label="Ruta">
-          <Link href="/admin/products">Productos</Link>
-          <span aria-hidden="true">/</span>
-          <span className="product-editor-breadcrumb-current" aria-current="page">{title}</span>
-        </nav>
       </header>
 
       {product && <input type="hidden" name="productId" value={product.id} />}

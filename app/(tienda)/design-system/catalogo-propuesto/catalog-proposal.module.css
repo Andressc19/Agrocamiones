@@ -204,11 +204,21 @@
 .formMode strong, .formMode small { display: block; }
 .formMode strong { font-size: 18px; font-weight: 550; }
 .formMode small { margin-top: 4px; color: var(--proposal-muted); font-size: 12px; font-weight: 400; }
-.formGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.formField { display: grid; min-width: 0; gap: 5px; color: #304c3a; font-size: 11px; font-weight: 550; }
+.formGrid { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 12px; }
+.formField { display: grid; min-width: 0; align-content: start; gap: 5px; color: #304c3a; font-size: 11px; font-weight: 550; }
 .formField input, .formField textarea, .formField select { width: 100%; min-width: 0; border: 1px solid #cedbd0; border-radius: 0; color: var(--proposal-ink); background: #fff; padding: 10px 11px; font-size: 12px; font-weight: 400; resize: vertical; }
 .formField input::placeholder, .formField textarea::placeholder { color: #8b9890; }
 .quoteCartList { display: grid; gap: 0; margin: 18px 0 0; border-top: 1px solid var(--proposal-line); padding: 0; list-style: none; }
+.quoteIntro:has(.selectionHeading) { align-self: start; border-top: 1px solid var(--proposal-line); background: #fff; padding: 24px; }
+.selectionHeading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; }
+.quoteIntro .selectionHeading h2 { max-width: none; margin: 0; font-size: 20px; font-weight: 500; letter-spacing: -.03em; }
+.selectionHeading > span { color: var(--proposal-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.quoteIntro .quoteCartList { display: block; max-height: min(480px, 55svh); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding-right: 8px; }
+.quoteCartList:focus-visible { outline: 2px solid #0070f3; outline-offset: 4px; }
+.quoteCartDetails { overflow-wrap: anywhere; }
+.quoteCartDetails > strong { white-space: normal; line-height: 1.4; }
+.quoteQuantityControl > span { font-variant-numeric: tabular-nums; }
+.quoteQuantityControl > button { min-width: 32px; min-height: 32px; }
 .quoteCartItem { display: flex; min-width: 0; align-items: center; gap: 11px; border-bottom: 1px solid var(--proposal-line); padding-block: 11px; }
 .quoteCartImage { display: grid; width: 64px; height: 64px; flex: none; place-items: center; border: 1px solid var(--proposal-line); background: #f5f5f2; }
 .quoteCartImage img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
@@ -244,6 +254,11 @@
 .quoteStatus p { margin: 0; color: var(--proposal-ink); font-size: 11px; line-height: 1.45; }
 .quoteStatus a { display: inline-flex; width: fit-content; align-items: center; gap: 6px; color: var(--proposal-green); font-size: 12px; font-weight: 550; }
 .quoteStatus a svg { width: 14px; height: 14px; }
+.whatsAppButton { display: inline-flex; min-height: 44px; width: 100%; align-items: center; justify-content: center; gap: 9px; border: 1px solid #114c35; border-radius: 0; padding: 0 17px; color: #fff; background: #114c35; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; transition: background-color 160ms ease; }
+.whatsAppButton:hover { background: #0c3c29; }
+.whatsAppButton svg { width: 19px; height: 19px; }
+.whatsAppButton:focus-visible { outline: 2px solid #0070f3; outline-offset: 3px; }
+.whatsAppButton:disabled { opacity: .65; cursor: wait; }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
 .formNote { margin: -2px 0 0; color: var(--proposal-muted); font-size: 10px; }
 
@@ -355,3 +370,57 @@
 @keyframes quoteToastExit {
   to { opacity: 0; transform: translateY(8px); }
 }
+
+
+/* Formulario público adaptable y operable con texto ampliado. */
+.quoteSection { align-items: start; }
+.quoteForm, .quoteIntro { min-width: 0; }
+.formField { font-size: .875rem; line-height: 1.5; }
+.formField input, .formField textarea, .formField select { min-height: 44px; font-size: 1rem; line-height: 1.5; }
+.quoteForm .formField :is(input, textarea, select) { font-weight: 400; }
+.formField input::placeholder, .formField textarea::placeholder { font-weight: 400; }
+.formMode strong { font-size: 1.125rem; }
+.formMode small, .formNote, .quoteError, .quoteIdentificationToggle small { font-size: .875rem; line-height: 1.6; }
+.quoteCartDetails > strong { font-size: .9375rem; }
+.quoteCartDetails > small { font-size: .8125rem; white-space: normal; overflow-wrap: anywhere; }
+.quoteQuantityControl { flex-wrap: wrap; }
+.quoteQuantityControl > button { width: 44px; height: 44px; }
+.quoteQuantityControl > span { font-size: 1rem; }
+.quoteIdentificationToggle { align-items: start; }
+.quoteIdentificationToggle input { flex: none; width: 20px; height: 20px; margin-top: 3px; }
+.quoteIdentificationToggle strong, .photoHint strong { font-size: .9375rem; }
+.photoHint small { font-size: .8125rem; line-height: 1.5; }
+.whatsAppButton { min-height: 48px; padding-block: 10px; font-size: 1rem; line-height: 1.5; }
+.selectionHeading > span { font-size: .875rem; }
+.quoteCartEmpty > p, .quoteCartEmpty > strong { font-size: .9375rem; }
+@media(max-width: 56rem) { .quoteSection { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
+@media(max-width: 40rem) { .formGrid { grid-template-columns: minmax(0, 1fr); } .quoteCartImage { width: 52px; height: 52px; } .quoteCartItem { align-items: start; } .quoteForm, .quoteIntro:has(.selectionHeading) { padding: 16px; } .quoteIntro .quoteCartList { max-height: 420px; } }
+@media(max-height: 35rem) { .quoteIntro .quoteCartList { max-height: none; overflow: visible; } }
+.quoteIntro { composes: enter from "../../../../components/ui/motion.module.css"; }
+.quoteForm { composes: enter from "../../../../components/ui/motion.module.css"; }
+.formField > .fieldError { color: #a32622; font-size: .875rem; line-height: 1.5; font-weight: 400; }
+.quoteForm .formField input[aria-invalid="true"] { border-color: #a32622; }
+.quoteForm .formField input[aria-invalid="true"]:focus { outline: 2px solid #a32622; outline-offset: 2px; }
+.quoteIntro .selectionHeading { display: grid; gap: 6px; padding-bottom: 18px; border-bottom: 1px solid var(--proposal-line); }
+.quoteIntro .selectionHeading h2 { display: flex; align-items: center; gap: 10px; }
+.selectionBadge { display: inline-grid; min-width: 26px; height: 26px; padding-inline: 6px; place-items: center; color: var(--proposal-green); background: #edf5f0; border: 1px solid #d2e5d9; font-size: .875rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+.quoteIntro .quoteCartList { margin-top: 0; }
+.quoteIntro .quoteCartItem { align-items: start; gap: 16px; padding-block: 20px; }
+.quoteIntro .quoteCartImage { width: 72px; height: 72px; background: #f8faf9; }
+.quoteIntro .quoteCartDetails > strong { white-space: normal; font-size: 1rem; }
+.quoteIntro .quoteCartDetails > small { white-space: normal; font-size: .8125rem; }
+.selectionSku { font-variant-numeric: tabular-nums; }
+.quoteIntro .quoteQuantityControl { margin-top: 8px; gap: 12px; }
+.quantityStepper { display: inline-flex; align-items: center; border: 1px solid var(--proposal-line); background: white; }
+.quantityStepper > button { display: grid; width: 44px; min-height: 44px; place-items: center; padding: 0; border: 0; color: var(--proposal-green); background: transparent; cursor: pointer; }
+.quantityStepper > button:disabled { opacity: .4; cursor: not-allowed; }
+.quantityStepper > button:hover:not(:disabled) { background: #edf5f0; }
+.quantityStepper > button svg { width: 14px; height: 14px; }
+.quantityStepper > span { min-width: 32px; text-align: center; font-size: .9375rem; font-variant-numeric: tabular-nums; }
+.quoteIntro .quoteRemoveButton { border-color: transparent; background: transparent; }
+.selectionFooter { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding-top: 12px; }
+.selectionFooter > a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--proposal-green); font-size: .875rem; text-decoration: none; }
+.selectionFooter > a:hover { text-decoration: underline; }
+.selectionFooter > a svg { width: 16px; height: 16px; }
+.selectionFooter .quoteClearButton { min-height: 44px; font-size: .8125rem; }
+@media(max-width: 25rem) { .quoteIntro .quoteCartImage { width: 52px; height: 52px; } .quoteIntro .quoteCartItem { gap: 10px; } .quantityStepper > span { min-width: 24px; } .quoteIntro .quoteQuantityControl { gap: 4px; } }

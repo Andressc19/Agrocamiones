@@ -1,4 +1,5 @@
 .editor { color: #0d3158; }
+.editor :global(.product-editor-header) { border: 0; border-radius: 0; padding: 0 0 8px; background: transparent; box-shadow: none; }
 .editor :global(.product-editor-header h1) { font-size: 28px; font-weight: 550; letter-spacing: -.04em; color: #0d3158; }
 .editor :global(.product-editor-tabs) { border-bottom: 1px solid #e5e7eb; background: transparent; }
 .editor :global(.product-editor-tab) { border-radius: 0; color: #667085; font-size: 12px; font-weight: 400; box-shadow: none; }

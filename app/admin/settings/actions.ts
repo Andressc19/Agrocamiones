@@ -65,6 +65,8 @@ function readLogo(formData: FormData) {
 
 function refreshCatalogPages() {
   revalidatePath("/admin/settings");
+  revalidatePath("/admin/settings/categorias");
+  revalidatePath("/admin/settings/marcas");
   revalidatePath("/admin/products");
   revalidatePath("/admin/products/new");
 }

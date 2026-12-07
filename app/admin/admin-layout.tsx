@@ -13,6 +13,7 @@ import {
   ShoppingCart,
   Warehouse,
   ArrowUpRight,
+  Users,
 } from "lucide-react";
 import { AppSidebar, type SidebarItem } from "@/components/layout/app-sidebar";
 import { authClient } from "@/lib/auth-client";
@@ -30,9 +31,10 @@ const adminNavigation: SidebarItem[] = [
   { label: "Inventario", icon: Warehouse, disabled: true },
   { label: "Ventas", icon: ShoppingCart, disabled: true },
   { label: "Reportes", icon: ChartNoAxesColumnIncreasing, disabled: true },
+  { label: "Usuarios", href: "/admin/users", icon: Users },
   { label: "Configuración", href: "/admin/settings", icon: Settings, children: [
-    { label: "Categorías", href: "/admin/settings#categorias" },
-    { label: "Marcas", href: "/admin/settings#marcas" },
+    { label: "Categorías", href: "/admin/settings/categorias" },
+    { label: "Marcas", href: "/admin/settings/marcas" },
     { label: "Roles", disabled: true },
     { label: "Permisos", disabled: true },
   ] },
@@ -72,7 +74,7 @@ export function AdminLayout({ children, initials, userEmail }: AdminLayoutProps)
       />
       <section className="main-area">
         <header className="topbar">
-          <div className="breadcrumb"><span>Administración</span><span className="crumb-separator">/</span><strong>{pathname === "/admin" ? "Inicio" : pathname.startsWith("/admin/settings") ? "Configuración" : pathname.startsWith("/admin/quotes") ? "Cotizaciones" : pathname.endsWith("/new") ? "Agregar producto" : pathname.endsWith("/edit") ? "Editar producto" : "Productos"}</strong></div>
+          <div className="breadcrumb"><span>Administración</span><span className="crumb-separator">/</span><strong>{pathname === "/admin" ? "Inicio" : pathname.startsWith("/admin/users") ? "Usuarios" : pathname.startsWith("/admin/settings") ? "Configuración" : pathname.startsWith("/admin/quotes") ? "Cotizaciones" : pathname.endsWith("/new") ? "Agregar producto" : pathname.endsWith("/edit") ? "Editar producto" : "Productos"}</strong></div>
           <div className="topbar-actions">
             <Link href="/" className={styles.storeLink}>Ver tienda <ArrowUpRight aria-hidden="true" /></Link>
             <span className={styles.role}>Administrador</span>

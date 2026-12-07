@@ -454,3 +454,23 @@ export const quoteItemRelations = relations(quoteItems, ({ one }) => ({
   quote: one(quotes, { fields: [quoteItems.quoteId], references: [quotes.id] }),
   product: one(products, { fields: [quoteItems.productId], references: [products.id] }),
 }));
+
+/** Solicitud del visitante: conserva el contenido antes de continuar por WhatsApp. */
+export const quoteRequests = pgTable("quote_requests", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  number: integer("number").generatedAlwaysAsIdentity().notNull(),
+  submissionId: uuid("submission_id").notNull().unique(),
+  customerName: varchar("customer_name", { length: 200 }).notNull(),
+  firstName: varchar("first_name", { length: 100 }),
+  lastName: varchar("last_name", { length: 100 }),
+  customerPhone: varchar("customer_phone", { length: 40 }).notNull(),
+  destination: varchar("destination", { length: 20 }).notNull(),
+  needsIdentification: boolean("needs_identification").notNull(),
+  machineBrand: varchar("machine_brand", { length: 200 }),
+  machineModel: varchar("machine_model", { length: 200 }),
+  reference: varchar("reference", { length: 200 }),
+  description: text("description"),
+  items: jsonb("items").$type<{ productId: string; name: string; sku: string; quantity: number }[]>().notNull(),
+  photos: jsonb("photos").$type<{ url: string; storageKey: string }[]>().notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => [index("quote_requests_phone_created_idx").on(table.customerPhone, table.createdAt)]);

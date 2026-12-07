@@ -50,6 +50,20 @@
       "when": 1796516140268,
       "tag": "0006_add_quotes",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796579442731,
+      "tag": "0007_add_quote_requests",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796590152837,
+      "tag": "0008_split_request_customer_name",
+      "breakpoints": true
     }
   ]
 }

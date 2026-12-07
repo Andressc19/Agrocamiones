@@ -1,0 +1,26 @@
+.footer { border-top: 1px solid #294c6f; background: #0d3158; color: #fff; }
+.main { display: grid; grid-template-columns: 2fr 1fr 1.2fr; gap: 64px; width: min(calc(100% - 48px), 1200px); margin: 0 auto; padding: 48px 0; }
+.brand > a { font-size: 23px; font-weight: 550; letter-spacing: -.04em; }
+.brand > a span { color: #f7bd22; }
+.brand p { max-width: 32ch; margin: 14px 0; color: #d0dce8; font-size: 13px; line-height: 1.7; }
+.tagline { color: #ffe08a; font-size: 11px; }
+.main nav { display: flex; flex-direction: column; align-items: start; gap: 12px; }
+.main h2 { margin: 0 0 5px; color: #fff; font-size: 12px; font-weight: 550; }
+.main nav a { display: inline-flex; align-items: center; gap: 6px; color: #d0dce8; font-size: 13px; line-height: 1.5; }
+.main nav a:hover { color: #ffe08a; text-decoration: underline; text-underline-offset: 4px; }
+.main nav svg { width: 14px; height: 14px; }
+.main nav p { max-width: 28ch; margin: 0; color: #d0dce8; font-size: 12px; line-height: 1.7; }
+.bottom { display: flex; justify-content: space-between; gap: 16px; width: min(calc(100% - 48px), 1200px); margin: 0 auto; border-top: 1px solid #46617d; padding: 20px 0; color: #d0dce8; font-size: 11px; }
+.footer a:focus-visible { outline: 2px solid #ffe08a; outline-offset: 4px; }
+@media(max-width: 720px) { .main { grid-template-columns: 1fr 1fr; gap: 32px; padding: 36px 0; } .brand { grid-column: 1 / -1; } .bottom { flex-wrap: wrap; } }
+@media(max-width: 430px) { .main, .bottom { width: calc(100% - 32px); } .main { grid-template-columns: 1fr; } }
+
+
+.brand p, .main nav a, .main nav p, .tagline, .bottom { font-size: .875rem; }
+.main h2 { font-size: .9375rem; }
+.main nav a { min-height: 44px; }
+.main > * { min-width: 0; }
+.bottom { align-items: center; flex-wrap: wrap; }
+.bottom > a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: #d0dce8; }
+.bottom > a svg { width: 14px; height: 14px; }
+.bottom > a:hover { color: #ffe08a; text-decoration: underline; text-underline-offset: 4px; }

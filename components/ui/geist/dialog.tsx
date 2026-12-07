@@ -5,7 +5,7 @@ import { X } from "lucide-react";
 import { Button } from "./button";
 import styles from "./geist.module.css";
 
-export function Dialog({ open, onClose, title, children }: { open: boolean; onClose(): void; title: string; children: ReactNode }) {
+export function Dialog({ open, onClose, title, children, className = "" }: { open: boolean; onClose(): void; title: string; children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -17,7 +17,7 @@ export function Dialog({ open, onClose, title, children }: { open: boolean; onCl
   }, [open]);
 
   return (
-    <dialog ref={ref} className={styles.dialog} aria-labelledby={titleId} onClose={onClose} onClick={(event) => {
+    <dialog ref={ref} className={`${styles.dialog} ${className}`} aria-labelledby={titleId} onClose={onClose} onClick={(event) => {
       if (event.target !== event.currentTarget) return;
       const bounds = event.currentTarget.getBoundingClientRect();
       if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) onClose();

@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Box, Search, LayoutGrid, Filter, CircleDot, Disc3 } from "lucide-react";
+import { Box, Search, LayoutGrid } from "lucide-react";
+import { getCategoryIcon } from "@/lib/catalog/category-icons";
 import styles from "./product-browser.module.css";
 import { FieldHelp } from "./field-help";
 import { ProductSearch } from "./product-search";
@@ -46,8 +47,8 @@ async function ProductBrowser({ searchParams }: { searchParams: SearchParams }) 
       {search.created && <ProductToast message="Producto agregado al catálogo." queryKey="created" />}
       {search.updated && <ProductToast message="Cambios del producto guardados." queryKey="updated" />}
       <nav className={styles.categoryRail} aria-label="Filtrar productos por categoría">
-        {[{ id: "", name: "Todos los productos" }, ...data.categories].map((category) => {
-          const Icon = !category.id ? LayoutGrid : /filtro/i.test(category.name) ? Filter : /llanta/i.test(category.name) ? CircleDot : /freno/i.test(category.name) ? Disc3 : Box;
+        {[{ id: "", name: "Todos los productos", icon: null }, ...data.categories].map((category) => {
+          const Icon = !category.id ? LayoutGrid : getCategoryIcon(category.icon);
           return <Link key={category.id} href={buildProductFacetHref(filters, { categoryId: category.id })} aria-current={filters.categoryId === category.id ? "true" : undefined}><Icon aria-hidden="true" /><span>{category.name}</span></Link>;
         })}
       </nav>

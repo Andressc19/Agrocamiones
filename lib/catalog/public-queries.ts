@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, exists, ilike, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, exists, ilike, inArray, or, sql } from "drizzle-orm";
 import { PUBLIC_CATALOG_SORT, type PublicCatalogSort } from "./public-urls";
 import { db } from "@/lib/db";
 import { brands, categories, productAttributes, productCategories, productIdentifiers, productImages, products } from "@/lib/db/schema";
@@ -22,7 +22,7 @@ export async function getPublicProduct(id: string) {
       .where(and(eq(productIdentifiers.productId, id), eq(productIdentifiers.identifierType, "reference"))).orderBy(asc(productIdentifiers.createdAt), asc(productIdentifiers.id)),
     db.select({ id: productAttributes.id, name: productAttributes.name, value: productAttributes.value, unit: productAttributes.unit }).from(productAttributes)
       .where(eq(productAttributes.productId, id)).orderBy(asc(productAttributes.sortOrder), asc(productAttributes.id)),
-    db.select({ id: categories.id, name: categories.name }).from(productCategories)
+    db.select({ id: categories.id, name: categories.name, icon: categories.icon }).from(productCategories)
       .innerJoin(categories, eq(categories.id, productCategories.categoryId))
       .where(and(eq(productCategories.productId, id), eq(categories.isActive, true))).orderBy(asc(categories.sortOrder), asc(categories.name)),
   ]);
@@ -35,12 +35,13 @@ type PublicCatalogFilters = {
   query: string;
   categoryId: string;
   brandId: string;
+  brandIds?: string[];
   page: number;
   sort?: PublicCatalogSort;
 };
 
 /** Devuelve productos publicados, categorías activas con productos y marcas visibles para la tienda. */
-export async function getPublicCatalog({ query, categoryId, brandId, page, sort = PUBLIC_CATALOG_SORT.name }: PublicCatalogFilters) {
+export async function getPublicCatalog({ query, categoryId, brandId, brandIds, page, sort = PUBLIC_CATALOG_SORT.name }: PublicCatalogFilters) {
   const categoryFilter = UUID.test(categoryId)
     ? exists(
         db.select({ id: productCategories.categoryId })
@@ -53,7 +54,8 @@ export async function getPublicCatalog({ query, categoryId, brandId, page, sort 
           )),
       )
     : undefined;
-  const brandFilter = UUID.test(brandId) ? eq(products.brandId, brandId) : undefined;
+  const selectedBrands = (brandIds ?? [brandId]).filter((id) => UUID.test(id)).slice(0, 50);
+  const brandFilter = selectedBrands.length ? inArray(products.brandId, selectedBrands) : undefined;
   const pattern = `%${query.replace(/[\\%_]/g, "\\$&")}%`;
   const searchFilter = query
     ? or(
@@ -115,7 +117,7 @@ export async function getPublicCatalog({ query, categoryId, brandId, page, sort 
       .orderBy(...(sort === PUBLIC_CATALOG_SORT.recent ? [desc(products.createdAt), asc(products.id)] : [asc(products.name), asc(products.sku)]))
       .limit(PAGE_SIZE + 1)
       .offset((page - 1) * PAGE_SIZE),
-    db.select({ id: categories.id, name: categories.name })
+    db.select({ id: categories.id, name: categories.name, icon: categories.icon })
       .from(categories)
       .where(and(
         eq(categories.isActive, true),
