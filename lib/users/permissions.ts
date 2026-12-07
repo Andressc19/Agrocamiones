@@ -16,4 +16,3 @@ export function validatePermissions(values: string[]): StaffPermission[] | null 
   }
   return permissions;
 }
-
