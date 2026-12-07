@@ -1,5 +1,5 @@
 import { requirePermission } from "@/lib/users/access";
-import { and, asc, count, desc, eq, exists, ilike, or, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, exists, ilike, or, sql, type SQL } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { PRODUCT_VISIBILITY_FILTER, type ProductVisibilityFilter } from "@/lib/catalog/filters";
 import {
@@ -11,7 +11,7 @@ import {
   products,
 } from "@/lib/db/schema";
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 6;
 
 /** Obtiene categorías, monedas y marcas activas ordenadas para el catálogo de productos. */
 export async function getProductCatalogOptions() {
@@ -96,7 +96,9 @@ export async function getProductList(filters: ProductListFilters = {}) {
     );
   }
 
-  if (publication === PRODUCT_VISIBILITY_FILTER.published) {
+  if (publication === PRODUCT_VISIBILITY_FILTER.none) {
+    conditions.push(sql`false`);
+  } else if (publication === PRODUCT_VISIBILITY_FILTER.published) {
     conditions.push(eq(products.isPublished, true));
   } else if (publication === PRODUCT_VISIBILITY_FILTER.draft) {
     conditions.push(eq(products.isPublished, false));

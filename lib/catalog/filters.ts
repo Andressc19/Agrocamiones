@@ -2,6 +2,7 @@ type ProductSearchParams = Record<string, string | undefined>;
 
 export const PRODUCT_VISIBILITY_FILTER = {
   all: "all",
+  none: "none",
   published: "published",
   draft: "draft",
 } as const;
@@ -19,7 +20,7 @@ export function parseProductSearchParams(params: ProductSearchParams) {
   const rawPublication = params.publication;
   const rawPage = params.page;
   const parsedPage = Number.parseInt(rawPage ?? "1", 10);
-  const publication: ProductVisibilityFilter = rawPublication === PRODUCT_VISIBILITY_FILTER.published || rawPublication === PRODUCT_VISIBILITY_FILTER.draft
+  const publication: ProductVisibilityFilter = rawPublication === PRODUCT_VISIBILITY_FILTER.published || rawPublication === PRODUCT_VISIBILITY_FILTER.draft || rawPublication === PRODUCT_VISIBILITY_FILTER.none
     ? rawPublication
     : PRODUCT_VISIBILITY_FILTER.all;
 

@@ -739,11 +739,6 @@ html, body { background: var(--canvas); }
 .product-grid-empty strong { color: #34453a; font-size: 12px; }
 .product-grid-empty > span:last-child { max-width: 230px; font-size: 10px; }
 .product-grid-footer { display: flex; min-height: 43px; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid #eceeeb; color: #7e8980; padding: 7px 12px; font-size: 9px; }
-.product-pagination { display: flex; align-items: center; gap: 5px; }
-.product-pagination a, .product-pagination .page-disabled { display: grid; width: 23px; height: 23px; place-items: center; border: 1px solid #e1e5e0; border-radius: 3px; color: #58675b; font-size: 12px; }
-.product-pagination a:hover { border-color: #638364; color: #285737; background: #f3f6ef; }
-.product-pagination .page-disabled { border-color: transparent; color: #b0b7b0; }
-.product-pagination > span:not(.page-disabled) { padding: 0 3px; color: #718075; }
 .product-detail-panel { position: sticky; top: 82px; padding: 14px; }
 .detail-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 .detail-heading h2 { margin: 0; color: #202923; font-size: 13px; font-weight: 700; }

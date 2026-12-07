@@ -1,6 +1,2 @@
 .card { min-width: 0; border: 1px solid #dce3e9; background: #fff; color: #0d3158; }
 .brand { margin: 0 0 6px; color: #526477; font-size: .8125rem; line-height: 1.5; font-weight: 400; }
-.specs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 24px 0 0; padding-bottom: 16px; }
-.specs > div { min-width: 0; }
-.specs dt { margin-bottom: 4px; color: #526477; font-size: .8125rem; line-height: 1.5; }
-.specs dd { margin: 0; color: #0d3158; font-size: .8125rem; line-height: 1.5; font-weight: 400; overflow-wrap: anywhere; }
