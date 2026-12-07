@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 import { PermissionGate } from "@/components/layout/admin-access";
+import { PageHeading } from "@/components/layout/page-heading";
+import cardStyles from "@/components/ui/product-card.module.css";
 import Link from "next/link";
 import Image from "next/image";
 import { Box, Search, LayoutGrid } from "lucide-react";
@@ -18,10 +20,7 @@ type SearchParams = Promise<Record<string, string | undefined>>;
 export default function ProductsPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <main className={`admin-page-content product-browser-page ${styles.page}`}>
-      <section className="welcome-row product-browser-heading">
-        <div><h1>Productos</h1></div>
-        <PermissionGate permission="productos.crear"><Link className="primary-button" href="/admin/products/new"><span aria-hidden="true">＋</span>Agregar producto</Link></PermissionGate>
-      </section>
+      <PageHeading title="Productos" description="Consulta y organiza los productos de tu catálogo." action={<PermissionGate permission="productos.crear"><Link href="/admin/products/new"><span aria-hidden="true">＋</span>Agregar producto</Link></PermissionGate>} />
       <Suspense fallback={<ProductBrowserFallback />}>
         <ProductBrowser searchParams={searchParams} />
       </Suspense>
@@ -89,7 +88,7 @@ async function ProductBrowser({ searchParams }: { searchParams: SearchParams }) 
                 const gallery = image ? [image, ...product.images.filter((item) => item !== image)] : [];
                 const selected = selectedProduct?.id === product.id;
                 return (
-                  <Link className={`inventory-product-card${selected ? " inventory-product-card-selected" : ""}`} href={buildProductSelectionHref(product.id, filters, data.page)} key={product.id} aria-current={selected ? "true" : undefined}>
+                  <Link className={`${cardStyles.card} inventory-product-card${selected ? " inventory-product-card-selected" : ""}`} href={buildProductSelectionHref(product.id, filters, data.page)} key={product.id} aria-current={selected ? "true" : undefined}>
                     <div className="product-card-visual">
                       {gallery.length > 1 ? (
                         <div className={styles.mosaic}>

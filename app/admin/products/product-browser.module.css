@@ -4,7 +4,7 @@
 .categoryRail a { display: flex; min-width: 118px; min-height: 112px; align-items: center; justify-content: center; flex-direction: column; gap: 14px; border-bottom: 2px solid transparent; padding: 12px; color: #667085; font-size: 12px; text-align: center; }
 .categoryRail svg { width: 32px; height: 32px; stroke-width: 1.5; }
 .categoryRail a[aria-current] { color: #114c35; border-bottom-color: #114c35; }
-.brand { margin: 0 0 6px; color: #667085; font-size: 11px; }
+.brand { composes: brand from "../../../components/ui/product-card.module.css"; }
 .emptyState { display: flex; min-height: 320px; flex-direction: column; align-items: center; justify-content: center; border: 1px dashed #d0d5dd; padding: 40px 24px; background: #fff; text-align: center; }
 .emptyIcon { display: grid; width: 40px; height: 40px; place-items: center; margin-bottom: 16px; border: 1px solid #e5e7eb; background: #f9fafb; color: #667085; }
 .emptyIcon svg { width: 20px; height: 20px; stroke-width: 1.5; }
@@ -24,9 +24,7 @@
 .page .mosaic .mosaicTile img { padding: 8px; object-fit: contain; }
 .moreImages { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; background: #0d3158b3; font-size: 18px; font-weight: 500; }
 .srOnly { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
-.specs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 28px 0 16px; }
-.specs dt { margin-bottom: 7px; color: #667085; font-size: 10px; }
-.specs dd { margin: 0; color: #0d3158; font-size: 11px; }
+.specs { composes: specs from "../../../components/ui/product-card.module.css"; }
 .cardAction { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: auto; border-top: 1px solid #e5e7eb; padding-top: 14px; color: #667085; font-size: 11px; }
 .cardAction span:last-child { border: 1px solid #e5e7eb; padding: 7px 9px; color: #114c35; }
 .page :global(.product-browser-heading) { margin-bottom: 24px; }
@@ -83,3 +81,24 @@
 @media(max-width: 1100px) { .page :global(.product-card-grid) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media(max-width: 760px) { .page { padding: 20px 16px; } .categoryRail { padding-left: 0; } .page :global(.product-browser), .page :global(.product-browser-no-selection) { grid-template-columns: 1fr; } .page :global(.product-results) { border-left: 0; padding-left: 0; } }
 @media(max-width: 430px) { .page :global(.product-card-grid) { grid-template-columns: 1fr; } }
+
+/* Escala y proporciones compartidas con el catálogo público. */
+.page > header { margin-bottom: 24px; }
+.categoryRail { gap: 8px; padding-top: 4px; }
+.categoryRail a { min-width: 132px; min-height: 120px; gap: 10px; padding: 12px 10px 16px; font-size: .875rem; line-height: 1.5; border-bottom-width: 3px; }
+.categoryRail svg { width: 42px; height: 42px; }
+.page :global(.product-search-form label), .page :global(.filter-group h3) { font-size: .875rem; }
+.page :global(.product-search-control) { height: auto; min-height: 46px; border-radius: 0; }
+.page :global(.product-search-control input) { font-size: 1rem; font-weight: 400; }
+.page :global(.product-search-control input::placeholder) { font-weight: 400; }
+.page :global(.filter-option) { min-height: 44px; font-size: .875rem; border-radius: 0; }
+.page :global(.product-results-toolbar) { border-bottom: 0; margin-bottom: 20px; padding-bottom: 0; }
+.page :global(.product-results-toolbar h2) { font-size: 1rem; font-weight: 500; }
+.page :global(.product-results-toolbar span) { font-size: .875rem; }
+.page :global(.inventory-product-card) { border-color: #dce3e9; }
+.page :global(.product-card-visual) { aspect-ratio: 1.25; }
+.page :global(.product-card-title strong) { min-height: 0; font-size: 1.125rem; font-weight: 550; line-height: 1.4; }
+.page .cardAction { min-height: 48px; padding-top: 13px; font-size: .8125rem; }
+.page .cardAction span:last-child { min-height: 40px; display: inline-flex; align-items: center; padding: 8px 12px; font-size: .875rem; }
+.page :global(.product-grid-footer) { font-size: .8125rem; }
+@media(max-width: 760px) { .categoryRail { scrollbar-width: none; } .categoryRail::-webkit-scrollbar { display: none; } .categoryRail a { min-width: 104px; } }
