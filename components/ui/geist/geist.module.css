@@ -1,6 +1,5 @@
 /* Adaptación de los roles de Geist a los colores y esquinas de Agrocamiones. */
 @font-face { font-family: "Agro Geist"; src: url("/fonts/geist/Geist-Variable.woff2") format("woff2"); font-style: normal; font-weight: 100 900; font-display: swap; }
-@font-face { font-family: "Agro Geist Mono"; src: url("/fonts/geist/GeistMono-Latin.woff2") format("woff2"); font-style: normal; font-weight: 100 900; font-display: swap; }
 
 .theme {
   --ds-background-100: #fff;
@@ -29,13 +28,12 @@
   --ds-space-12: 48px;
   --ds-radius: 0px;
   --ds-font-sans: "Agro Geist", "Segoe UI", sans-serif;
-  --ds-font-mono: "Agro Geist Mono", ui-monospace, monospace;
   --ds-shadow-small: 0 2px 4px rgb(13 49 88 / 3%), 0 8px 24px rgb(13 49 88 / 5%);
   --ds-shadow-menu: 0 16px 48px rgb(13 49 88 / 14%);
   font-family: var(--ds-font-sans);
   color: var(--ds-gray-1000);
   background: var(--ds-background-100);
-  font-size: 14px;
+  font-size: 1rem;
   letter-spacing: -.015em;
   line-height: 1.5;
 }
@@ -75,6 +73,15 @@
 .toast > svg { color: var(--ds-green-900); }
 .toast > span { font-size: 13px; }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.theme { --ds-text-small: .875rem; --ds-text-body: 1rem; --ds-text-title: 1.25rem; }
+.theme :is(input, textarea, select) { font-size: 1rem; font-weight: 400; }
+.theme :is(input, textarea)::placeholder { font-weight: 400; }
+.button { min-height: 2.75rem; font-size: .9375rem; line-height: 1.5; white-space: normal; text-align: center; }
+.compact { min-height: 2.5rem; font-size: .875rem; }
+.badge { max-width: 100%; font-size: .75rem; line-height: 1.5; white-space: normal; }
+.searchField input { height: auto; min-height: 2.75rem; font-size: 1rem; }
+.theme .searchField button { width: 2.75rem; height: 2.75rem; }
+@media (pointer: coarse) { .button, .compact { min-height: 2.75rem; } }
 @keyframes surfaceEnter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes toastEnter { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
 @media (prefers-reduced-motion: reduce) { .theme *, .theme *::before, .theme *::after { animation: none!important; transition: none!important; scroll-behavior: auto!important; } }

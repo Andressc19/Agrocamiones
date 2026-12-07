@@ -1,0 +1,64 @@
+@font-face { font-family: "Agro Login"; src: url("/fonts/geist/Geist-Variable.woff2") format("woff2"); font-style: normal; font-weight: 100 900; font-display: swap; }
+
+.page {
+  --login-canvas: #f4f6f8;
+  --login-surface: #fff;
+  --login-ink: #12304a;
+  --login-muted: #526477;
+  --login-border: #dce3e9;
+  --login-green: #14543c;
+  font-family: "Agro Login", "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+.page[data-theme="dark"] {
+  --login-canvas: #101c27;
+  --login-surface: #162735;
+  --login-ink: #edf3f8;
+  --login-muted: #bdcbd7;
+  --login-border: #435566;
+  color-scheme: dark;
+}
+.page[data-theme] :global(.login-main) { background: var(--login-canvas); color: var(--login-ink); padding: 80px 32px; }
+.page[data-theme] :global(.login-shell) { width: min(100%, 440px); }
+.page[data-theme] :global(.login-card) { padding: 32px; border: 1px solid var(--login-border); border-radius: 0; background: var(--login-surface); }
+.page[data-theme] :global(.login-emblem) { justify-items: start; margin-bottom: 24px; }
+.page[data-theme] :global(.brand-mark) { border-radius: 0; border: 1px solid #d6a51c; background: #f5bd22; color: #12304a; }
+.page[data-theme] :global(.login-heading) { text-align: left; margin-bottom: 28px; }
+.page[data-theme] :global(.login-heading h2) { color: var(--login-ink); font-size: 1.625rem; font-weight: 550; letter-spacing: -.035em; line-height: 1.25; }
+.page[data-theme] :global(.login-heading p) { color: var(--login-muted); font-size: .9375rem; line-height: 1.6; }
+.page[data-theme] :global(.login-form) { gap: 20px; }
+.page[data-theme] :global(.login-form label) { display: flex; align-items: center; gap: 6px; color: var(--login-ink); font-size: .875rem; font-weight: 500; }
+.page[data-theme] :global(.login-form input) { height: 48px; border-radius: 0; color: var(--login-ink); font-size: 1rem; font-weight: 400; }
+.page[data-theme] :global(.login-form > .login-field > input),
+.page[data-theme] :global(.login-input-wrap) { border-color: var(--login-border); color: var(--login-ink); background: var(--login-surface); }
+.page[data-theme] :global(.login-form input::placeholder) { color: var(--login-muted); font-weight: 400; }
+.page[data-theme] :global(.login-input-wrap) { height: 48px; border-radius: 0; padding-right: 2px; }
+.page[data-theme] :global(.login-form input:focus),
+.page[data-theme] :global(.login-input-wrap:focus-within) { border-color: #287c5a; box-shadow: 0 0 0 3px #287c5a20; }
+.page[data-theme] :global(.login-form .login-input-wrap input) { border: 0; background: transparent; box-shadow: none; }
+.page[data-theme] :global(.login-password-toggle),
+.page[data-theme] :global(.login-theme-toggle) { width: 44px; height: 44px; border-radius: 0; color: var(--login-muted); background: var(--login-surface); }
+.page[data-theme] :global(.login-theme-toggle) { border-color: var(--login-border); }
+.page[data-theme] :global(.login-password-toggle:hover),
+.page[data-theme] :global(.login-theme-toggle:hover) { color: var(--login-ink); background: var(--login-canvas); }
+.page[data-theme] :global(.login-submit) { min-height: 48px; border: 1px solid var(--login-green); border-radius: 0; color: white; background: var(--login-green); font-size: .9375rem; font-weight: 500; box-shadow: none; }
+.page[data-theme] :global(.login-submit:hover) { background: #0e402d; }
+.page[data-theme] :global(.login-footnote) { align-items: start; text-align: left; gap: 10px; margin-top: 24px; }
+.page[data-theme] :global(.login-footnote p) { color: var(--login-muted); font-size: .8125rem; line-height: 1.6; }
+.page[data-theme] :global(.login-footnote-mark) { border-radius: 0; background: var(--login-canvas); color: var(--login-muted); }
+.page[data-theme] :global(.login-error) { margin: 0; border: 1px solid #edc6c3; border-radius: 0; background: #fff5f4; color: #a32622; font-size: .875rem; line-height: 1.6; }
+.page[data-theme] :global(.login-visual::before) { background: linear-gradient(180deg, rgb(8 35 29 / 84%), rgb(8 35 29 / 78%) 42%, rgb(8 35 29 / 88%)); }
+.page[data-theme] :global(.login-visual-copy h1) { color: #fff; font-weight: 500; letter-spacing: -.04em; }
+.page[data-theme] :global(.login-visual-copy > p:last-child) { color: #f4f7f1; font-size: 1rem; }
+.page[data-theme] :global(.login-visual .brand-name),
+.page[data-theme] :global(.login-visual .brand-name span) { color: #fff; }
+.page[data-theme] :global(.login-visual-eyebrow) { color: #ffe08a; font-size: .8125rem; font-weight: 500; letter-spacing: .04em; }
+.page[data-theme] :global(.login-form .login-input-wrap input:-webkit-autofill),
+.page[data-theme] :global(.login-form > .login-field > input:-webkit-autofill) { -webkit-text-fill-color: var(--login-ink); -webkit-box-shadow: 0 0 0 1000px var(--login-surface) inset; }
+.back { display: flex; width: fit-content; min-height: 44px; align-items: center; margin-top: 16px; color: var(--login-muted); font-size: .875rem; }
+.back:hover { color: var(--login-ink); text-decoration: underline; text-underline-offset: 4px; }
+.page :is(a, button):focus-visible { outline: 2px solid #287c5a; outline-offset: 3px; }
+@media(max-width: 56rem) { .page { grid-template-columns: 1fr; } .page :global(.login-visual) { display: none; } }
+@media(max-width: 30rem) { .page[data-theme] :global(.login-main) { padding: 80px 16px 32px; } .page[data-theme] :global(.login-card) { padding: 24px 20px; } }
+.formBrand { display: flex; width: fit-content; min-height: 44px; align-items: center; gap: 10px; margin: 0 auto 24px; color: var(--login-ink); font-size: 1.125rem; font-weight: 600; letter-spacing: -.035em; text-decoration: none; }
+.formBrand .formBrandMark { display: grid; width: 36px; height: 36px; flex: none; place-items: center; color: #12304a; background: #f5bd22; font-size: 1.125rem; font-weight: 650; letter-spacing: normal; }

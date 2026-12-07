@@ -6,7 +6,7 @@ Sistema visual utilizado en Inicio, Tienda y Cotización, con referencia visual 
 
 - Colores por rol: superficies y bordes neutros, texto azul `#0d3158`, acciones verdes `#114c35` y cotización amarilla `#f7bd22`.
 - Dos superficies, bordes de intensidad progresiva y sombras solo cuando la elevación ayuda a distinguir una tarjeta o un diálogo.
-- Geist Sans para la interfaz y Geist Mono para códigos. Los archivos se sirven localmente desde `public/fonts/geist`, con su licencia SIL OFL.
+- Geist Sans para toda la interfaz, incluidos códigos SKU y referencias, sin fuentes monoespaciadas. Los archivos se sirven localmente desde `public/fonts/geist`, con su licencia SIL OFL.
 - Jerarquía: encabezado de página 34–46 px, sección 15 px, producto 17 px, controles 13–14 px y metadatos 10–12 px. Pesos 400–550, sin convertir todo el contenido en títulos.
 - Espaciado en múltiplos de 4 px. Esquinas cuadradas por la preferencia acordada para Agrocamiones, adaptando los radios originales de Geist.
 - Foco visible, controles semánticos, diálogo nativo con Escape y restauración de foco, y animaciones que respetan `prefers-reduced-motion`.

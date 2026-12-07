@@ -54,5 +54,10 @@ export function isCategoryIconName(value: unknown): value is CategoryIconName {
   return typeof value === "string" && Object.hasOwn(CATEGORY_ICONS, value);
 }
 
+/** Resuelve el icono configurado; usa Package cuando no hay una clave válida. */
+export function getCategoryIcon(value: unknown): LucideIcon {
+  return isCategoryIconName(value) ? CATEGORY_ICONS[value].Icon : Package;
+}
+
 /** Lista de opciones lista para pasar al componente IconSelector. */
 export const CATEGORY_ICON_OPTIONS = Object.entries(CATEGORY_ICONS).map(([value, { label, Icon }]) => ({ value, label, Icon }));

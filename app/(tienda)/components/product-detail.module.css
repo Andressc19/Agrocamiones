@@ -1,5 +1,5 @@
 .detail { padding-bottom: 72px; }
-.back { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 24px; color: var(--ds-gray-900); font-size: 12px; }
+.back { display: inline-flex; align-items: center; gap: 8px; margin: 16px 0 24px; color: var(--ds-gray-900); font-size: 12px; }
 .back svg { width: 14px; height: 14px; }
 .productLayout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(260px, .85fr); align-items: start; gap: 32px; }
 .gallery { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
@@ -19,16 +19,16 @@
 .information { min-width: 0; }
 .information h1 { margin: 0 0 16px; color: var(--ds-blue-900); font-size: clamp(26px, 2.3vw, 36px); font-weight: 550; line-height: 1.15; letter-spacing: -.045em; overflow-wrap: anywhere; }
 .sku { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 28px; color: var(--ds-gray-900); font-size: 11px; }
-.sku span { font-family: var(--ds-font-mono); color: var(--ds-blue-900); overflow-wrap: anywhere; }
+.sku span { font-family: var(--ds-font-sans); color: var(--ds-blue-900); overflow-wrap: anywhere; }
 .specification { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--ds-gray-300); }
 .specification h2, .description h2 { margin: 0 0 16px; color: var(--ds-blue-900); font-weight: 500; font-size: 16px; letter-spacing: -.025em; }
 .specification dl { margin: 0; }
 .specification dl > div { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--ds-gray-200); font-size: 12px; line-height: 1.6; }
 .specification dt { color: var(--ds-gray-900); }
 .specification dd { margin: 0; color: var(--ds-blue-900); overflow-wrap: anywhere; white-space: pre-line; }
-.reference { display: block; font-family: var(--ds-font-mono); font-size: 11px; }
+.reference { display: block; font-family: var(--ds-font-sans); font-size: 11px; }
 .quotePanel { padding: 24px; border: 1px solid var(--ds-gray-300); border-top: 2px solid var(--ds-amber-700); background: white; }
-.eyebrow { color: var(--ds-green-900); font-size: 10px; font-family: var(--ds-font-mono); letter-spacing: .08em; }
+.eyebrow { color: var(--ds-green-900); font-size: 10px; font-family: var(--ds-font-sans); letter-spacing: .08em; }
 .quotePanel h2 { margin: 12px 0; font-size: 22px; font-weight: 550; line-height: 1.2; letter-spacing: -.035em; color: var(--ds-blue-900); }
 .quotePanel p { font-size: 12px; line-height: 1.7; color: var(--ds-gray-900); }
 .inCart { display: flex; align-items: center; gap: 6px; margin-top: 20px; padding: 8px; background: var(--ds-green-100); color: var(--ds-green-900); font-size: 11px; }
@@ -53,3 +53,24 @@
 .notFound p { color: var(--ds-gray-900); line-height: 1.6; }
 @media(min-width: 801px) and (max-width: 1150px) { .productLayout { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px; } .quotePanel { grid-column: 2; } .description { grid-column: 1; grid-row: 2; } }
 @media(max-width: 800px) { .productLayout { grid-template-columns: minmax(0, 1fr); gap: 28px; } .gallery { flex-direction: column-reverse; } .thumbnails { flex-direction: row; flex-basis: auto; max-width: 100%; overflow-x: auto; padding: 2px; } .thumbnails button { flex-shrink: 0; } .mainPhoto { max-height: 520px; } .description { grid-column: auto; } .quotePanel { padding: 24px; } .information h1 { font-size: 30px; } .detail :global(nav[aria-label="Ruta de navegación"]) { flex-wrap: wrap; } }
+
+
+.back, .brand, .sku, .specification dl > div, .reference, .quotePanel p, .quantityLabel, .help a { font-size: .875rem; }
+.information h1 { font-size: clamp(1.75rem, 1.25rem + 1.5vw, 2.25rem); }
+.inCart, .eyebrow, .mainPhoto > span { font-size: .8125rem; }
+.quantity input { font-size: 1rem; }
+.quantity button { min-width: 44px; min-height: 44px; }
+.quantity { width: 156px; }
+.quotePanel > button, .quotePanel > a { font-size: .9375rem; min-height: 44px; white-space: normal; }
+@media(max-width: 60rem) { .productLayout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; } .quotePanel { grid-column: 1 / -1; } .description { grid-column: 1 / -1; } }
+@media(max-width: 45rem) { .productLayout { grid-template-columns: minmax(0, 1fr); } .gallery { flex-direction: column-reverse; } .thumbnails { flex-direction: row; flex: auto; max-width: 100%; overflow-x: auto; padding: 4px; } .thumbnails button { flex: none; } .quotePanel { padding: 18px; } }
+.zoomLens { position: absolute; z-index: 3; width: 160px; height: 140px; border: 2px solid var(--ds-green-900); background-color: white; background-repeat: no-repeat; box-shadow: 0 4px 20px #0003; pointer-events: none; }
+dialog.imageViewer { position: fixed; inset: 0; margin: auto; width: fit-content; max-width: calc(100vw - 32px); height: fit-content; max-height: calc(100svh - 32px); padding: 0; border: 0; background: transparent; box-shadow: none; overflow: visible; }
+dialog.imageViewer::backdrop { background: rgb(0 0 0 / 80%); }
+.imageViewer > header { position: absolute; top: 8px; right: 8px; z-index: 1; margin: 0; padding: 0; border: 0; }
+.imageViewer > header h2 { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.imageViewer > header button { min-width: 44px; min-height: 44px; color: white; background: rgb(0 0 0 / 55%); border: 1px solid rgb(255 255 255 / 45%); }
+.imageViewer > header button:hover { background: rgb(0 0 0 / 85%); }
+.imageViewer > header button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+.imageViewer .expandedPhoto { width: auto; height: auto; max-width: min(1600px, calc(100vw - 32px)); max-height: calc(100svh - 32px); object-fit: contain; }
+@media (hover: none) { .zoomLens { display: none; } }

@@ -1,33 +1,14 @@
 import Link from "next/link";
-import { Check, CircleDot, Cog, Disc3, Droplets, Filter, LayoutGrid, Package, Wrench, Zap, type LucideIcon } from "lucide-react";
+import { Check, LayoutGrid } from "lucide-react";
+import { getCategoryIcon } from "@/lib/catalog/category-icons";
 import styles from "../catalog-geist.module.css";
 
-const categoryIcons: Record<string, LucideIcon> = {
-  filtros: Filter,
-  filtro: Filter,
-  llantas: CircleDot,
-  neumaticos: CircleDot,
-  frenos: Disc3,
-  motor: Cog,
-  motores: Cog,
-  transmision: Cog,
-  electrico: Zap,
-  lubricantes: Droplets,
-  suspension: Wrench,
-  herramientas: Wrench,
-};
-
-function categoryIcon(name: string) {
-  const normalized = name.normalize("NFD").replace(/\p{Diacritic}/gu, "").trim().toLocaleLowerCase("es");
-  return categoryIcons[normalized] ?? Package;
-}
-
 export function CatalogCategoryNavigation({ categories, selected, hrefForCategory }: {
-  categories: { id: string; name: string }[];
+  categories: { id: string; name: string; icon?: string | null }[];
   selected: string;
   hrefForCategory(categoryId: string): string;
 }) {
-  const options = [{ id: "", name: "Todos los productos", icon: LayoutGrid }, ...categories.map((category) => ({ ...category, icon: categoryIcon(category.name) }))];
+  const options = [{ id: "", name: "Todos los productos", icon: LayoutGrid }, ...categories.map((category) => ({ ...category, icon: getCategoryIcon(category.icon) }))];
 
   return (
     <section className={styles.categorySection} aria-labelledby="catalog-title">
