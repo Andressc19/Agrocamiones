@@ -4,7 +4,11 @@ Aplicación web para administrar el catálogo de repuestos. Está construida con
 
 ## Estado
 
-Funcionan el acceso de administrador, el inicio del panel y el catálogo: listar, buscar, crear y editar productos, con imágenes, marcas, categorías, precios y monedas. El resto de módulos (inventario, ventas, cotizaciones, pedidos y pagos) está pendiente. Las imágenes se guardan localmente; antes de desplegar habrá que conectarlas a Vercel Blob.
+Para el estado trazable de requisitos y dependencias, consultar [Observabilidad local con StrictDoc y dependency-cruiser](docs/observabilidad.md). Las HU completas actualizadas con el cliente son la fuente funcional; el PDF antiguo del MVP no es el alcance vigente.
+
+Las [notas de reunión](docs/reuniones/2026-12-07.md) conservan preguntas pendientes sobre pagos y vencimiento de reservas. No asumir sus respuestas al implementar inventario.
+
+Funcionan el catálogo público sin precios, la selección para cotizar, el registro de solicitudes con fotografías y la atención por WhatsApp. El panel permite administrar productos, categorías, marcas, usuarios y permisos, además de crear y consultar cotizaciones. El flujo de cotización es parcial: faltan vínculo con solicitudes, versiones y respuesta completa del cliente. Pedidos, pagos, inventario y representantes siguen pendientes. Las imágenes se guardan localmente; el almacenamiento persistente para producción sigue pendiente.
 
 ## Inicio rápido (Windows)
 
@@ -93,3 +97,14 @@ Antes de integrar, actualiza tu rama desde `origin/master`, resuelve los conflic
 Antes de cambiar una regla del negocio, revisa las historias y decisiones. Protege cada operación del servidor según el rol y no expongas precios internos al cliente. Usa commits pequeños con Conventional Commits, por ejemplo `feat(catalog): manage categories`.
 
 Las imágenes se guardan localmente durante el desarrollo; antes del despliegue habrá que conectarlas a Vercel Blob. Vercel todavía no está conectado.
+
+## Checkout de revisión
+
+Los cambios actuales se trabajan en `worktrees/review-cotizaciones`. Abrir VS Code no cambia la carpeta de otra terminal. Desde PowerShell:
+
+```powershell
+Set-Location "C:\Users\joseb\Desktop\Agrocamiones\worktrees\review-cotizaciones"
+npm run dev:review
+```
+
+Abrir <http://localhost:3003/tienda>. Si el puerto ya está ocupado por este servidor, abrir la URL sin iniciar otro. Esta configuración solo escucha en localhost; no usar la IP de red ni asumir que el checkout `proyecto` contiene los mismos cambios.

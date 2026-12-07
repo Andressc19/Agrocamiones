@@ -1,0 +1,592 @@
+{
+  "source": "../../documentacion/hu_source/hus",
+  "importedAt": "2026-12-07",
+  "authority": "HU completas actualizadas con cliente; no MVP original",
+  "requirements": [
+    {
+      "id": "A-01",
+      "source": "../../documentacion/hu_source/hus/A-01.md",
+      "sha256": "666dddcd31c1ae584b14bda3499806fd14495b6f40d1c2d5d28dba412dc75e6b"
+    },
+    {
+      "id": "A-02",
+      "source": "../../documentacion/hu_source/hus/A-02.md",
+      "sha256": "8dc961d8a94636bda378f965a2faa002cda5d607a541261109aa2debe0da88e2"
+    },
+    {
+      "id": "A-03",
+      "source": "../../documentacion/hu_source/hus/A-03.md",
+      "sha256": "a90e654b6d606d28bca316c0e801a0dcc42ee880eaf5b4b13210fa9946e37117"
+    },
+    {
+      "id": "A-04",
+      "source": "../../documentacion/hu_source/hus/A-04.md",
+      "sha256": "c1c675ba975a42e4dac4b5fba689c9a76d469cb917576a4a54dc691f6c873c57"
+    },
+    {
+      "id": "A-05",
+      "source": "../../documentacion/hu_source/hus/A-05.md",
+      "sha256": "72d30546e3c5a8e1a57a076e6e40c42b4cb74db75910e8c03f3834699b718ca3"
+    },
+    {
+      "id": "A-06",
+      "source": "../../documentacion/hu_source/hus/A-06.md",
+      "sha256": "0602ceaf98a684471edfe65470b13ef1017c4df6b61cc897488c55606764ec1c"
+    },
+    {
+      "id": "A-07",
+      "source": "../../documentacion/hu_source/hus/A-07.md",
+      "sha256": "f97f70bc040edb17ba66fab305c11a2e8e08f8fd5f43b5b6874ff3922be1a3b0"
+    },
+    {
+      "id": "A-08",
+      "source": "../../documentacion/hu_source/hus/A-08.md",
+      "sha256": "80ccefef533086adba7c95b1268c28836b799f6f9e596799697caf4e7abb02cf"
+    },
+    {
+      "id": "A-09",
+      "source": "../../documentacion/hu_source/hus/A-09.md",
+      "sha256": "6946fa6a88c2ae880409468d4687f5aac00b9872476fbf1be605741b6e4248f6"
+    },
+    {
+      "id": "A-10",
+      "source": "../../documentacion/hu_source/hus/A-10.md",
+      "sha256": "4fa14cfaa60d004fed21d190bf5eea384df6bb5bb48faf4022d35280de65309b"
+    },
+    {
+      "id": "A-11",
+      "source": "../../documentacion/hu_source/hus/A-11.md",
+      "sha256": "e777f9ac84102a8c5231ecfb82dfb3d7401d17d7a203e20fbff8d0070cdcb6c9"
+    },
+    {
+      "id": "A-12",
+      "source": "../../documentacion/hu_source/hus/A-12.md",
+      "sha256": "8f74f5250be68890a993e71e0d435781bedd02a8f3dc04f04273a47a62696b1c"
+    },
+    {
+      "id": "A-13",
+      "source": "../../documentacion/hu_source/hus/A-13.md",
+      "sha256": "40c226ba589a1e8edfeb3b021385655047577bcbb3ea2aac74948f0accba93d5"
+    },
+    {
+      "id": "A-14",
+      "source": "../../documentacion/hu_source/hus/A-14.md",
+      "sha256": "537b0243a9e57b0e5eb3d575aff20243f3a858b4d1c13e31a2ada162c6028d00"
+    },
+    {
+      "id": "A-15",
+      "source": "../../documentacion/hu_source/hus/A-15.md",
+      "sha256": "62378b7aa6b6a654ad81b4bf00260c3f6349fc62c37d4d0fe95dde06d99b7c4d"
+    },
+    {
+      "id": "A-16",
+      "source": "../../documentacion/hu_source/hus/A-16.md",
+      "sha256": "bcf8dca8ec3d986874be762316a49476c8bcf81b3827aa159f30b0503e99be94"
+    },
+    {
+      "id": "A-17",
+      "source": "../../documentacion/hu_source/hus/A-17.md",
+      "sha256": "8d7679369b626156c1e68f53ea5ed4551afb2f60a1e5daf0fad787d3c371431e"
+    },
+    {
+      "id": "A-18",
+      "source": "../../documentacion/hu_source/hus/A-18.md",
+      "sha256": "501f22f739cfd945de8b44a16c61004d4a468f2d1d6d9ed2f982082a9d1226c0"
+    },
+    {
+      "id": "A-19",
+      "source": "../../documentacion/hu_source/hus/A-19.md",
+      "sha256": "b97114ea2dbd8c24160b3d2803db5bb3f1142d1dec2697bde4d56e31f3016684"
+    },
+    {
+      "id": "A-20",
+      "source": "../../documentacion/hu_source/hus/A-20.md",
+      "sha256": "a4666f7aa3c37235e102e436b8abb9ed25f999dacdfdbcc03da4587ca2b2f76e"
+    },
+    {
+      "id": "A-21",
+      "source": "../../documentacion/hu_source/hus/A-21.md",
+      "sha256": "d8c307b4a375c52dde6b3caad253c2bbc1fd6eb7f1a41fec9541e85666c605ba"
+    },
+    {
+      "id": "A-22",
+      "source": "../../documentacion/hu_source/hus/A-22.md",
+      "sha256": "385194596df63cae351fc2fff33631b493b4f3a52a1bb6f5a067d9c839c01b63"
+    },
+    {
+      "id": "A-23",
+      "source": "../../documentacion/hu_source/hus/A-23.md",
+      "sha256": "fd1ee5c7876c444a82154cde131a912359f20c69d88208260d990445082f09d1"
+    },
+    {
+      "id": "A-24",
+      "source": "../../documentacion/hu_source/hus/A-24.md",
+      "sha256": "5799ca2e14fef78a93824ad98fd86fac8c6dce45706b3fb4640bf9cc968ad0a5"
+    },
+    {
+      "id": "A-25",
+      "source": "../../documentacion/hu_source/hus/A-25.md",
+      "sha256": "17b86679da7787b0cd6a71139d68c9f5273c907f9028147057aec92a66bb6fb6"
+    },
+    {
+      "id": "A-26",
+      "source": "../../documentacion/hu_source/hus/A-26.md",
+      "sha256": "5cee4ff58dd8f2116a933b63040f3e5aee1927843565f5c86e32ce65d3278a6a"
+    },
+    {
+      "id": "A-27",
+      "source": "../../documentacion/hu_source/hus/A-27.md",
+      "sha256": "fc5d676e5e41d0cd6f826c9dfc1a432a1939c9c3c8df3601c4f7febcc8c81b69"
+    },
+    {
+      "id": "A-28",
+      "source": "../../documentacion/hu_source/hus/A-28.md",
+      "sha256": "b1cf7360e3bbf35a4058523cae5ace592d803fe23b14f7afb8db62d8af307124"
+    },
+    {
+      "id": "A-29",
+      "source": "../../documentacion/hu_source/hus/A-29.md",
+      "sha256": "676ec2da2db658d5d8e4ad261bf6e577bbe3369b98a7d2959a4eb2ecd341be25"
+    },
+    {
+      "id": "A-30",
+      "source": "../../documentacion/hu_source/hus/A-30.md",
+      "sha256": "fa07bf33dffd151a3648ec90c6cd0087452b8c43fd08cf2518e75f9f39b82c84"
+    },
+    {
+      "id": "A-31",
+      "source": "../../documentacion/hu_source/hus/A-31.md",
+      "sha256": "b37e4274ca4d55abd5e8c02993a463175ccf1057bf03517a89e4d560be260c11"
+    },
+    {
+      "id": "A-32",
+      "source": "../../documentacion/hu_source/hus/A-32.md",
+      "sha256": "2bf127c5b830c11fc38b1d00f1281655ade6c7526c5e5e98f2731c35389e134d"
+    },
+    {
+      "id": "A-33",
+      "source": "../../documentacion/hu_source/hus/A-33.md",
+      "sha256": "424c9e79a16c233481422ddf8896627ca9ac34a9a36212ec348b64b57a954c6d"
+    },
+    {
+      "id": "A-34",
+      "source": "../../documentacion/hu_source/hus/A-34.md",
+      "sha256": "29f1037ce91d3867b90a8bd0452df66ed7db550d2109c2440c4daf3b3f931867"
+    },
+    {
+      "id": "A-35",
+      "source": "../../documentacion/hu_source/hus/A-35.md",
+      "sha256": "bcf1658b2e8989eadecb9029de29930c20f24287e19e8c436027e68e3be492e6"
+    },
+    {
+      "id": "A-36",
+      "source": "../../documentacion/hu_source/hus/A-36.md",
+      "sha256": "50b5e006a557e7896461af0cdbe373ee86cf37225ca4d8efc996f3262fe528a5"
+    },
+    {
+      "id": "A-37",
+      "source": "../../documentacion/hu_source/hus/A-37.md",
+      "sha256": "f8c339bc701e2690ff17f7984ca449c011a3f0d1037095987c2c8fcab471b623"
+    },
+    {
+      "id": "A-38",
+      "source": "../../documentacion/hu_source/hus/A-38.md",
+      "sha256": "183e36a796ea10c403490fb9a8d8b47808da090bd2d8a3564f1e14dce4fd7e61"
+    },
+    {
+      "id": "A-39",
+      "source": "../../documentacion/hu_source/hus/A-39.md",
+      "sha256": "07348df4c9103888f03e2b09c7cdfddaa79db70efee59575b121baeb38f7305b"
+    },
+    {
+      "id": "A-40",
+      "source": "../../documentacion/hu_source/hus/A-40.md",
+      "sha256": "9f3b8c03f7ea16d2d54f32ab04092dcf04a7da17204b06382ce066f6c8fa0fb5"
+    },
+    {
+      "id": "A-41",
+      "source": "../../documentacion/hu_source/hus/A-41.md",
+      "sha256": "245ae3739e9558d9e3de83f4ff8008feed84c44c18307a95da35f49cb9ae4f24"
+    },
+    {
+      "id": "A-42",
+      "source": "../../documentacion/hu_source/hus/A-42.md",
+      "sha256": "3f3a7ea8ff0005bb79d49d2c1990b6afd1af9e2d542f7f48df70f95779f3a97a"
+    },
+    {
+      "id": "A-43",
+      "source": "../../documentacion/hu_source/hus/A-43.md",
+      "sha256": "3f7b5bcec4e694727f6e89dc8afccdbbdcf7aea7524eabb4756eac4fc5b67568"
+    },
+    {
+      "id": "A-44",
+      "source": "../../documentacion/hu_source/hus/A-44.md",
+      "sha256": "96460115b1a3e390477cec9818d1cdaad0449909cf14c1be747cec33fd5fe8b1"
+    },
+    {
+      "id": "A-45",
+      "source": "../../documentacion/hu_source/hus/A-45.md",
+      "sha256": "e94f545073f46050163ecaf21923643753507d637255c2c13c23a39b2a371bc5"
+    },
+    {
+      "id": "A-46",
+      "source": "../../documentacion/hu_source/hus/A-46.md",
+      "sha256": "e388bdfe7ac3d774fc423a609d0e1754b66c016729ea134646a7da7427aff258"
+    },
+    {
+      "id": "A-47",
+      "source": "../../documentacion/hu_source/hus/A-47.md",
+      "sha256": "553eec49733981b26a7061af9c963e5325125720e09c33b9e7ce218e29f1c514"
+    },
+    {
+      "id": "A-48",
+      "source": "../../documentacion/hu_source/hus/A-48.md",
+      "sha256": "b64d0227ac6e087de06f8715efa8554afbe9659f01ce43eae87a6fe908a49bca"
+    },
+    {
+      "id": "A-49",
+      "source": "../../documentacion/hu_source/hus/A-49.md",
+      "sha256": "19b0c15f751c4240ab08523faeae9cfa87098cfd769b7881b767a6bd0cfcdabc"
+    },
+    {
+      "id": "A-50",
+      "source": "../../documentacion/hu_source/hus/A-50.md",
+      "sha256": "b18d52182685ed10757c3ea0868e1e48bf909600578d486ab4748545d0d12736"
+    },
+    {
+      "id": "A-51",
+      "source": "../../documentacion/hu_source/hus/A-51.md",
+      "sha256": "b6022969b88a1bcf1863a87222e81be514e83877f1347d551977e090fab9921f"
+    },
+    {
+      "id": "A-52",
+      "source": "../../documentacion/hu_source/hus/A-52.md",
+      "sha256": "9d18afc899030b29369de9705192e23924daf79fd743513429ed230e31775e63"
+    },
+    {
+      "id": "A-53",
+      "source": "../../documentacion/hu_source/hus/A-53.md",
+      "sha256": "dba7d8d8c3b83d3451f2c1a822376b855bf251d296061056ec258c54cd687a18"
+    },
+    {
+      "id": "A-54",
+      "source": "../../documentacion/hu_source/hus/A-54.md",
+      "sha256": "d8209804e04d99f6118821e97a3bf49df05459d41b1c2badb12eac3017ce3a4d"
+    },
+    {
+      "id": "A-55",
+      "source": "../../documentacion/hu_source/hus/A-55.md",
+      "sha256": "b6841fe4827899633b8464f2689e9e3f03a0431b6777ef81f33f1a6fa6286359"
+    },
+    {
+      "id": "A-56",
+      "source": "../../documentacion/hu_source/hus/A-56.md",
+      "sha256": "a43f4f49cdd0a8212bf0c7a7a37889e10057585374d741717a0592e814e8266b"
+    },
+    {
+      "id": "A-57",
+      "source": "../../documentacion/hu_source/hus/A-57.md",
+      "sha256": "9b9824afb8c71e3a750b8636d425ea9770ff8b501b88cd0534d6fa9eb786414d"
+    },
+    {
+      "id": "A-58",
+      "source": "../../documentacion/hu_source/hus/A-58.md",
+      "sha256": "afdd012c5abf987a08a6378427a0b78fda90a2ce2ac3d22e8785fd2ae2fa62e5"
+    },
+    {
+      "id": "A-59",
+      "source": "../../documentacion/hu_source/hus/A-59.md",
+      "sha256": "3e86e6f0f9e54f16936d0380392e883e91108d7fba0cfcf8acbcbcaeb5021844"
+    },
+    {
+      "id": "A-60",
+      "source": "../../documentacion/hu_source/hus/A-60.md",
+      "sha256": "4ed8ca83ecfe9014652f87c56069234bb6f0e035f31c2982e4ebb48cbacd0e32"
+    },
+    {
+      "id": "A-61",
+      "source": "../../documentacion/hu_source/hus/A-61.md",
+      "sha256": "5466bd31c1565d7233e9c93fb62cf7fbf1fb711fb92936ccbe366a01a4a3cc36"
+    },
+    {
+      "id": "A-62",
+      "source": "../../documentacion/hu_source/hus/A-62.md",
+      "sha256": "2f371c9cbd5ef23e9262434d48199e0bcdd41dc1752cb1171de1199e53b0faac"
+    },
+    {
+      "id": "A-63",
+      "source": "../../documentacion/hu_source/hus/A-63.md",
+      "sha256": "af4637ea0b08d0140bdc25d159ebed7d09d4d6ef4937734aa1a71471d990fcc1"
+    },
+    {
+      "id": "A-64",
+      "source": "../../documentacion/hu_source/hus/A-64.md",
+      "sha256": "33c19a206fd8793085ab0f1de72c651874a2e0cb8b9875cdc4d9e302de32e835"
+    },
+    {
+      "id": "A-65",
+      "source": "../../documentacion/hu_source/hus/A-65.md",
+      "sha256": "eff6d1eeca930096c475ab20e00f30c9544c2652dc8dfe3e33feec2fe7f868f6"
+    },
+    {
+      "id": "A-66",
+      "source": "../../documentacion/hu_source/hus/A-66.md",
+      "sha256": "2f7702d0abcdb60e52a943a360771a90217dc8c311b1705180577240fed93cd6"
+    },
+    {
+      "id": "A-67",
+      "source": "../../documentacion/hu_source/hus/A-67.md",
+      "sha256": "591d04564d9efbcc1d7e7d2ef93a16f74730394a5f7178201180c3dc054e0870"
+    },
+    {
+      "id": "A-68",
+      "source": "../../documentacion/hu_source/hus/A-68.md",
+      "sha256": "64304383e44b83bf593ddc421cbeef092b29cbe422a7aaa9342ca72bd821f82b"
+    },
+    {
+      "id": "A-69",
+      "source": "../../documentacion/hu_source/hus/A-69.md",
+      "sha256": "17298458611f1dee4eb9877d3a53f746814b2ec749d71650075952bf67b78831"
+    },
+    {
+      "id": "A-70",
+      "source": "../../documentacion/hu_source/hus/A-70.md",
+      "sha256": "a7e74be3e7c3dede4b3fc20a6798097a0a02503ff2eb7416bb96f8b0090fe760"
+    },
+    {
+      "id": "A-71",
+      "source": "../../documentacion/hu_source/hus/A-71.md",
+      "sha256": "40ec23485ecdefb440f89ce1436fdd2ccd0ade62984801ce921caed1c3b4504f"
+    },
+    {
+      "id": "A-72",
+      "source": "../../documentacion/hu_source/hus/A-72.md",
+      "sha256": "3733c466c13eb95fb58a6da1962a5f8b3b82521dd609ff0c57dfa9bc242d3883"
+    },
+    {
+      "id": "A-73",
+      "source": "../../documentacion/hu_source/hus/A-73.md",
+      "sha256": "1643019d5373174e9407866ccb4e68bc5553a8ab24ca41b3ece301e9102852d1"
+    },
+    {
+      "id": "A-74",
+      "source": "../../documentacion/hu_source/hus/A-74.md",
+      "sha256": "b34fb9a9924004f46d551face7fbba18fa882fe2150362588f0385e0919876ae"
+    },
+    {
+      "id": "A-75",
+      "source": "../../documentacion/hu_source/hus/A-75.md",
+      "sha256": "fd9b8c780a6390f0d43796411959073b36c086433f8b9cc6c5d3a2f3dfd7aefb"
+    },
+    {
+      "id": "A-76",
+      "source": "../../documentacion/hu_source/hus/A-76.md",
+      "sha256": "2607bedd2129d7f0d2315ce01b4a00919ef8b80f7847fc5991842a4f8934778a"
+    },
+    {
+      "id": "A-77",
+      "source": "../../documentacion/hu_source/hus/A-77.md",
+      "sha256": "fb9efbc1e1bdc32c30c0281f8d67aebf3c13d14f3577694f81a3dd26874d4f39"
+    },
+    {
+      "id": "A-78",
+      "source": "../../documentacion/hu_source/hus/A-78.md",
+      "sha256": "2d297a4e4bddf7f45b977fc2f2a93be92d5edc8e881f8fc7089dc142ff4a13d8"
+    },
+    {
+      "id": "A-79",
+      "source": "../../documentacion/hu_source/hus/A-79.md",
+      "sha256": "e79b3fbb2b7c3bfc72c6b712029d77a2570d50a3e387fb48aa0e0b3d400371f0"
+    },
+    {
+      "id": "A-80",
+      "source": "../../documentacion/hu_source/hus/A-80.md",
+      "sha256": "abd523e227740f6ed86fc37312f1d7f8200fac22340c42036a02b228f807e5d0"
+    },
+    {
+      "id": "A-81",
+      "source": "../../documentacion/hu_source/hus/A-81.md",
+      "sha256": "67434859168cb79f2764ee572d7e25540f5c33c49528b74dee11aa95aaae8eae"
+    },
+    {
+      "id": "A-82",
+      "source": "../../documentacion/hu_source/hus/A-82.md",
+      "sha256": "66ef5fb539b78f142ef689031c6d2f524e87db70aab964a550195b873bf24a7c"
+    },
+    {
+      "id": "A-83",
+      "source": "../../documentacion/hu_source/hus/A-83.md",
+      "sha256": "3ec7c4c81f314bcc8302e9cfda556a8356ee8c4604e111cbb347f4d6be5e821a"
+    },
+    {
+      "id": "A-84",
+      "source": "../../documentacion/hu_source/hus/A-84.md",
+      "sha256": "c995cd4f98acffe9180e8c1834a0f485956ad3d3c3a459bcc61ab72313645dd5"
+    },
+    {
+      "id": "A-85",
+      "source": "../../documentacion/hu_source/hus/A-85.md",
+      "sha256": "954c6a6595222d6003f43bfcbe5197373af1cb91843731584f811bd2f729cb53"
+    },
+    {
+      "id": "A-86",
+      "source": "../../documentacion/hu_source/hus/A-86.md",
+      "sha256": "84cdd4b1e1bdbb4a123cc56d197c9f447451d2ee4860fc8d2c59ea1dcf726917"
+    },
+    {
+      "id": "A-87",
+      "source": "../../documentacion/hu_source/hus/A-87.md",
+      "sha256": "3a8b439ddef8e5c1a4ab66c96a6ee0f9e563de213161cdcb2163dda90297a617"
+    },
+    {
+      "id": "T-01",
+      "source": "../../documentacion/hu_source/hus/T-01.md",
+      "sha256": "479940eccb1238af2c04ebe73ed5943735e5b678e7123cb76d66a0671228758f"
+    },
+    {
+      "id": "T-02",
+      "source": "../../documentacion/hu_source/hus/T-02.md",
+      "sha256": "166a231656a5447c485ed403fc4231d77bf060f70bcd2ff5baa52837726ed330"
+    },
+    {
+      "id": "T-03",
+      "source": "../../documentacion/hu_source/hus/T-03.md",
+      "sha256": "7451b154ee02b0a30f23c206f3130dda6b3a68d63c1f29a82522f1b8cd8fc396"
+    },
+    {
+      "id": "T-05",
+      "source": "../../documentacion/hu_source/hus/T-05.md",
+      "sha256": "b83eecbfcebab5d5d7c6d8c471d440132a6e04e094b4159e8ccf6d1c7f246fee"
+    },
+    {
+      "id": "T-06",
+      "source": "../../documentacion/hu_source/hus/T-06.md",
+      "sha256": "c1fc5d09311c408033d9488d4b44d7c0c8b3272a46e8e0dedf8f9f64fcb67d56"
+    },
+    {
+      "id": "T-07",
+      "source": "../../documentacion/hu_source/hus/T-07.md",
+      "sha256": "f4a6f3880e2d9ea0b0ac590618da7628d3878e197019c0af0fc827e9d43f94e5"
+    },
+    {
+      "id": "T-08",
+      "source": "../../documentacion/hu_source/hus/T-08.md",
+      "sha256": "5f1b23921c63d91f35e78390d9064ec1d562e57529ec960846c4181739ee391c"
+    },
+    {
+      "id": "T-09",
+      "source": "../../documentacion/hu_source/hus/T-09.md",
+      "sha256": "7ec8cdce3e71725fe2bbd91991808b057a09798ff97c3e1b617193ac32304376"
+    },
+    {
+      "id": "T-10",
+      "source": "../../documentacion/hu_source/hus/T-10.md",
+      "sha256": "b32252b2836993a82b7a09b273602f1f8bb1c41d38a7f9ec612bc3f4a73e6f74"
+    },
+    {
+      "id": "T-11",
+      "source": "../../documentacion/hu_source/hus/T-11.md",
+      "sha256": "2a7f3126be9eb5d346c0a2167c47264bd74986320485c38113f433be3286e55f"
+    },
+    {
+      "id": "T-12",
+      "source": "../../documentacion/hu_source/hus/T-12.md",
+      "sha256": "b630de3bb79c063a13ee514d91eab74ce7de480dc7366a231768e9362a383416"
+    },
+    {
+      "id": "T-13",
+      "source": "../../documentacion/hu_source/hus/T-13.md",
+      "sha256": "f22b4b0882a36b823d1772d505adfc02b18e2acf46f166eea80c907462935b13"
+    },
+    {
+      "id": "T-14",
+      "source": "../../documentacion/hu_source/hus/T-14.md",
+      "sha256": "4ed9e5cbae2fe33cd9db57716f0a8dcb669503dc6158b0a6bf18001d7465c1fb"
+    },
+    {
+      "id": "T-15",
+      "source": "../../documentacion/hu_source/hus/T-15.md",
+      "sha256": "f8586abd734f563ccde4bf13575fabee85ebc30d28ac1a2bda2688593d958cd5"
+    },
+    {
+      "id": "T-16",
+      "source": "../../documentacion/hu_source/hus/T-16.md",
+      "sha256": "ef6baec40dbda4d63327122c13a1a3a3c968aed79c45d26364fb27e1f4424bbe"
+    },
+    {
+      "id": "T-17",
+      "source": "../../documentacion/hu_source/hus/T-17.md",
+      "sha256": "31cf2fbb5ddf732bf3cdb7b6b006e4db6a757987921e3c2af67065531ef3423b"
+    },
+    {
+      "id": "T-18",
+      "source": "../../documentacion/hu_source/hus/T-18.md",
+      "sha256": "15b5fc628adae507b27954238af689a39b88c1852e32702e9b424118478550a1"
+    },
+    {
+      "id": "T-19",
+      "source": "../../documentacion/hu_source/hus/T-19.md",
+      "sha256": "9ca907528b23745ce1c16159ae8b4cf6d41a3262e9311896e240b6e1cc707292"
+    },
+    {
+      "id": "T-20",
+      "source": "../../documentacion/hu_source/hus/T-20.md",
+      "sha256": "1d9d106306a82f22bd7a70cd4387e43e2fce1e7973c09322063dcee4853edbc1"
+    },
+    {
+      "id": "T-21",
+      "source": "../../documentacion/hu_source/hus/T-21.md",
+      "sha256": "804b510539508253ec0526a047263228a3fb424d6e6860fb4ca5b2468bf00cc2"
+    },
+    {
+      "id": "T-22",
+      "source": "../../documentacion/hu_source/hus/T-22.md",
+      "sha256": "3b0a1e0908dc248ecf0194d071583b2a1de862cc0357c4d058ed6c67e5904542"
+    },
+    {
+      "id": "T-23",
+      "source": "../../documentacion/hu_source/hus/T-23.md",
+      "sha256": "45f134276e7fdfaeeabfb3199e4d781379957f657d01625e7e8c3bb9e04bb0c9"
+    },
+    {
+      "id": "T-24",
+      "source": "../../documentacion/hu_source/hus/T-24.md",
+      "sha256": "d0688607364e3ccb68f61ce10e7681702eb8a901fa8701674400dac60d2829da"
+    },
+    {
+      "id": "T-25",
+      "source": "../../documentacion/hu_source/hus/T-25.md",
+      "sha256": "a55e01523ebd2cbd2c4e195328d5e134c5d465d0b1ccf12ea4709fc5d222d2a4"
+    },
+    {
+      "id": "T-26",
+      "source": "../../documentacion/hu_source/hus/T-26.md",
+      "sha256": "657d1df453a40c3ececfd396204901e2aad7f946a0d9118208094921f3e7ca69"
+    },
+    {
+      "id": "T-27",
+      "source": "../../documentacion/hu_source/hus/T-27.md",
+      "sha256": "e397ad492b190f7bc8a453429b841d1091de012dcc88593b6c65ca3aaf2642ea"
+    },
+    {
+      "id": "T-28",
+      "source": "../../documentacion/hu_source/hus/T-28.md",
+      "sha256": "226b4c5c496e72f5c89586a40c0c8eab660ed41b60aa4fd4c9782c61780b3595"
+    },
+    {
+      "id": "T-29",
+      "source": "../../documentacion/hu_source/hus/T-29.md",
+      "sha256": "6aa29def3fc6e93d534982566cde28c128eef25070f92e3b82894409083a6e69"
+    },
+    {
+      "id": "T-30",
+      "source": "../../documentacion/hu_source/hus/T-30.md",
+      "sha256": "c3ed53d7fac1f7abd1033ecd9edc932c1c56750212993e5f01d2ddb6eaf9ea7b"
+    },
+    {
+      "id": "T-31",
+      "source": "../../documentacion/hu_source/hus/T-31.md",
+      "sha256": "3df1e462941c42e8ceb20bda2496f1803f0539adf697fe3f3fc098756068065a"
+    }
+  ]
+}

@@ -21,6 +21,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Herramientas locales y exportaciones de terceros; no forman parte del código de la aplicación.
+    ".local-storage/**",
+    "__pycache__/**",
   ]),
 ]);
 
