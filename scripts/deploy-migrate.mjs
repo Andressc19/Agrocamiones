@@ -11,7 +11,8 @@ const environment = process.env.VERCEL_ENV;
 if (environment !== "production") {
   console.log("Las vistas previas no migran la base de producción. Configura una base separada para probar cambios de esquema.");
 } else {
-  const configuredUrl = process.env.DATABASE_URL_UNPOOLED || process.env.POSTGRES_URL_NON_POOLING || process.env.DATABASE_URL;
+  // Migra la misma base que usa la aplicación, sin elegir variables de otra integración.
+  const configuredUrl = process.env.DATABASE_URL;
   if (!configuredUrl) throw Error("Falta DATABASE_URL para migrar producción.");
   const migrationUrl = new URL(configuredUrl);
   // Neon usa el mismo endpoint sin -pooler para conexiones directas; los locks de sesión
