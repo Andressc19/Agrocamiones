@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { PermissionGate } from "@/components/layout/admin-access";
 import Link from "next/link";
 import Image from "next/image";
 import { Box, Search, LayoutGrid } from "lucide-react";
@@ -19,7 +20,7 @@ export default function ProductsPage({ searchParams }: { searchParams: SearchPar
     <main className={`admin-page-content product-browser-page ${styles.page}`}>
       <section className="welcome-row product-browser-heading">
         <div><h1>Productos</h1></div>
-        <Link className="primary-button" href="/admin/products/new"><span aria-hidden="true">＋</span>Agregar producto</Link>
+        <PermissionGate permission="productos.crear"><Link className="primary-button" href="/admin/products/new"><span aria-hidden="true">＋</span>Agregar producto</Link></PermissionGate>
       </section>
       <Suspense fallback={<ProductBrowserFallback />}>
         <ProductBrowser searchParams={searchParams} />

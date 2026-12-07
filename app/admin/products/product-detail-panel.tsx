@@ -1,5 +1,7 @@
 "use client";
 
+import { PermissionGate } from "@/components/layout/admin-access";
+
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -87,7 +89,7 @@ export function ProductDetailPanel({ product }: { product: ProductDetail }) {
           ))}
         </div>
 
-        <div className={styles.footer}><Link className={styles.editButton} href={`/admin/products/${product.id}/edit`}><Pencil aria-hidden="true" />Editar producto</Link></div>
+        <PermissionGate permission="productos.editar"><div className={styles.footer}><Link className={styles.editButton} href={`/admin/products/${product.id}/edit`}><Pencil aria-hidden="true" />Editar producto</Link></div></PermissionGate>
       </div>
     </dialog>
   );

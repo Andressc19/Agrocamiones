@@ -157,7 +157,7 @@ export function AppSidebar({
         <div className="sidebar-user-card">
           <div className="sidebar-user-summary">
             <div className="avatar avatar-admin">{user.initials || "AD"}</div>
-            <div className="user-meta"><strong>{user.name}</strong><span>{user.email}</span></div>
+            <div className="user-meta"><strong>{user.name}</strong><span title={user.email}>{user.email}</span></div>
           </div>
           <button className="sidebar-logout" type="button" onClick={onSignOut} disabled={signingOut} title={collapsed ? "Cerrar sesión" : undefined}>
             <LogOut aria-hidden="true" />

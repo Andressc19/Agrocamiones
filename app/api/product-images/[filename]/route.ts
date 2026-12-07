@@ -1,6 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { headers } from "next/headers";
-import { auth } from "@/lib/auth";
+import { getAdministrativeAccess } from "@/lib/users/access";
 import { db } from "@/lib/db";
 import { productImages, products } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
@@ -18,8 +17,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ fil
     .where(eq(productImages.storageKey, filename))
     .limit(1);
   if (!publishedImage?.isPublished) {
-    const session = await auth.api.getSession({ headers: await headers() });
-    if (!session || session.user.role !== "admin") return new Response("No autorizado", { status: 401 });
+    const access = await getAdministrativeAccess();
+    const allowed = access && (access.isOwner || access.permissions.includes("cotizaciones.ver") || publishedImage && access.permissions.includes("productos.ver"));
+    if (!allowed) return new Response("No autorizado", { status: 401 });
   }
 
   try {

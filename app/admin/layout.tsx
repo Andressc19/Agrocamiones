@@ -1,9 +1,8 @@
 import type { ReactNode } from "react";
 import { Suspense } from "react";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
 import { AdminLayout } from "./admin-layout";
+import { getAdministrativeAccess } from "@/lib/users/access";
 
 export default function AdminRouteLayout({
   children,
@@ -16,13 +15,14 @@ export default function AdminRouteLayout({
 }
 
 async function AdminGuard({ children }: Readonly<{ children: ReactNode }>) {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const access = await getAdministrativeAccess();
+  const session = access?.session;
 
   if (!session) {
     redirect("/login");
   }
 
-  if (session.user.role !== "admin") {
+  if (!access) {
     redirect("/login?access=denied");
   }
 
@@ -32,5 +32,5 @@ async function AdminGuard({ children }: Readonly<{ children: ReactNode }>) {
     .map((part) => part[0]?.toUpperCase() ?? "")
     .join("");
 
-  return <AdminLayout initials={initials} userEmail={session.user.email}>{children}</AdminLayout>;
+  return <AdminLayout initials={initials} userEmail={session.user.email} permissions={access.permissions} isOwner={access.isOwner} roleName={access.roleName}>{children}</AdminLayout>;
 }

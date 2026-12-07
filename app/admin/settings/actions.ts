@@ -1,11 +1,10 @@
 "use server";
 
-// Acciones de servidor para administrar categorías y marcas. Solo un administrador puede usarlas.
+// Acciones de servidor para administrar categorías y marcas. Requieren permiso de edición de configuración.
 
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
-import { auth } from "@/lib/auth";
+import { getAdministrativeAccess } from "@/lib/users/access";
 import { isCategoryIconName } from "@/lib/catalog/category-icons";
 import { db } from "@/lib/db";
 import { brands, categories } from "@/lib/db/schema";
@@ -30,12 +29,12 @@ function isUniqueViolation(error: unknown) {
 }
 
 /**
- * La verificación de rol vive aquí, en el servidor. Ocultar el botón en la pantalla no basta:
+ * La verificación de permisos vive aquí, en el servidor. Ocultar el botón en la pantalla no basta:
  * cualquiera puede llamar a una Server Action con una petición hecha a mano.
  */
-async function isAdmin() {
-  const session = await auth.api.getSession({ headers: await headers() });
-  return Boolean(session && session.user.role === "admin");
+async function canEditSettings() {
+  const access = await getAdministrativeAccess();
+  return Boolean(access?.permissions.includes("configuracion.editar"));
 }
 
 function readKind(formData: FormData): CatalogKind | null {
@@ -83,7 +82,7 @@ async function findByNormalizedName(kind: CatalogKind, normalizedName: string) {
 
 /** Crea una categoría (con ícono opcional) o una marca (con imagen opcional), activa. Rechaza nombres repetidos. Solo admin. */
 export async function createCatalogItem(_previous: SettingsState, formData: FormData): Promise<SettingsState> {
-  if (!(await isAdmin())) return { error: "Tu sesión no tiene permiso para cambiar la configuración." };
+  if (!(await canEditSettings())) return { error: "Tu sesión no tiene permiso para cambiar la configuración." };
   const kind = readKind(formData);
   if (!kind) return { error: "Actualiza la página e inténtalo de nuevo." };
   const { name, normalizedName } = cleanName(formData);
@@ -130,7 +129,7 @@ export async function createCatalogItem(_previous: SettingsState, formData: Form
  * Si no se sube una imagen nueva, la marca conserva la que tenía. Solo admin.
  */
 export async function updateCatalogItem(_previous: SettingsState, formData: FormData): Promise<SettingsState> {
-  if (!(await isAdmin())) return { error: "Tu sesión no tiene permiso para cambiar la configuración." };
+  if (!(await canEditSettings())) return { error: "Tu sesión no tiene permiso para cambiar la configuración." };
   const kind = readKind(formData);
   const id = formData.get("id");
   if (!kind || typeof id !== "string" || !uuidPattern.test(id)) return { error: "Actualiza la página e inténtalo de nuevo." };
@@ -192,7 +191,7 @@ export async function updateCatalogItem(_previous: SettingsState, formData: Form
  * teniendo sentido), pero deja de aparecer para elegirla en productos nuevos.
  */
 export async function setCatalogItemActive(_previous: SettingsState, formData: FormData): Promise<SettingsState> {
-  if (!(await isAdmin())) return { error: "Tu sesión no tiene permiso para cambiar la configuración." };
+  if (!(await canEditSettings())) return { error: "Tu sesión no tiene permiso para cambiar la configuración." };
   const kind = readKind(formData);
   const id = formData.get("id");
   const active = formData.get("active");

@@ -2,11 +2,10 @@
 
 import { and, eq, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { productImageStorage } from "@/lib/storage/product-images";
 import { PRODUCT_IMAGE_MAX_COUNT, PRODUCT_IMAGE_MAX_TOTAL_BYTES } from "@/lib/storage/product-image-limits";
-import { auth } from "@/lib/auth";
+import { getAdministrativeAccess } from "@/lib/users/access";
 import { db } from "@/lib/db";
 import { richTextToPlainText, sanitizeRichTextHtml } from "@/lib/utils/rich-text";
 import {
@@ -193,8 +192,9 @@ export async function createProduct(
   _previousState: CreateProductState,
   formData: FormData,
 ): Promise<CreateProductState> {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session || session.user.role !== "admin") {
+  const access = await getAdministrativeAccess();
+  const session = access?.session;
+  if (!session || !access?.permissions.includes("productos.crear")) {
     return { error: "Tu sesión no tiene permiso para registrar productos." };
   }
 
@@ -285,8 +285,9 @@ export async function updateProduct(
   _previousState: CreateProductState,
   formData: FormData,
 ): Promise<CreateProductState> {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session || session.user.role !== "admin") {
+  const access = await getAdministrativeAccess();
+  const session = access?.session;
+  if (!session || !access?.permissions.includes("productos.editar")) {
     return { error: "Tu sesión no tiene permiso para editar productos." };
   }
 

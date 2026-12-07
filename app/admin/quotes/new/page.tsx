@@ -1,3 +1,4 @@
+import { requirePermission } from "@/lib/users/access";
 import { Suspense } from "react";
 import { getQuoteFormOptions } from "@/lib/quotes/queries";
 import { defaultQuoteValidUntil } from "@/lib/quotes/status";
@@ -20,6 +21,7 @@ export default function NewQuotePage() {
 }
 
 async function NewQuoteForm() {
+  await requirePermission("cotizaciones.crear");
   const options = await getQuoteFormOptions();
   return <QuoteForm products={options.products} currencies={options.currencies} defaultValidUntil={defaultQuoteValidUntil()} />;
 }

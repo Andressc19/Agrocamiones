@@ -1,9 +1,11 @@
+import { requirePermission } from "@/lib/users/access";
 import { asc, desc, eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { currencies, products, quoteItems, quotes } from "@/lib/db/schema";
 
 /** Lista las cotizaciones de la más reciente a la más antigua, para el panel. */
 export async function listQuotes() {
+  await requirePermission("cotizaciones.ver");
   return db.select({
     id: quotes.id,
     number: quotes.number,
@@ -18,6 +20,7 @@ export async function listQuotes() {
 
 /** Busca una cotización con sus líneas por su id. Para el panel (incluye el token del link). */
 export async function getQuoteById(id: string) {
+  await requirePermission("cotizaciones.ver");
   return db.query.quotes.findFirst({
     where: eq(quotes.id, id),
     with: { items: { orderBy: [asc(quoteItems.sortOrder)] } },
@@ -57,6 +60,7 @@ export async function getQuoteByToken(token: string) {
  * esto solo se usa en el panel, nunca en páginas públicas.
  */
 export async function getQuoteFormOptions() {
+  await requirePermission("cotizaciones.ver");
   const [productOptions, currencyOptions] = await Promise.all([
     db.select({
       id: products.id,

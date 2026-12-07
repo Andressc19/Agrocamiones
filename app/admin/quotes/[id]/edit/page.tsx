@@ -1,3 +1,4 @@
+import { requirePermission } from "@/lib/users/access";
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { getQuoteById, getQuoteFormOptions } from "@/lib/quotes/queries";
@@ -17,6 +18,7 @@ export default function EditQuotePage({ params }: EditQuotePageProps) {
 }
 
 async function EditQuoteContent({ params }: EditQuotePageProps) {
+  await requirePermission("cotizaciones.editar");
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const [quote, options] = await Promise.all([getQuoteById(id), getQuoteFormOptions()]);

@@ -1,3 +1,4 @@
+import { requirePermission } from "@/lib/users/access";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { ProductForm, type EditableProduct } from "../../new/product-form";
@@ -16,6 +17,7 @@ export default function EditProductPage({ params }: EditProductPageProps) {
 }
 
 async function EditProductFormContent({ params }: EditProductPageProps) {
+  await requirePermission("productos.editar");
   const { id } = await params;
   const [product, options] = await Promise.all([getProductForEdit(id), getProductCatalogOptions()]);
   if (!product) notFound();

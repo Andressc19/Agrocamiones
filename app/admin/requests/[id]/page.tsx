@@ -1,9 +1,8 @@
 import { Suspense } from "react";
 import Image from "next/image";
-import { headers } from "next/headers";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
-import { auth } from "@/lib/auth";
+import { requirePermission } from "@/lib/users/access";
 import { db } from "@/lib/db";
 import { quoteRequests } from "@/lib/db/schema";
 
@@ -12,8 +11,7 @@ export default function RequestPage({ params }: { params: Promise<{ id: string }
 }
 
 async function RequestContent({ params }: { params: Promise<{ id: string }> }) {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session || session.user.role !== "admin") redirect("/login");
+  await requirePermission("cotizaciones.ver");
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const [request] = await db.select().from(quoteRequests).where(eq(quoteRequests.id, id));
