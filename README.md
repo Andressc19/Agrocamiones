@@ -63,7 +63,15 @@ Esta preparación no modifica bases que ya tienen `normalized_name`, ni reescrib
 
 Para explorar las tablas, conecta DBeaver a `localhost:5432` con los valores de `.env.example`. `npm run db:down` detiene el contenedor y conserva los datos; no uses `docker compose down -v` salvo que quieras borrar la base local completa.
 
-En un despliegue futuro se podrá usar cualquier PostgreSQL administrado configurando `DATABASE_URL` por entorno. No copies la URL de producción al `.env` local. El archivo `.env` está excluido de Git y `.env.example` usa credenciales solo para desarrollo.
+Vercel está conectado al repositorio: los cambios en `master` publican producción y los PR generan vistas previas. Configura `DATABASE_URL` de Neon, `APP_URL`, `BETTER_AUTH_URL` y `BETTER_AUTH_SECRET` por entorno en Vercel. No copies los secretos de producción al `.env` local.
+
+`vercel.json` ejecuta `npm run deploy:build`: auditorías, pruebas de permisos y perfil, migraciones pendientes y compilación. Una migración fallida detiene la publicación. Las migraciones se serializan con un bloqueo de PostgreSQL y Drizzle registra las aplicadas para no repetirlas. No se cargan datos de ejemplo automáticamente.
+
+Solo `VERCEL_ENV=production` ejecuta migraciones. Las vistas previas no modifican el esquema de producción: para probar un PR con migraciones configura una rama/base Neon independiente en el entorno Preview y aplícalas allí antes de probarlo. No uses la base de producción para experimentar con esquemas de ramas.
+
+GitHub Actions ejecuta las auditorías, pruebas y compilación en los PR y en `master`; también aplica las migraciones dos veces en PostgreSQL desechable para comprobar la instalación y la repetición. No requiere secretos de producción. En GitHub se puede configurar `checks` como comprobación obligatoria antes de fusionar.
+
+Las migraciones deben ser compatibles con la versión anterior, que permanece activa durante el build. Un build fallido después de migrar no revierte el esquema. Los cambios destructivos requieren una entrega separada y revisión. Para bases legadas, la preparación de categorías puede guardar un respaldo en el filesystem del build; ese almacenamiento no es persistente, por lo que debe hacerse un respaldo externo antes de consolidar datos importantes.
 
 ## Trabajo entre desarrolladores
 
@@ -96,7 +104,7 @@ Antes de integrar, actualiza tu rama desde `origin/master`, resuelve los conflic
 
 Antes de cambiar una regla del negocio, revisa las historias y decisiones. Protege cada operación del servidor según el rol y no expongas precios internos al cliente. Usa commits pequeños con Conventional Commits, por ejemplo `feat(catalog): manage categories`.
 
-Las imágenes se guardan localmente durante el desarrollo; antes del despliegue habrá que conectarlas a Vercel Blob. Vercel todavía no está conectado.
+Las imágenes subidas desde la aplicación se guardan localmente durante el desarrollo; para conservarlas en Vercel hay que conectarlas a almacenamiento persistente. Las imágenes de ejemplo incluidas en `public/tienda` sí forman parte del despliegue.
 
 ## Checkout de revisión
 
