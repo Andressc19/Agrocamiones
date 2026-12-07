@@ -24,6 +24,9 @@ import {
 export const user = pgTable("user", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
+  firstName: varchar("first_name", { length: 100 }),
+  lastName: varchar("last_name", { length: 100 }),
+  phone: varchar("phone", { length: 40 }),
   email: text("email").notNull().unique(),
   emailVerified: boolean("email_verified").default(false).notNull(),
   image: text("image"),
@@ -474,3 +477,29 @@ export const quoteRequests = pgTable("quote_requests", {
   photos: jsonb("photos").$type<{ url: string; storageKey: string }[]>().notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 }, (table) => [index("quote_requests_phone_created_idx").on(table.customerPhone, table.createdAt)]);
+/** Roles del equipo interno; el administrador principal conserva su rol fijo. */
+export const administrativeRoles = pgTable("administrative_roles", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  name: varchar("name", { length: 80 }).notNull(),
+  permissions: jsonb("permissions").$type<string[]>().notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => [uniqueIndex("administrative_roles_name_unique").on(sql`lower(trim(${table.name}))`)]);
+
+/** Alta previa a la activación: nunca conserva el token de invitación en claro. */
+export const administrativeMembers = pgTable("administrative_members", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  name: varchar("name", { length: 200 }).notNull(),
+  firstName: varchar("first_name", { length: 100 }),
+  lastName: varchar("last_name", { length: 100 }),
+  phone: varchar("phone", { length: 40 }),
+  email: varchar("email", { length: 200 }).notNull().unique(),
+  roleId: uuid("role_id").notNull().references(() => administrativeRoles.id, { onDelete: "restrict" }),
+  userId: text("user_id").unique().references(() => user.id, { onDelete: "restrict" }),
+  status: varchar("status", { length: 16 }).$type<"pending" | "active" | "blocked">().notNull().default("pending"),
+  invitationHash: text("invitation_hash").unique(),
+  invitationExpiresAt: timestamp("invitation_expires_at", { withTimezone: true }),
+  lastSentAt: timestamp("last_sent_at", { withTimezone: true }),
+  createdBy: text("created_by").notNull().references(() => user.id, { onDelete: "restrict" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  activatedAt: timestamp("activated_at", { withTimezone: true }),
+});

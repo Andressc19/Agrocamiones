@@ -64,6 +64,20 @@
       "when": 1796590152837,
       "tag": "0008_split_request_customer_name",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796613923779,
+      "tag": "0009_administrative_roles_and_invitations",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796618045385,
+      "tag": "0010_administrative_user_profile",
+      "breakpoints": true
     }
   ]
 }

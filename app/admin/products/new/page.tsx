@@ -1,3 +1,4 @@
+import { requirePermission } from "@/lib/users/access";
 import { Suspense } from "react";
 import { ProductForm } from "./product-form";
 import { getProductCatalogOptions } from "@/lib/catalog/queries";
@@ -17,6 +18,7 @@ function ProductFormFallback() {
 }
 
 async function ProductFormContent() {
+  await requirePermission("productos.crear");
   const options = await getProductCatalogOptions();
   return <ProductForm {...options} />;
 }

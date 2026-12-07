@@ -1,0 +1,9 @@
+.pagination { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 4px; max-width: 100%; }
+.item { display: flex; align-items: center; gap: 4px; }
+.pagination a, .disabled, .ellipsis { display: inline-flex; min-width: 44px; min-height: 44px; justify-content: center; align-items: center; border: 1px solid #dce3e9; background: #fff; color: #526477; font-size: .875rem; line-height: 1; }
+.pagination a:hover { border-color: #0d3158; background: #f0f5fa; color: #0d3158; }
+.pagination a[aria-current="page"] { border-color: #0d3158; background: #0d3158; color: #fff; font-weight: 600; }
+.pagination a:focus-visible { outline: 2px solid #0070f3; outline-offset: 2px; }
+.disabled { color: #98a2b3; background: #f8fafb; }
+.ellipsis { min-width: 20px; border-color: transparent; background: transparent; }
+.pagination svg { width: 18px; height: 18px; }

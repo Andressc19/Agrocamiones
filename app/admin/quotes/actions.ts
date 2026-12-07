@@ -3,13 +3,12 @@
 import { randomBytes } from "node:crypto";
 import { and, eq, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
+import { getAdministrativeAccess } from "@/lib/users/access";
+import type { StaffPermission } from "@/lib/users/permissions";
 import { db } from "@/lib/db";
 import { currencies, products, quoteItems, quotes } from "@/lib/db/schema";
 import { centsToNumeric, parsePriceToCents, ZERO_CENTS } from "@/lib/quotes/money";
-import { canManageQuotes } from "@/lib/quotes/status";
 import type { QuoteFormState } from "./types";
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -35,9 +34,9 @@ function textValue(formData: FormData, name: string) {
 }
 
 /** Sesión del usuario si puede administrar cotizaciones; null si no. */
-async function getQuoteManager() {
-  const session = await auth.api.getSession({ headers: await headers() });
-  return session && canManageQuotes(session.user.role) ? session : null;
+async function getQuoteManager(permission: StaffPermission) {
+  const access = await getAdministrativeAccess();
+  return access?.permissions.includes(permission) ? access.session : null;
 }
 
 /** Lee y valida el formulario de cotización. Los nombres y SKU no se leen del formulario: se copian del producto en el servidor. */
@@ -152,7 +151,7 @@ function knownSaveError(error: unknown): QuoteFormState | null {
 
 /** Crea una cotización pendiente con su link secreto y redirige a su detalle. */
 export async function createQuote(_previous: QuoteFormState, formData: FormData): Promise<QuoteFormState> {
-  const session = await getQuoteManager();
+  const session = await getQuoteManager("cotizaciones.crear");
   if (!session) return { error: "Tu sesión no tiene permiso para crear cotizaciones." };
   const input = parseQuoteInput(formData);
   if (!("items" in input)) return input;
@@ -188,7 +187,7 @@ export async function createQuote(_previous: QuoteFormState, formData: FormData)
 
 /** Edita una cotización pendiente y vigente. El link del cliente no cambia. */
 export async function updateQuote(_previous: QuoteFormState, formData: FormData): Promise<QuoteFormState> {
-  const session = await getQuoteManager();
+  const session = await getQuoteManager("cotizaciones.editar");
   if (!session) return { error: "Tu sesión no tiene permiso para editar cotizaciones." };
   const quoteId = textValue(formData, "quoteId");
   if (!uuidPattern.test(quoteId)) return { error: "No se pudo identificar la cotización. Vuelve al listado." };
@@ -229,7 +228,7 @@ export async function updateQuote(_previous: QuoteFormState, formData: FormData)
 
 /** Marca una cotización pendiente como rechazada, con un motivo opcional. Lo hace alguien del equipo. */
 export async function rejectQuote(_previous: QuoteFormState, formData: FormData): Promise<QuoteFormState> {
-  const session = await getQuoteManager();
+  const session = await getQuoteManager("cotizaciones.editar");
   if (!session) return { error: "Tu sesión no tiene permiso para cambiar cotizaciones." };
   const quoteId = textValue(formData, "quoteId");
   const reason = textValue(formData, "rejectionReason");

@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { useCallback, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronRight, LayoutGrid, List, Search, SlidersHorizontal, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronRight, Search, SlidersHorizontal, X } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/geist/button";
 import { Toast } from "@/components/ui/geist/toast";
 import { SearchField } from "@/components/ui/geist/search-field";
 import { publicCatalogHref, publicProductHref, PUBLIC_CATALOG_SORT, type parsePublicCatalogFilters } from "@/lib/catalog/public-urls";
 import type { getPublicCatalog } from "@/lib/catalog/public-queries";
 import { useQuoteCart, type QuoteProduct } from "../../design-system/catalogo-propuesto/quote-cart";
+import { CatalogViewSwitch, type CatalogView } from "@/components/catalog/view-switch";
 import { CatalogProductCard } from "../molecules/catalog-product-card";
 import { CatalogFilterPanel } from "../organisms/catalog-filter-panel";
 import { CatalogCategoryNavigation } from "../organisms/catalog-category-navigation";
@@ -20,7 +21,6 @@ import styles from "../catalog-geist.module.css";
 type Filters = ReturnType<typeof parsePublicCatalogFilters>;
 type Props = Awaited<ReturnType<typeof getPublicCatalog>> & { filters: Filters };
 const CATALOG_VIEW = { grid: "grid", list: "list" } as const;
-type CatalogView = typeof CATALOG_VIEW[keyof typeof CATALOG_VIEW];
 
 export function CatalogStore({ products, categories, brands, hasNextPage, total, filters }: Props) {
   const [query, setQuery] = useState(filters.query);
@@ -78,7 +78,7 @@ export function CatalogStore({ products, categories, brands, hasNextPage, total,
               <div className={styles.toolbarActions}>
                 <Button compact variant="secondary" className={styles.mobileOnly} onClick={() => setFiltersOpen(!filtersOpen)} aria-controls="catalog-filters" aria-expanded={filtersOpen}><SlidersHorizontal aria-hidden="true" /> Filtros</Button>
                 <label className={styles.sortLabel}><span>Ordenar por</span><select value={filters.sort} onChange={(event) => navigate({ sort: event.target.value === PUBLIC_CATALOG_SORT.recent ? PUBLIC_CATALOG_SORT.recent : PUBLIC_CATALOG_SORT.name })}><option value={PUBLIC_CATALOG_SORT.name}>Nombre: A–Z</option><option value={PUBLIC_CATALOG_SORT.recent}>Más recientes</option></select></label>
-                <div className={styles.viewSwitch} role="group" aria-label="Vista de los resultados"><Button variant="tertiary" compact aria-label="Ver cuadrícula" aria-pressed={view === CATALOG_VIEW.grid} onClick={() => setView(CATALOG_VIEW.grid)}><LayoutGrid aria-hidden="true" /></Button><Button variant="tertiary" compact aria-label="Ver lista" aria-pressed={view === CATALOG_VIEW.list} onClick={() => setView(CATALOG_VIEW.list)}><List aria-hidden="true" /></Button></div>
+                <CatalogViewSwitch view={view} onChange={setView} />
               </div>
             </div>
             {hasFilters && <div className={styles.activeFilters}>

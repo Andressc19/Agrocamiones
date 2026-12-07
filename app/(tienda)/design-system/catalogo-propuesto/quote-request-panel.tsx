@@ -100,7 +100,7 @@ export function QuoteRequestPanel({
         setRequestError(result.error || "No pudimos guardar la solicitud.");
         return;
       }
-      const link = new URL(result.path, window.location.origin).href;
+      const link = result.path;
       const customerName = `${String(formData.get("firstName") ?? "").trim()} ${String(formData.get("lastName") ?? "").trim()}`.trim();
       const lines = [
         `¡Hola, Agrocamiones! Soy ${customerName}. Me gustaría recibir una cotización.`,

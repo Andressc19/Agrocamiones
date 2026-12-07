@@ -1,4 +1,5 @@
-import { and, asc, count, desc, eq, exists, ilike, or, type SQL } from "drizzle-orm";
+import { requirePermission } from "@/lib/users/access";
+import { and, asc, count, desc, eq, exists, ilike, or, sql, type SQL } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { PRODUCT_VISIBILITY_FILTER, type ProductVisibilityFilter } from "@/lib/catalog/filters";
 import {
@@ -10,10 +11,11 @@ import {
   products,
 } from "@/lib/db/schema";
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 6;
 
 /** Obtiene categorías, monedas y marcas activas ordenadas para el catálogo de productos. */
 export async function getProductCatalogOptions() {
+  await requirePermission("productos.ver");
   const [categories, currencies, brands] = await Promise.all([
     db.select({ id: categoriesTable.id, name: categoriesTable.name, icon: categoriesTable.icon })
       .from(categoriesTable)
@@ -41,6 +43,7 @@ export type ProductListFilters = {
 
 /** Busca y pagina productos; recorta la búsqueda y descarta identificadores de categoría inválidos. */
 export async function getProductList(filters: ProductListFilters = {}) {
+  await requirePermission("productos.ver");
   const query = filters.query?.trim().slice(0, 100) ?? "";
   const rawCategoryId = filters.categoryId ?? "";
   const categoryId = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(rawCategoryId)
@@ -93,7 +96,9 @@ export async function getProductList(filters: ProductListFilters = {}) {
     );
   }
 
-  if (publication === PRODUCT_VISIBILITY_FILTER.published) {
+  if (publication === PRODUCT_VISIBILITY_FILTER.none) {
+    conditions.push(sql`false`);
+  } else if (publication === PRODUCT_VISIBILITY_FILTER.published) {
     conditions.push(eq(products.isPublished, true));
   } else if (publication === PRODUCT_VISIBILITY_FILTER.draft) {
     conditions.push(eq(products.isPublished, false));
@@ -151,6 +156,7 @@ export async function getProductList(filters: ProductListFilters = {}) {
  * Devuelve `null` si el identificador no es un UUID válido o el producto no existe.
  */
 export async function getProductForEdit(productId: string) {
+  await requirePermission("productos.ver");
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(productId)) return null;
   const product = await db.query.products.findFirst({
     where: eq(products.id, productId),
@@ -172,6 +178,7 @@ export type CatalogSettingsItem = { id: string; name: string; isActive: boolean;
  * Es para la página de Configuración; los formularios de producto siguen usando getProductCatalogOptions (solo activas).
  */
 export async function getCatalogSettings() {
+  await requirePermission("configuracion.ver");
   const [categoryRows, brandRows] = await Promise.all([
     db.select({ id: categoriesTable.id, name: categoriesTable.name, icon: categoriesTable.icon, isActive: categoriesTable.isActive, productCount: count(productCategories.productId) })
       .from(categoriesTable)

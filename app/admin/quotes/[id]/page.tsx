@@ -1,5 +1,6 @@
 import { Suspense } from "react";
-import { headers } from "next/headers";
+import { PermissionGate } from "@/components/layout/admin-access";
+import { absoluteAppUrl } from "@/lib/utils/app-url";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { formatMoney } from "@/lib/quotes/money";
@@ -34,11 +35,7 @@ async function QuoteDetail({ params }: QuoteDetailPageProps) {
   const number = formatQuoteNumber(quote.number);
   const total = formatMoney(quote.total, quote.currency);
 
-  // El link absoluto se arma con el dominio desde el que se abrió el panel (localhost en desarrollo).
-  const requestHeaders = await headers();
-  const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host") ?? "localhost:3000";
-  const protocol = requestHeaders.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
-  const publicUrl = `${protocol}://${host}/cotizacion/${quote.publicToken}`;
+  const publicUrl = absoluteAppUrl(`/cotizacion/${quote.publicToken}`);
   const message = `Hola ${quote.customerName}, te comparto la cotización ${number} de Agrocamiones por ${total}. Puedes verla y aceptarla aquí: ${publicUrl}`;
 
   return (
@@ -96,7 +93,7 @@ async function QuoteDetail({ params }: QuoteDetailPageProps) {
         {quote.notes && <p className="quote-notes"><strong>Notas:</strong> {quote.notes}</p>}
       </section>
 
-      {quote.status === "pending" && <RejectQuoteForm quoteId={quote.id} />}
+      {quote.status === "pending" && <PermissionGate permission="cotizaciones.editar"><RejectQuoteForm quoteId={quote.id} /></PermissionGate>}
     </>
   );
 }

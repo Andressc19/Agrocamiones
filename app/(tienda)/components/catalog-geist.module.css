@@ -291,3 +291,5 @@
 }
 .productCard { composes: enter from "../../../components/ui/motion.module.css"; }
 .categorySection { composes: enter from "../../../components/ui/motion.module.css"; }
+.productBrand { composes: brand from "../../../components/ui/product-card.module.css"; }
+.productCard { composes: card from "../../../components/ui/product-card.module.css"; }

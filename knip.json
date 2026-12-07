@@ -1,7 +1,12 @@
 {
   "$schema": "https://unpkg.com/knip@6.51.1/schema.json",
-  "ignoreDependencies": ["server-only"],
+  "ignoreDependencies": [
+    "server-only"
+  ],
   "ignoreExportsUsedInFile": {
     "type": true
-  }
+  },
+  "entry": [
+    ".dependency-cruiser.cjs"
+  ]
 }

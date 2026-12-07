@@ -21,14 +21,6 @@ export function defaultQuoteValidUntil(now = new Date()) {
   return new Date(now.getTime() + QUOTE_DEFAULT_VALID_DAYS * 86_400_000).toLocaleDateString("en-CA", { timeZone: "America/Bogota" });
 }
 
-/** Roles que pueden crear y editar cotizaciones. Cuando exista el vendedor, se agrega "representative" aquí. */
-const QUOTE_MANAGER_ROLES = ["admin"] as const;
-
-/** Indica si un rol puede administrar cotizaciones. */
-export function canManageQuotes(role: string | null | undefined) {
-  return QUOTE_MANAGER_ROLES.some((allowed) => allowed === role);
-}
-
 /** Indica si una cotización todavía se puede editar, aceptar o rechazar. */
 export function isQuoteOpen(quote: { status: QuoteStatus; validUntil: Date }, now = new Date()) {
   return quote.status === "pending" && quote.validUntil.getTime() >= now.getTime();

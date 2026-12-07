@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { products, quoteRequests } from "@/lib/db/schema";
 import { productImageStorage, type StoredProductImage } from "@/lib/storage/product-images";
 import { getRequestDestination } from "@/lib/quote-requests/destinations";
+import { absoluteAppUrl } from "@/lib/utils/app-url";
 
 /** Guarda una solicitud pública validada; nunca acepta nombres ni precios del navegador. */
 export async function submitQuoteRequest(form: FormData): Promise<{ error?: string; code?: string; path?: string; phone?: string }> {
@@ -18,6 +19,7 @@ export async function submitQuoteRequest(form: FormData): Promise<{ error?: stri
     const submissionId = text("submissionId", 36);
     if (!firstName || !lastName || name.length > 200 || !/^\d{7,15}$/.test(phone) || !/^[0-9a-f-]{36}$/i.test(submissionId)) return { error: "Completa tu nombre, apellidos y un número de WhatsApp válido." };
     const destination = getRequestDestination();
+    absoluteAppUrl("/");
     const needsIdentification = form.get("needsIdentification") === "on";
     const description = text("partDescription", 2000);
     const machineBrand = text("machineBrand", 200), machineModel = text("machineModel", 200), reference = text("reference", 200);
@@ -44,7 +46,7 @@ export async function submitQuoteRequest(form: FormData): Promise<{ error?: stri
       const [created] = await tx.insert(quoteRequests).values({ submissionId, customerName: name, firstName, lastName, customerPhone: phone, destination: destination, needsIdentification, machineBrand: needsIdentification ? machineBrand : null, machineModel: needsIdentification ? machineModel : null, reference: needsIdentification ? reference : null, description: needsIdentification ? description : null, items: requested.map((item) => { const product = catalog.find((product) => product.id === item.productId)!; return { ...item, name: product.name, sku: product.sku }; }), photos: saved }).returning();
       return created;
     });
-    return { code: `SOL-${String(result.number).padStart(6, "0")}`, path: `/admin/requests/${result.id}`, phone: destination };
+    return { code: `SOL-${String(result.number).padStart(6, "0")}`, path: absoluteAppUrl(`/admin/requests/${result.id}`), phone: destination };
   } catch (error) {
     await Promise.all(saved.map((photo) => productImageStorage.remove(photo.storageKey)));
     return { error: error instanceof Error && !("code" in error) ? error.message : "No pudimos guardar la solicitud. Intenta de nuevo." };

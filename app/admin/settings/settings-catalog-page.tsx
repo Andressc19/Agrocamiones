@@ -1,7 +1,5 @@
 import { Suspense } from "react";
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
+import { requirePermission } from "@/lib/users/access";
 import { getCatalogSettings } from "@/lib/catalog/queries";
 import { CatalogListEditor } from "./catalog-list-editor";
 
@@ -15,8 +13,8 @@ export function SettingsCatalogPage({ kind }: { kind: "category" | "brand" }) {
 }
 
 async function SettingsContent({ kind, title }: { kind: "category" | "brand"; title: string }) {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session || session.user.role !== "admin") redirect("/login");
+  const access = await requirePermission("configuracion.ver");
   const data = await getCatalogSettings();
+  if (!access.permissions.includes("configuracion.editar")) return <section className="panel" style={{ padding: 24 }}><h2>{title}</h2><ul>{(kind === "category" ? data.categories : data.brands).map((item) => <li key={item.id}>{item.name} · {item.productCount} productos asociados · {item.isActive ? "Activa" : "Desactivada"}</li>)}</ul></section>;
   return <div style={{ maxWidth: 800 }}><CatalogListEditor kind={kind} title={title} items={kind === "category" ? data.categories : data.brands} /></div>;
 }

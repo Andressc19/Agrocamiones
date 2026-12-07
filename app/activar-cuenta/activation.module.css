@@ -1,0 +1,10 @@
+.page { color-scheme: light; }
+.page[data-theme] .successCard { padding: 36px 32px 24px; }
+.success { display: grid; justify-items: center; gap: 20px; padding: 16px 0 28px; text-align: center; }
+.successIcon { display: grid; width: 56px; height: 56px; place-items: center; border: 1px solid #c7dfd1; color: #14543c; background: #edf5f0; border-radius: 50%; }
+.successIcon svg { width: 28px; height: 28px; stroke-width: 1.75; }
+.success h2 { margin: 0; color: #12304a; font-size: 1.75rem; font-weight: 550; line-height: 1.2; letter-spacing: -.04em; }
+.success p { max-width: 30ch; margin: 12px 0 0; color: #526477; font-size: .9375rem; line-height: 1.65; }
+.submitLink { width: 100%; text-decoration: none; }
+.page .successCard > a:last-child { margin: 12px auto 0; justify-content: center; }
+@media(max-width: 30rem) { .page[data-theme] .successCard { padding: 28px 20px 20px; } }

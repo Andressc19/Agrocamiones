@@ -1,9 +1,8 @@
 import type { ReactNode } from "react";
 import { Suspense } from "react";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { LoginForm } from "@/app/login/login-form";
-import { auth } from "@/lib/auth";
+import { getAdministrativeAccess } from "@/lib/users/access";
 
 export default function LoginPage() {
   return (
@@ -18,9 +17,9 @@ export default function LoginPage() {
 async function RedirectSignedInAdmin({
   children,
 }: Readonly<{ children: ReactNode }>) {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const access = await getAdministrativeAccess();
 
-  if (session?.user.role === "admin") {
+  if (access) {
     redirect("/admin");
   }
 

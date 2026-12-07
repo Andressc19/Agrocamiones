@@ -89,6 +89,16 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - En formularios, muestra ayuda contextual mediante un icono `?` con tooltip al pasar el cursor o enfocar; evita instrucciones auxiliares fijas. Mantén visibles errores y avisos que la persona necesita atender.
 - Mantén la dirección visual acordada: interfaz sobria, tonos verdes, fondo crema y tarjetas blancas; tipografía legible, controles compactos y español cotidiano.
 
+### Trazabilidad de HU con herramientas existentes
+
+- La autoridad son las HU completas actualizadas con el cliente; su ubicación y procedencia están documentadas en `docs/observabilidad.md`. El MVP antiguo con carrito no define el alcance vigente.
+- Consultar `docs/observabilidad.md` y las HU afectadas antes de implementar. Los IDs originales se conservan en `docs/traceability/historias.sdoc`.
+- Actualizar estado, brechas y relaciones `File` al cambiar una funcionalidad; no confundir `base/modified/new` con implementación. No evaluado, Pendiente, Parcial, Implementado y Verificado tienen significados distintos.
+- Antes de afirmar vigencia, comparar los SHA256 del manifiesto con las fuentes de HU. La importación inicial no se sincroniza sola. Si una fuente cambió, actualizar su texto y hash conservando criterios e identidad.
+- Ejecutar `npm run trace:check`, `npm run arch:check` y regenerar `npm run arch:graph` para cambios que afecten requisitos o dependencias. `arch:json` produce información estructurada utilizable por cualquier agente.
+- No marcar Verificado por tener archivos, pasar tipos/lint o cerrar una tarea. Registrar criterios comprobados, evidencia, fecha y revisión de código. Mantener Sin verificar si faltan pruebas de aceptación.
+- Usar StrictDoc y dependency-cruiser tal como están: no crear otro dashboard, MCP ni adaptador de resultados de pruebas. No incluir secretos, datos de clientes ni credenciales en sus informes.
+
 ### Revisión y commits
 
 - Usa Conventional Commits, por ejemplo `feat(catalog): add product image gallery`.

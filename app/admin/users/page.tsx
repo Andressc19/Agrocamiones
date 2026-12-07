@@ -1,22 +1,24 @@
 import { Suspense } from "react";
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
-import { getAdminUsers } from "@/lib/users/queries";
+import { requireOwner } from "@/lib/users/access";
+import { getAdminUsers, getAdministrativeDirectory } from "@/lib/users/queries";
+import { invitationEmailConfigured } from "@/lib/users/invitation-email";
+import { accountVerification } from "@/lib/users/profile";
+import { ALL_STAFF_PERMISSIONS } from "@/lib/users/permissions";
+import { CreateUserDrawer } from "./create-user-drawer";
+import { UserDirectory, type DirectoryEntry } from "./user-directory";
+import { PageHeading } from "@/components/layout/page-heading";
+import styles from "./user-management.module.css";
 
 export default function UsersPage() {
-  return <main className="admin-page-content quotes-page">
-    <header className="quotes-header"><div><h1>Usuarios</h1><p>Consulta las cuentas del equipo administrativo y de los representantes de ventas.</p></div></header>
-    <Suspense fallback={<p>Cargando usuarios…</p>}><UsersList /></Suspense>
-  </main>;
+  return <main className="admin-page-content quotes-page"><Suspense fallback={<p>Cargando usuarios…</p>}><UsersList /></Suspense></main>;
 }
 
 async function UsersList() {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session || session.user.role !== "admin") redirect("/login");
-  const users = await getAdminUsers();
-  return <div className="panel quotes-table-wrap"><table className="quotes-table"><caption style={{ textAlign: "left", padding: 16 }}>Usuarios registrados · hasta 200 cuentas</caption><thead><tr><th scope="col">Nombre</th><th scope="col">Correo</th><th scope="col">Rol</th><th scope="col">Estado</th></tr></thead><tbody>{users.map((user) => {
-    const blocked = user.banned && (!user.banExpires || user.banExpires > new Date());
-    return <tr key={user.id}><td>{user.name}</td><td>{user.email}</td><td>{user.role === "admin" ? "Administrador" : user.role === "representative" ? "Representante" : user.role || "Sin rol asignado"}</td><td><span className={`quote-status ${blocked ? "is-rejected" : "is-accepted"}`}>{blocked ? "Bloqueado" : "Activo"}</span></td></tr>;
-  })}</tbody></table></div>;
+  const access = await requireOwner();
+  const [users, { roles, members }] = await Promise.all([getAdminUsers(), getAdministrativeDirectory()]);
+  const entries: DirectoryEntry[] = [
+    ...members.map((member) => ({ ...member, memberId: member.id, isOwner: false, verification: accountVerification(member), createdAt: member.createdAt.toISOString(), activatedAt: member.activatedAt?.toISOString() ?? null, invitationExpiresAt: member.invitationExpiresAt?.toISOString() ?? null, lastSentAt: member.invitationReady || member.activatedAt ? member.lastSentAt?.toISOString() ?? null : null })),
+    ...users.filter((identity) => identity.role !== "staff").map((identity): DirectoryEntry => ({ ...identity, memberId: null, roleId: null, isOwner: identity.role === "admin", roleName: identity.role === "admin" ? "Administrador" : identity.role === "representative" ? "Representante" : "Sin rol asignado", permissions: identity.role === "admin" ? [...ALL_STAFF_PERMISSIONS] : [], status: identity.banned && (!identity.banExpires || identity.banExpires > new Date()) ? "blocked" : "active", verification: accountVerification({ emailVerified: identity.emailVerified, invitationReady: false, invitationExpiresAt: null }), createdAt: identity.createdAt.toISOString(), activatedAt: null, invitationExpiresAt: null, lastSentAt: null })),
+  ].sort((left, right) => left.name.localeCompare(right.name, "es"));
+  return <div className={styles.layout}><PageHeading title="Usuarios" description="Gestiona las cuentas y el acceso de tu equipo." action={<CreateUserDrawer roles={roles} />} /><UserDirectory entries={entries} roles={roles} emailConfigured={invitationEmailConfigured()} currentUserId={access.session.user.id} /></div>;
 }
